@@ -43,6 +43,9 @@ Also read `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/memory.md` (the profile
       date, and any show, meet or race with its date and detail)
    3. Food and your kitchen (diet pattern, allergies, dislikes, cuisines, household, cooking time,
       prep day, budget)
+   Keep each batch to about 10 questions. Combine related ones into one line (height and
+   weight; a condition and its medication; the PAR-Q heart questions), and leave nice-to-know
+   extras (sleep, stress, past weight) for a later batch or the first check-in.
 4. If the user only asked for one plan, still ask the other side's essentials, but keep them to a
    few questions and mark the rest `optional`.
 5. Return `status: needs_answers` with the `questions`, each with a `batch` number, `options`
