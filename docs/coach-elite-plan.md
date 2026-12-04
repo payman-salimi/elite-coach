@@ -9,7 +9,7 @@ around the same training days.
 | # | Decision | Answer |
 |---|---|---|
 | 1 | Where memory and users live | Start with the Coach Hub artifact (option A). Move to our own server (option B) once the flow is proven. |
-| 2 | Merge `nutrition-coach` into the plugin | Yes. `nutrition-coach` stays for one release as a pointer. |
+| 2 | Merge `nutrition-coach` into the plugin | Yes. `nutrition-coach` stayed for one release as a pointer and was removed in 1.0. |
 | 3 | Main user | A person coaching themselves. An admin invites friends or family and manages access, and never sees anyone's health details or plans. |
 | 4 | Plugin name | `coach-elite` |
 | 5 | Specialist agents (bodybuilding, HIIT and so on) | No. Specialties are skills; agents are split by job. The one exception is a safety reviewer for users with a health flag. |
@@ -41,7 +41,8 @@ other subagents in Claude Code. It is the only part that launches agents.
 | 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1; ticks and weigh-ins saved there for check-ins | Done (merged) |
 | 4. Users | Invites, the admin role, the privacy rules | Done (merged) |
 | 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Done (merged) |
-| 6. More specialties | Five new lenses: `hiit-conditioning`, `bodybuilding-prep`, `powerlifting`, `endurance-hybrid`, `home-minimal-equipment`; a dated event on the goal | Done, waiting for review |
+| 6. More specialties | Five new lenses: `hiit-conditioning`, `bodybuilding-prep`, `powerlifting`, `endurance-hybrid`, `home-minimal-equipment`; a dated event on the goal | Done (merged) |
+| 7. Polish and launch | Evals that run with `claude plugin eval`, fixes from them, the old plugins removed, a changelog, 1.0.0 | Done, waiting for review |
 
 ## Phase 1 notes
 
@@ -147,6 +148,16 @@ other subagents in Claude Code. It is the only part that launches agents.
   planner what changes: the first two in a "For the meal planner" section, powerlifting in its
   weight-class section.
 - **Plain bodybuilding.** A bodybuilding goal with no show stays with `hypertrophy`.
+
+## Phase 7 notes
+
+- **Polish and launch** (decided 2026-12-04). No new features.
+- **Evals that run.** `plugins/coach-elite/evals/` holds cases for `claude plugin eval`. Cases
+  for a returning user start from a test profile that each case's `setup.sh` writes. Cases that
+  need the Coach Hub or a scheduling tool can't run there and stay in the skill-creator file.
+- **The old plugins are gone.** `elite-coach` and `nutrition-coach` are removed from the
+  marketplace; the root README says how to switch.
+- **1.0.0**, with `CHANGELOG.md`.
 
 ## Settled
 

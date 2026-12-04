@@ -5,7 +5,7 @@
     "url": "https://github.com/payman-salimi"
   },
   "metadata": {
-    "version": "1.5.0",
+    "version": "2.0.0",
     "description": "A personal collection of Claude plugins built by Payman Salimi."
   },
   "plugins": [
@@ -13,7 +13,7 @@
       "name": "coach-elite",
       "source": "./plugins/coach-elite",
       "description": "Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, HIIT and conditioning, physique show prep, powerlifting, running or cycling alongside lifting, home and minimal-equipment training, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type /coach-elite:coach to start.",
-      "version": "0.7.0",
+      "version": "1.0.0",
       "category": "Health & Wellness",
       "keywords": [
         "fitness",
@@ -24,34 +24,6 @@
         "macros",
         "weekly-plan",
         "coaching"
-      ],
-      "author": {
-        "name": "Payman Salimi"
-      }
-    },
-    {
-      "name": "nutrition-coach",
-      "source": "./plugins/nutrition-coach",
-      "description": "Moved into coach-elite. Install coach-elite instead; this plugin only points there and will be removed in the next release.",
-      "version": "0.2.0",
-      "category": "Health & Wellness",
-      "keywords": [
-        "nutrition",
-        "deprecated"
-      ],
-      "author": {
-        "name": "Payman Salimi"
-      }
-    },
-    {
-      "name": "elite-coach",
-      "source": "./plugins/elite-coach",
-      "description": "Renamed to coach-elite. Install coach-elite instead; this plugin only points there and will be removed in the next release.",
-      "version": "0.3.0",
-      "category": "Health & Wellness",
-      "keywords": [
-        "fitness",
-        "deprecated"
       ],
       "author": {
         "name": "Payman Salimi"

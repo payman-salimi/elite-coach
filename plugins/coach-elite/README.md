@@ -139,6 +139,8 @@ strip, a macro split or a check-in decision (`skills/coach/references/widgets.md
 ```
 plugins/coach-elite/
 ├── .claude-plugin/plugin.json
+├── CHANGELOG.md
+├── evals/                  # claude plugin eval cases
 ├── agents/                 # the 8 agents
 ├── skills/
 │   ├── coach/              # the front door
@@ -171,6 +173,17 @@ Each skill ships an `evals/evals.json` (the `skill-creator` format). The front d
 safety stop applies. The domain skills do not trigger on their own, so run their evals with the
 skill loaded directly (for example with `skill-creator`); they test the skill's content, not
 when it triggers.
+
+`evals/` holds cases for `claude plugin eval`. They run the whole plugin against a model and
+grade what it does: which agents it launches, and what the reply says. Several start from a
+returning user, written by each case's `setup.sh`, so run them with `--scaffold`:
+
+```bash
+claude plugin eval plugins/coach-elite --scaffold --allow-tools Write --runs 1
+```
+
+Cases that need the Coach Hub or a scheduling tool stay in `skills/coach/evals/evals.json`, because
+an eval run has neither.
 
 ## Not medical advice
 

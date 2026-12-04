@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: home-dumbbells
+description: "home-dumbbells"
+runs: 1
+tags: [lens]
+execution:
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+  prompt: "I only have adjustable dumbbells up to 24 kg and a pull-up bar at home now. Build my week."
+context:
+  scaffold_script: setup.sh
