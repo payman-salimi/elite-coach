@@ -91,7 +91,7 @@ Only proceed to `macro-targets` after the user confirms. If anything material is
 
 ## Handing off
 
-After the profile is confirmed, say: "Got it. I'll now calculate your calorie and macro targets based on this." Then invoke the `macro-targets` skill.
+After the profile is confirmed, say: "Got it. I'll now calculate your calorie and macro targets based on this." Then move on to `macro-targets` (inside Coach Elite, the meal planner reads that skill next).
 
 ## Reference
 

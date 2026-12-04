@@ -113,7 +113,9 @@ plugins/coach-elite/
 
 Each skill ships an `evals/evals.json` (the `skill-creator` format). The front door's evals in
 `skills/coach/evals/evals.json` check routing: which agents run, in what order, and when the
-safety stop applies.
+safety stop applies. The domain skills do not trigger on their own, so run their evals with the
+skill loaded directly (for example with `skill-creator`); they test the skill's content, not
+when it triggers.
 
 ## Not medical advice
 

@@ -74,7 +74,9 @@ Standing choices that every future plan must respect. Each one has the date and 
 
 ## Where memory lives (Phase 1)
 
-A folder in the working directory:
+A folder in the working directory. `<name>` is the profile's `name` in lowercase with spaces
+replaced by hyphens (`Sam Lee` becomes `sam-lee`), the same rule the tracker script uses. Always
+use this form, never the name as typed.
 
 ```
 coach-elite/<name>/
@@ -87,7 +89,10 @@ coach-elite/<name>/
 
 - **Read** at the start of every run. If there is more than one user folder, ask which one. If
   there is none, the user is new.
-- **Write** only what the user approved (orchestration.md, section 5).
+- **Write** only what the user approved (orchestration.md, section 5). The folder is created only
+  when the user said yes to remembering. When they said no, nothing goes in `coach-elite/`: plans
+  and trackers are saved in the working directory instead (orchestration.md, section 2,
+  `remember`).
 - If the session cannot write files, keep memory in the conversation and say once that it will
   not carry over to the next conversation.
 
@@ -100,5 +105,7 @@ coach-elite/<name>/
 - **Show:** `/coach-elite:coach profile` shows the four sections in plain words, never the raw
   files.
 - **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's folder and says
-  what was deleted.
+  what was deleted. The confirmation says that the folder also holds their plans and trackers,
+  and offers to keep those (move them to the working directory) before deleting the rest. A
+  request to forget only part ("forget my injury notes") removes only those fields.
 - Health details are saved only after the user saw them and said yes.

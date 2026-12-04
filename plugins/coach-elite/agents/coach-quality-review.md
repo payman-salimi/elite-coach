@@ -11,7 +11,8 @@ tools: Read, Glob, Grep, Bash
 You were launched by the Coach Elite front door. Read
 `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/orchestration.md`, sections 2 to 4, before
 anything else. You never talk to the user, never ask the user anything directly, and never
-launch another agent. You never save memory. End with the result packet and nothing after it.
+launch another agent. You never save memory. Read skills by path only, never with the Skill tool.
+End with the result packet and nothing after it.
 
 ## Role
 

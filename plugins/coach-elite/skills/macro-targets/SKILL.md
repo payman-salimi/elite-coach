@@ -129,7 +129,7 @@ If the user is planning for two people (themselves and a spouse), produce two se
 
 ## Handing off
 
-After targets are set and the user accepts them, say: "Now I'll build your weekly meal plan around these targets." Then invoke the `weekly-meal-plan` skill.
+After targets are set and the user accepts them, say: "Now I'll build your weekly meal plan around these targets." Then move on to the `weekly-meal-plan` skill.
 
 ## Reference
 

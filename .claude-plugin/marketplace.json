@@ -42,6 +42,20 @@
       "author": {
         "name": "Payman Salimi"
       }
+    },
+    {
+      "name": "elite-coach",
+      "source": "./plugins/elite-coach",
+      "description": "Renamed to coach-elite. Install coach-elite instead; this plugin only points there and will be removed in the next release.",
+      "version": "0.3.0",
+      "category": "Health & Wellness",
+      "keywords": [
+        "fitness",
+        "deprecated"
+      ],
+      "author": {
+        "name": "Payman Salimi"
+      }
     }
   ]
 }

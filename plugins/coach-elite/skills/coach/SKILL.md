@@ -86,7 +86,8 @@ planner loads every lens that applies and resolves the conflicts as it writes.
    from here.
 3. **Ask once.** Gather what is still missing in one round (**Questions** below).
 4. **Launch.** Build the launch block (`references/orchestration.md`, section 2) and launch the
-   agent with the Agent tool, `subagent_type` set to `coach-elite:<agent name>` (for example
+   agent with the Agent tool. Before launching any planner, apply the `stop` gate in **Plan the
+   week**. Launch with `subagent_type` set to `coach-elite:<agent name>` (for example
    `coach-elite:coach-meal-planner`). Launch independent agents
    in the same message so they run in parallel.
 5. **Review.** If the profile carries a safety flag (`references/safety-flags.md`), launch
@@ -108,12 +109,15 @@ The main flow. The result is both plans for the coming week (Monday to Sunday un
 otherwise).
 
 1. Make sure the profile is complete for both training and food.
-2. **Fix the training days first**, from the profile (days available, preferred days, rest days).
+2. **Check for a `stop` flag.** If the profile has a `stop` safety flag with no clearance in
+   `decisions` (`references/safety-flags.md`), launch no planner. Deliver the safety message and
+   the holding plan instead, and end there.
+3. **Fix the training days first**, from the profile (days available, preferred days, rest days).
    Both planners need them: the workout planner to place sessions, the meal planner to put more
    carbs on training days and set the prep day.
-3. Launch `coach-workout-planner` and `coach-meal-planner` **in the same message**, both with the
+4. Launch `coach-workout-planner` and `coach-meal-planner` **in the same message**, both with the
    same `week` and `training_days`.
-4. Review, deliver both plans together, and pin the check-in date.
+5. Review, deliver both plans together, and pin the check-in date.
 
 If the user asks for only one plan, build it, then offer the other in one sentence: "Want me to
 build next week's meal prep to match?"
@@ -124,7 +128,8 @@ build next week's meal prep to match?"
    body weight trend, how the meals went. Use what memory and the tracker already hold.
 2. Launch `coach-checkin`.
 3. If its decision changes the plan, run **Plan the week** with its changes passed in as
-   `adjustments`. A check-in always ends with next week's plans or a clear reason there are none.
+   `adjustments`. **Plan the week** checks the `stop` gate first, so a new `stop` flag from the
+   check-in ends the flow with the safety message. A check-in always ends with next week's plans or a clear reason there are none.
 
 ### Form review
 

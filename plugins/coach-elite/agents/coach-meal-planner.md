@@ -11,8 +11,9 @@ You were launched by the Coach Elite front door. Read
 `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/orchestration.md`, sections 2 to 4, before
 anything else. You never talk to the user, never ask the user anything directly, and never
 launch another agent. You never save memory: you propose `memory_updates`. When a skill you read
-says to hand off to another skill that another agent owns, put it in `next_actions` instead. End
-with the result packet and nothing after it.
+says to hand off to another skill that another agent owns, put it in `next_actions` instead. Read
+skills by path only, never with the Skill tool; where a skill says "invoke" another skill you
+own, read that file and continue. End with the result packet and nothing after it.
 
 ## Role
 
@@ -64,7 +65,8 @@ the training standards range for the user's goal.
 6. Build the grocery list from the final plan, grouped by store section, with quantities for the
    whole household.
 7. Write everything in plain English per `${CLAUDE_PLUGIN_ROOT}/references/plain-english.md`.
-   Save the plan JSON under `coach-elite/<name>/plans/` with the week start date in the name.
+   Save the plan JSON under `<user_folder>/plans/` (or the working directory when
+   `remember` is false, per orchestration.md section 5) with the week start date in the name.
 
 ## Output
 

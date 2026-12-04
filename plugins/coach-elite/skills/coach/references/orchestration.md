@@ -38,6 +38,8 @@ week:                          # the week being planned or reviewed
   start: 2026-12-07
   end: 2026-12-13
 training_days: [Mon, Tue, Thu, Sat]
+remember: true                 # the user said yes to remembering (memory.md)
+user_folder: coach-elite/sam   # memory.md naming rule; only when remember is true
 profile: { ... }               # the full profile from memory (memory.md, "Profile")
 preferences: { ... }           # units, cuisine, export format (memory.md, "Preferences")
 decisions: [ ... ]             # standing decisions from memory (memory.md, "Decisions")
@@ -102,7 +104,7 @@ door.
 | Health details (injuries, conditions, pregnancy, medication) | Always shown back for a yes before they are saved, even when remembering is on. |
 | A `stop` safety item | Blocks delivery of the plan. Show the safety message and the holding plan instead. |
 | A `caution` safety item | Delivered with the plan, at the top, in plain words. |
-| Writing files (trackers, exports) | Allowed in the working directory without asking. Anywhere else, ask first. |
+| Writing files (trackers, exports) | Allowed in the working directory without asking. With `remember: true` they go in `user_folder/plans/`; with `remember: false` they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/`. Anywhere else, ask first. |
 
 ## 6. Close-out
 
@@ -124,4 +126,6 @@ Every agent file has this section, near the top:
 > anything else. You never talk to the user, never ask the user anything directly, and never
 > launch another agent. You never save memory: you propose `memory_updates`. When a skill you
 > read says to hand off to another skill that another agent owns, put it in `next_actions`
-> instead. End with the result packet and nothing after it.
+> instead. Read skills by path only: never call the Skill tool for a Coach Elite skill (they are
+> not model-invocable, and a call is refused). Where a skill says "invoke" another skill you own,
+> read that skill's file and continue. End with the result packet and nothing after it.
