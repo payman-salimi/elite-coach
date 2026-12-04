@@ -65,7 +65,7 @@ deliverables:
     title: "Your training week, Dec 7 to 13"
     body_markdown: |
       ...the user-facing content, in plain English...
-    data: { ... }              # structured version (the tracker JSON, the meal plan rows)
+    data: { ... }              # structured version: training, meals, grocery (week-data.md), tracker
     files: [coach-elite/sam/plans/2026-12-07-workout-tracker.xlsx]
 questions:                     # only with status needs_answers
   - id: q1

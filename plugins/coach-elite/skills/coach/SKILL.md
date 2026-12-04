@@ -119,9 +119,10 @@ otherwise).
    same `week` and `training_days`.
 5. Assemble the week data (`references/week-data.md`): the planners' `data.training`,
    `data.meals` and `data.grocery`, plus `user`, `week`, `goal`, the safety note, and `progress`
-   from memory. Run `scripts/build_week_page.py --check` on it and send any problem back to the
-   planner that owns it.
-6. Review, then deliver both plans together as the week page (**The week page** below), and pin
+   from memory. Save it to `<user_folder>/plans/<week start>-week.json` (the working directory
+   when `remember` is false), run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <that file> --check`, and send
+   any problem back to the planner that owns it.
+6. Review with that file as `inputs.week_data`, then deliver both plans together as the week page (**The week page** below), and pin
    the check-in date.
 
 If the user asks for only one plan, build it, then offer the other in one sentence: "Want me to
@@ -169,12 +170,12 @@ Agents never ask the user anything. They return `questions` in their result pack
 ### The week page
 
 Every new week is delivered as one page: the week board, then Training, Meals and prep, Grocery
-list, and Progress tabs, with Excel and PDF downloads built in. `scripts/` and `assets/` are next
-to this file.
+list, and Progress tabs, with Excel and PDF downloads built in. The builder is
+`${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py`.
 
-1. Save the week data to `<user_folder>/plans/<week start>-week.json` (or the working directory
-   when `remember` is false).
-2. Build the page: `python3 scripts/build_week_page.py <week.json> --out <same name>.html`.
+1. The week data is already saved and checked (step 5 of **Plan the week**). After review
+   fixes, save it again and re-run `--check`.
+2. Build the page: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <week.json> --out <same name>.html`.
 3. **With the Artifact tool:** publish that file with `capabilities: {downloads: true}` and the
    icon `calendar` on first publish. Keep one page per user: store its link in preferences as
    `week_page_url` and republish to it every week, so the link the user saved keeps working.

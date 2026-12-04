@@ -17,67 +17,173 @@ No third-party packages needed. Exit code 1 means the data has problems; they ar
 """
 
 import argparse
+import datetime as dt
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "assets" / "week-page.html"
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+MACROS = ["kcal", "protein_g", "carbs_g", "fat_g"]
+
+
+def _num(v):
+    """A plain number, or None for text, booleans, NaN and infinity."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def _date(v):
+    try:
+        return dt.date.fromisoformat(str(v))
+    except ValueError:
+        return None
 
 
 def check(d):
     """Return a list of plain problems with the week data. Empty means it is fine."""
     p = []
+    if not isinstance(d, dict):
+        return ["top level: must be an object"]
 
-    def need(obj, keys, where):
+    def obj(v, where):
+        if v is None:
+            return {}
+        if not isinstance(v, dict):
+            p.append(f"{where}: must be an object")
+            return {}
+        return v
+
+    def arr(v, where):
+        if v is None:
+            return []
+        if not isinstance(v, list):
+            p.append(f"{where}: must be a list")
+            return []
+        return v
+
+    def need(o, keys, where):
         for k in keys:
-            if not isinstance(obj, dict) or obj.get(k) in (None, ""):
+            if not isinstance(o, dict) or o.get(k) in (None, ""):
                 p.append(f"{where}: missing '{k}'")
 
     need(d, ["version", "user", "week"], "top level")
-    need(d.get("week", {}), ["start", "end"], "week")
-    need(d.get("user", {}), ["name"], "user")
+    week = obj(d.get("week"), "week")
+    need(week, ["start", "end"], "week")
+    need(obj(d.get("user"), "user"), ["name"], "user")
     if not d.get("training") and not d.get("meals"):
         p.append("top level: needs 'training', 'meals', or both")
 
-    t = d.get("training") or {}
-    for i, day in enumerate(t.get("days", [])):
-        w = f"training.days[{i}]"
-        need(day, ["day", "date", "name"], w)
-        if day.get("day") not in DAYS:
-            p.append(f"{w}: day must be one of {', '.join(DAYS)}")
-        for j, e in enumerate(day.get("exercises", [])):
-            need(e, ["name", "sets", "reps"], f"{w}.exercises[{j}]")
+    start, end = _date(week.get("start")), _date(week.get("end"))
+    if week.get("start") and not start:
+        p.append("week: start must be a date like 2026-12-07")
+    if week.get("end") and not end:
+        p.append("week: end must be a date like 2026-12-13")
+    if start and end and end != start + dt.timedelta(days=6):
+        p.append(f"week: end must be 6 days after start ({start + dt.timedelta(days=6)})")
+    if week.get("checkin") and start and _date(week.get("checkin")) not in [start + dt.timedelta(days=i) for i in range(7)]:
+        p.append("week: checkin must be a date inside the week")
 
-    m = d.get("meals") or {}
+    def check_day(day, w, seen, in_week=True):
+        name = day.get("day")
+        if name not in DAYS:
+            p.append(f"{w}: day must be one of {', '.join(DAYS)}")
+        elif name in seen:
+            p.append(f"{w}: {name} appears twice")
+        else:
+            seen.add(name)
+        date = _date(day.get("date"))
+        if day.get("date") and not date:
+            p.append(f"{w}: date must be a date like 2026-12-07")
+        elif date and name in DAYS and DAYS[date.weekday()] != name:
+            p.append(f"{w}: {day.get('date')} is a {DAYS[date.weekday()]}, not a {name}")
+        elif date and in_week and start and not (start <= date <= start + dt.timedelta(days=6)):
+            p.append(f"{w}: {day.get('date')} is outside the week")
+
+    t = obj(d.get("training"), "training")
+    seen = set()
+    for i, day in enumerate(arr(t.get("days"), "training.days")):
+        w = f"training.days[{i}]"
+        if not isinstance(day, dict):
+            p.append(f"{w}: must be an object")
+            continue
+        need(day, ["day", "date", "name"], w)
+        check_day(day, w, seen)
+        for j, e in enumerate(arr(day.get("exercises"), f"{w}.exercises")):
+            need(e, ["name", "sets", "reps"], f"{w}.exercises[{j}]")
+    for x in arr(t.get("training_days"), "training.training_days"):
+        if x not in DAYS:
+            p.append(f"training.training_days: '{x}' must be one of {', '.join(DAYS)}")
+
+    m = obj(d.get("meals"), "meals")
     if m:
-        need(m.get("targets", {}), ["training_day", "rest_day"], "meals.targets")
-    for i, day in enumerate(m.get("days", [])):
+        targets = obj(m.get("targets"), "meals.targets")
+        need(targets, ["training_day", "rest_day"], "meals.targets")
+        for kind in ("training_day", "rest_day"):
+            tg = targets.get(kind)
+            if isinstance(tg, dict):
+                for k in MACROS:
+                    if _num(tg.get(k)) is None:
+                        p.append(f"meals.targets.{kind}.{k} must be a number")
+    seen = set()
+    for i, day in enumerate(arr(m.get("days"), "meals.days")):
         w = f"meals.days[{i}]"
+        if not isinstance(day, dict):
+            p.append(f"{w}: must be an object")
+            continue
         need(day, ["day", "date", "type", "meals", "totals"], w)
+        check_day(day, w, seen)
         if day.get("type") not in ("training", "rest"):
             p.append(f"{w}: type must be 'training' or 'rest'")
-        tot = day.get("totals") or {}
-        meals = day.get("meals") or []
+        tot = obj(day.get("totals"), f"{w}.totals")
+        meals = arr(day.get("meals"), f"{w}.meals")
+        ok = True
         for j, x in enumerate(meals):
-            need(x, ["slot", "name", "kcal", "protein_g", "carbs_g", "fat_g"], f"{w}.meals[{j}]")
-        if meals and tot:
-            for k in ("kcal", "protein_g", "carbs_g", "fat_g"):
-                s = sum(float(x.get(k) or 0) for x in meals)
-                if abs(s - float(tot.get(k) or 0)) > max(2, 0.02 * s):
+            need(x, ["slot", "name"] + MACROS, f"{w}.meals[{j}]")
+            for k in MACROS:
+                if isinstance(x, dict) and x.get(k) not in (None, "") and _num(x.get(k)) is None:
+                    p.append(f"{w}.meals[{j}].{k} must be a number")
+                    ok = False
+        for k in MACROS:
+            if tot and tot.get(k) not in (None, "") and _num(tot.get(k)) is None:
+                p.append(f"{w}.totals.{k} must be a number")
+                ok = False
+        if meals and tot and ok:
+            for k in MACROS:
+                s = sum(_num(x.get(k)) or 0 for x in meals if isinstance(x, dict))
+                if abs(s - (_num(tot.get(k)) or 0)) > max(2, 0.02 * s):
                     p.append(f"{w}: totals.{k} is {tot.get(k)} but the meals add up to {round(s)}")
-    for i, prep in enumerate(m.get("prep", [])):
-        need(prep, ["day", "date", "minutes", "steps"], f"meals.prep[{i}]")
+    for i, prep in enumerate(arr(m.get("prep"), "meals.prep")):
+        w = f"meals.prep[{i}]"
+        need(prep, ["day", "date", "minutes", "steps"], w)
+        if isinstance(prep, dict):
+            check_day(prep, w, set(), in_week=False)
+            if prep.get("minutes") not in (None, "") and _num(prep.get("minutes")) is None:
+                p.append(f"{w}.minutes must be a number")
 
-    g = d.get("grocery") or {}
-    for i, s in enumerate(g.get("sections", [])):
+    g = obj(d.get("grocery"), "grocery")
+    for i, s in enumerate(arr(g.get("sections"), "grocery.sections")):
         need(s, ["name", "items"], f"grocery.sections[{i}]")
 
-    td = set(t.get("training_days") or [x.get("day") for x in t.get("days", [])])
-    for day in m.get("days", []):
-        if td and day.get("type") == "training" and day.get("day") not in td:
-            p.append(f"meals.days: {day.get('day')} is a training day for food but has no session")
+    pr = obj(d.get("progress"), "progress")
+    for i, x in enumerate(arr(pr.get("weight"), "progress.weight")):
+        if not isinstance(x, dict) or not _date(x.get("date")) or _num(x.get("value")) is None:
+            p.append(f"progress.weight[{i}]: needs a date and a number value")
+
+    if p:
+        return p
+    tdays = [x for x in arr(t.get("days"), "") if isinstance(x, dict)]
+    td = set(t.get("training_days") or [x.get("day") for x in tdays])
+    if td:
+        for day in m.get("days") or []:
+            if day.get("type") == "training" and day.get("day") not in td:
+                p.append(f"meals.days: {day.get('day')} is a training day for food but has no session")
+            if day.get("type") == "rest" and day.get("day") in td:
+                p.append(f"meals.days: {day.get('day')} has a session but is a rest day for food")
     return p
 
 
@@ -85,8 +191,10 @@ def render(d, standalone=False):
     html = TEMPLATE.read_text(encoding="utf-8")
     name = d["user"]["name"]
     title = f"{name}'s week" if name else "Your week"
-    data = json.dumps(d, ensure_ascii=False).replace("<", "\\u003c")
-    html = html.replace("{{TITLE}}", title.replace("<", "").replace("&", "and")).replace("{{WEEK_DATA}}", data)
+    title = title.replace("<", "").replace("&", "and").replace("{", "").replace("}", "")
+    data = json.dumps(d, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
+    parts = {"TITLE": title, "WEEK_DATA": data}
+    html = re.sub(r"\{\{(TITLE|WEEK_DATA)\}\}", lambda x: parts[x.group(1)], html)
     if standalone:
         html = (
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
@@ -104,7 +212,11 @@ def main():
     ap.add_argument("--check", action="store_true", help="only check the data")
     a = ap.parse_args()
 
-    d = json.loads(Path(a.week).read_text(encoding="utf-8"))
+    try:
+        d = json.loads(Path(a.week).read_text(encoding="utf-8"), parse_constant=lambda c: float("nan"))
+    except (OSError, ValueError) as e:
+        print(f"The week data could not be read: {e}", file=sys.stderr)
+        sys.exit(1)
     problems = check(d)
     if problems:
         print("The week data has problems:", file=sys.stderr)

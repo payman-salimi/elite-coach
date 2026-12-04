@@ -9,9 +9,9 @@
    COLOUR basil green field and ink, white cards, tomato for training, amber for carbs
    TYPE Archivo 800 display + Inter text
    LAYOUT laptop: green band with title, figures and the board full width, tabs below; phone: board turns into rows */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1511);--ink:light-dark(#13231a,#e7efe9);--mute:light-dark(#4d6157,#9db2a6);--line:light-dark(#dde6e0,#26352c);--card:light-dark(#ffffff,#16211b);--soft:light-dark(#f1f6f2,#131d17);--field:light-dark(#0f3d2a,#0b2a1d);--onfield:#f2f7f3;--green:light-dark(#1d7a4c,#4cc38a);--tomato:light-dark(#d9482b,#ff7a5c);--amber:light-dark(#c98a10,#f0b43c);--slate:light-dark(#6b7f75,#8fa69a)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--onfield:#f2f7f3;--bg:#ffffff;--ink:#13231a;--mute:#4d6157;--line:#dde6e0;--card:#ffffff;--soft:#f1f6f2;--field:#0f3d2a;--green:#1d7a4c;--tomato:#d9482b;--amber:#c98a10;--slate:#6b7f75}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1511;--ink:#e7efe9;--mute:#9db2a6;--line:#26352c;--card:#16211b;--soft:#131d17;--field:#0b2a1d;--green:#4cc38a;--tomato:#ff7a5c;--amber:#f0b43c;--slate:#8fa69a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1511;--ink:#e7efe9;--mute:#9db2a6;--line:#26352c;--card:#16211b;--soft:#131d17;--field:#0b2a1d;--green:#4cc38a;--tomato:#ff7a5c;--amber:#f0b43c;--slate:#8fa69a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
@@ -147,8 +147,10 @@ const key = 'ce:' + (D.user?.name || 'me') + ':' + D.week.start + ':';
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(key+k) || 'null'); } catch(e){ return null; } },
                 set(k,v){ try { localStorage.setItem(key+k, JSON.stringify(v)); } catch(e){} } };
 const T = D.training || {days:[]}, M = D.meals || {days:[]}, G = D.grocery || {sections:[]}, P = D.progress || {};
-const tByDay = Object.fromEntries((T.days||[]).map(d => [d.day, d]));
-const mByDay = Object.fromEntries((M.days||[]).map(d => [d.day, d]));
+const tByDate = Object.fromEntries((T.days||[]).map(d => [d.date, d]));
+const mByDate = Object.fromEntries((M.days||[]).map(d => [d.date, d]));
+const iso = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const hasT = (T.days||[]).length > 0, hasM = (M.days||[]).length > 0, hasG = (G.sections||[]).some(s => (s.items||[]).length);
 const unit = D.user?.units === 'imperial' ? 'lb' : 'kg';
 
 $('title').textContent = (D.user?.name ? D.user.name + "'s" : 'Your') + ' week';
@@ -169,14 +171,15 @@ const figs = [
 $('figs').innerHTML = figs.map(f => `<div class="fig1"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
 
 const maxK = Math.max(1, ...(M.days||[]).map(d => d.totals?.kcal || 0));
-const today = new Date(); const tStr = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-$('board').innerHTML = DAYS.map((dn, i) => {
-  const date = new Date(pd(D.week.start).getTime() + i*864e5);
-  const ds = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
-  const t = tByDay[dn], m = mByDay[dn];
+const tStr = iso(new Date());
+const s0 = pd(D.week.start);
+$('board').innerHTML = [0,1,2,3,4,5,6].map(i => {
+  const date = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + i);
+  const ds = iso(date), dn = DAYS[(date.getDay() + 6) % 7];
+  const t = tByDate[ds], m = mByDate[ds];
   const prep = (M.prep||[]).filter(p => p.date === ds);
   let h = `<div class="dwrap"><div class="dname">${dn}</div><div class="ddate">${esc(fmt(ds, {month:'short', day:'numeric'}))}</div></div>`;
-  h += t ? `<div class="chip lift">${esc(t.name)}${t.exercises?.[0] ? '<br><span style="font-weight:500">' + esc(t.exercises[0].name) + '</span>' : ''}</div>` : `<div class="chip rest">Rest day</div>`;
+  h += t ? `<div class="chip lift">${esc(t.name)}${t.exercises?.[0] ? '<br><span style="font-weight:500">' + esc(t.exercises[0].name) + '</span>' : ''}</div>` : (!hasT && m?.type === 'training' ? `<div class="chip lift">Training day</div>` : `<div class="chip rest">Rest day</div>`);
   prep.forEach(p => h += `<div class="chip prep">Prep, ${esc(dur(p.minutes))}</div>`);
   if (D.week.checkin === ds) h += `<div class="chip check">Check-in</div>`;
   if (m?.totals) {
@@ -188,7 +191,7 @@ $('board').innerHTML = DAYS.map((dn, i) => {
 
 /* Training */
 const setsDone = store.get('sets') || {};
-$('tr').innerHTML = `<h2>Train ${esc((T.days||[]).length)} days this week</h2><p class="lede">${esc([T.split, T.progression].filter(Boolean).join('. '))}</p>` +
+$('tr').innerHTML = `<h2>Train ${esc((T.days||[]).length)} ${(T.days||[]).length === 1 ? 'day' : 'days'} this week</h2><p class="lede">${esc([T.split, T.progression].filter(Boolean).join('. '))}</p>` +
  `<div class="grid2">` + (T.days||[]).map(d => `<article class="card"><h3>${esc(LONG[d.day]||d.day)}, ${esc(d.name)}</h3><p class="sub">${esc(d.goal)}</p>` +
   (d.warmup?.length ? `<p class="note" style="margin-bottom:4px">Warm-up</p><ul class="plain">${d.warmup.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>` : '') +
   `<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Exercise</th><th class="n">Sets x reps</th><th class="n">Effort</th><th class="n">Rest</th></tr></thead><tbody>` +
@@ -204,7 +207,7 @@ $('tr').addEventListener('change', e => { const k = e.target.dataset.set; if (!k
 
 /* Meals and prep */
 const tgt = M.targets || {};
-$('me').innerHTML = `<h2>Eat about ${esc(num(avg))} calories a day</h2><p class="lede">Training days: ${esc(num(tgt.training_day?.kcal))} kcal with ${esc(tgt.training_day?.carbs_g)} g carbs. Rest days: ${esc(num(tgt.rest_day?.kcal))} kcal with ${esc(tgt.rest_day?.carbs_g)} g carbs. Protein stays at ${esc(tgt.training_day?.protein_g)} g every day.${M.excluded?.length ? ' Left out: ' + esc(M.excluded.join(', ')) + '.' : ''}</p>` +
+$('me').innerHTML = `<h2>Eat about ${esc(num(avg))} calories a day</h2><p class="lede">Training days: ${esc(num(tgt.training_day?.kcal))} kcal with ${esc(tgt.training_day?.carbs_g)} g carbs. Rest days: ${esc(num(tgt.rest_day?.kcal))} kcal with ${esc(tgt.rest_day?.carbs_g)} g carbs. ${tgt.training_day?.protein_g === tgt.rest_day?.protein_g ? 'Protein stays at ' + esc(tgt.training_day?.protein_g) + ' g every day.' : 'Protein: ' + esc(tgt.training_day?.protein_g) + ' g on training days, ' + esc(tgt.rest_day?.protein_g) + ' g on rest days.'}${M.excluded?.length ? ' Left out: ' + esc(M.excluded.join(', ')) + '.' : ''}</p>` +
  `<div class="grid2">` + (M.days||[]).map(d => { const t = d.type === 'training' ? tgt.training_day : tgt.rest_day; const x = d.totals || {};
   return `<article class="card"><h3>${esc(LONG[d.day]||d.day)}</h3><p class="sub">${d.type === 'training' ? 'Training day' : 'Rest day'}</p>` +
   (d.meals||[]).map(m => `<div class="meal"><span class="slot">${esc(m.slot)}</span><span>${esc(m.name)}</span><span class="k">${esc(num(m.kcal))} kcal, ${esc(m.protein_g)} g P</span></div>`).join('') +
@@ -216,13 +219,13 @@ $('me').innerHTML = `<h2>Eat about ${esc(num(avg))} calories a day</h2><p class=
 const got = store.get('grocery') || {};
 const nItems = (G.sections||[]).reduce((a,s)=>a+(s.items||[]).length,0);
 $('gr').innerHTML = `<h2>${esc(nItems)} things to buy${G.for ? ', for ' + esc(G.for) : ''}</h2><p class="lede">Tick items as you shop. The ticks stay on this device.</p><div class="groc">` +
- (G.sections||[]).map((s,i) => `<div class="sec"><h3>${esc(s.name)}</h3>${(s.items||[]).map((it,j)=>{ const k=i+'-'+j; const txt = typeof it === 'string' ? it : [it.item, it.qty].filter(Boolean).join(', '); return `<label><input type="checkbox" data-g="${k}"${got[k]?' checked':''}><span>${esc(txt)}</span></label>`; }).join('')}</div>`).join('') + `</div>` +
+ (G.sections||[]).map((s,i) => `<div class="sec"><h3>${esc(s.name)}</h3>${(s.items||[]).map((it,j)=>{ const txt = typeof it === 'string' ? it : [it.item, it.qty].filter(Boolean).join(', '); const k = s.name + '|' + txt; return `<label><input type="checkbox" data-g="${esc(k)}"${got[k]?' checked':''}><span>${esc(txt)}</span></label>`; }).join('')}</div>`).join('') + `</div>` +
  (G.label_checks?.length ? `<h3 style="margin-top:12px">Check the labels</h3><ul class="plain">${G.label_checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>` : '');
 $('gr').addEventListener('change', e => { const k = e.target.dataset.g; if (!k) return; got[k] = e.target.checked; store.set('grocery', got); });
 
 /* Progress */
 const W = (P.weight||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
-$('pr').innerHTML = `<h2>${W.length>1 ? 'Down ' + esc((W[0].value - W[W.length-1].value).toFixed(1)) + ' ' + unit + ' so far' : 'Your progress starts here'}</h2><p class="lede">${P.target ? 'Goal: ' + esc(P.target.value) + ' ' + unit + ' by ' + esc(fmt(P.target.by, {month:'long', day:'numeric', year:'numeric'})) + '. The dashed line is the steady path to it.' : ''}</p>` +
+$('pr').innerHTML = `<h2>${W.length>1 ? (()=>{ const c = W[W.length-1].value - W[0].value; return Math.abs(c) < 0.05 ? 'No change so far' : (c < 0 ? 'Down ' : 'Up ') + esc(Math.abs(c).toFixed(1)) + ' ' + unit + ' so far'; })() : 'Your progress starts here'}</h2><p class="lede">${P.target ? 'Goal: ' + esc(P.target.value) + ' ' + unit + ' by ' + esc(fmt(P.target.by, {month:'long', day:'numeric', year:'numeric'})) + '. The dashed line is the steady path to it.' : ''}</p>` +
  `<div class="grid2"><div class="card"><div class="fig" id="wfig"></div></div><div class="card"><h3>Main lifts</h3><div class="scroll"><table><thead><tr><th>Lift</th><th class="n">Latest</th><th class="n">Date</th></tr></thead><tbody>${(P.lifts||[]).map(l=>{const h=l.history?.[l.history.length-1]||{};return `<tr><td>${esc(l.name)}</td><td class="n">${esc(h.load)}</td><td class="n">${h.date?esc(fmt(h.date,{month:'short',day:'numeric'})):''}</td></tr>`;}).join('')}</tbody></table></div></div></div>`;
 const wf = $('wfig');
 const draw = () => { const w = wf.clientWidth, h = wf.clientHeight; if (!w || !W.length) { wf.innerHTML = W.length ? '' : '<p class="note">Weigh-ins from your check-ins will show here.</p>'; return; }
@@ -243,8 +246,10 @@ const draw = () => { const w = wf.clientWidth, h = wf.clientHeight; if (!w || !W
 const wro = new ResizeObserver(draw); wro.observe(wf);
 
 /* Tabs */
-const tabs = ['training','meals','grocery','progress'];
-const show = () => { const h = location.hash.slice(1); const cur = tabs.includes(h) ? h : 'training';
+const tabs = ['training','meals','grocery','progress'].filter(t => t === 'training' ? hasT : t === 'meals' ? hasM : t === 'grocery' ? hasG : true);
+document.querySelectorAll('.tabs a').forEach(a => { if (!tabs.includes(a.getAttribute('href').slice(1))) a.remove(); });
+['training','meals','grocery'].forEach(t => { if (!tabs.includes(t)) $(t).hidden = true; });
+const show = () => { const h = location.hash.slice(1); const cur = tabs.includes(h) ? h : tabs[0];
   tabs.forEach(t => { $(t).hidden = t !== cur; });
   document.querySelectorAll('.tabs a').forEach(a => { if (a.getAttribute('href') === '#'+cur) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if (cur === 'progress') draw(); };
@@ -254,7 +259,7 @@ addEventListener('hashchange', show); show();
 const status = t => { $('status').textContent = t; };
 const dlP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(undefined);
 const libs = {};
-const load = src => libs[src] || (libs[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.append(s); }));
+const load = src => libs[src] || (libs[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete libs[src]; s.remove(); no(new Error('load')); }; document.head.append(s); }));
 const fileBase = ((D.user?.name || 'my') + '-week-' + D.week.start).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
 async function save(filename, data) {
   const dl = await dlP;
@@ -268,9 +273,9 @@ function rows() {
   (T.days||[]).forEach(d => { const n = Math.max(0, ...(d.exercises||[]).map(e => Number(e.sets)||0)); const head = ['Exercise','Target','Effort','Rest','Weight']; for (let k=1;k<=n;k++) head.push('Set '+k+' reps','Set '+k+' '+unit,'Set '+k+' RPE'); head.push('Notes');
     out[(d.day + ' ' + d.name).slice(0,31)] = [head].concat((d.exercises||[]).map(e => { const r = [e.name, e.sets+' x '+e.reps, e.rpe?'RPE '+e.rpe:'', e.rest, e.weight||'']; for (let k=1;k<=n;k++) r.push('','',''); r.push(e.notes||''); return r; })); });
   if (T.cardio?.length) out['Cardio'] = [['Day','Type','Duration','Target','Done']].concat(T.cardio.map(c=>[c.day,c.type,c.duration,c.target,'']));
-  out['Meals'] = [['Day','Meal','Dish','kcal','Protein g','Carbs g','Fat g']].concat(...(M.days||[]).map(d => (d.meals||[]).map(m=>[d.day,m.slot,m.name,m.kcal,m.protein_g,m.carbs_g,m.fat_g]).concat([[d.day,'Total','',d.totals?.kcal,d.totals?.protein_g,d.totals?.carbs_g,d.totals?.fat_g]])));
+  if (hasM) out['Meals'] = [['Day','Meal','Dish','kcal','Protein g','Carbs g','Fat g']].concat(...(M.days||[]).map(d => (d.meals||[]).map(m=>[d.day,m.slot,m.name,m.kcal,m.protein_g,m.carbs_g,m.fat_g]).concat([[d.day,'Total','',d.totals?.kcal,d.totals?.protein_g,d.totals?.carbs_g,d.totals?.fat_g]])));
   if (M.prep?.length) out['Prep'] = [['Day','Time','Step']].concat(...M.prep.map(p => (p.steps||[]).map(s=>[p.day,s.clock,s.task])));
-  out['Grocery'] = [['Section','Item','Got it']].concat(...(G.sections||[]).map(s => (s.items||[]).map(it=>[s.name, typeof it==='string'?it:[it.item,it.qty].filter(Boolean).join(', '),''])));
+  if (hasG) out['Grocery'] = [['Section','Item','Got it']].concat(...(G.sections||[]).map(s => (s.items||[]).map(it=>[s.name, typeof it==='string'?it:[it.item,it.qty].filter(Boolean).join(', '),''])));
   out['Progress log'] = [['Date','Weight '+unit,'Waist','Sleep h','Steps','Notes']].concat(W.map(p=>[p.date,p.value,'','','','']));
   return out;
 }

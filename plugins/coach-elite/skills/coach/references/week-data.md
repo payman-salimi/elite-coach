@@ -2,7 +2,7 @@
 
 The one shape for a planned week. The workout planner fills `training`, the meal planner fills
 `meals` and `grocery`, and the front door adds the rest and builds the "Your week" page from it
-with `scripts/build_week_page.py`. A full example is `assets/week-example.json`.
+with `${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py`. A full example is `assets/week-example.json`.
 
 Units follow `user.units`: kilograms and centimetres for `metric`, pounds for `imperial`. Dates
 are `YYYY-MM-DD`. Days are `Mon` to `Sun`.
@@ -11,9 +11,9 @@ are `YYYY-MM-DD`. Days are `Mon` to `Sun`.
 version: 1
 user: {name: Sam, units: metric}
 week:
-  start: 2026-12-07
-  end: 2026-12-13
-  checkin: 2026-12-13
+  start: 2026-12-07           # any weekday; the board starts here
+  end: 2026-12-13              # start + 6 days
+  checkin: 2026-12-13          # a date inside the week
   block_week: 1                # optional
   block_weeks: 5               # optional
 goal: "Fat loss, 72 kg to 65 kg by 2027-04-30, keep strength"
@@ -34,7 +34,7 @@ training:                      # from coach-workout-planner (data.training)
       cardio: ["Zone 2 bike | 15 min"]
       cooldown: ["Doorway chest stretch | 2 x 30 s"]
       note: "Coach's note for the day, or empty"
-  cardio: [{day: Monday, type: "Zone 2 bike", duration: "15 min", target: "..."}]
+  cardio: [{day: Mon, type: "Zone 2 bike", duration: "15 min", target: "..."}]   # day may also be "Every day"
   recovery: {sleep: "7-9 h", protein: "145-175 g a day", steps: "8,000 a day"}
   block_plan: [{week: 1, dates: "Dec 7 to 13", focus: "..."}]
 
@@ -72,9 +72,11 @@ progress:                      # from memory (front door)
 - A week can hold only `training` or only `meals` when the user asked for one plan. The page
   shows what it has.
 - Each day's `totals` must equal the sum of its meals. The builder checks this, and checks that
-  food training days match the training days.
+  food training days match the training days in both directions.
+- Each `day` must match its `date`, appear once, and fall inside the week. Numbers are plain
+  numbers, never text like "about 400".
 - `prep` dates may fall before `week.start` (Sunday prep for a Monday week). The page shows that
   prep day in the header.
 - Text is plain English, written for the user. The page shows it as text, never as HTML.
-- Run `python3 scripts/build_week_page.py week.json --check` before building. Fix every problem
+- Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py week.json --check` before building. Fix every problem
   it prints; never build a page from data that fails the check.
