@@ -106,7 +106,7 @@ door.
 | Health details (injuries, conditions, pregnancy, medication) | Always shown back for a yes before they are saved, even when remembering is on. |
 | A `stop` safety item | Blocks delivery of the plan. Show the safety message and the holding plan instead. |
 | A `caution` safety item | Delivered with the plan, at the top, in plain words. |
-| Writing files (trackers, exports) | Allowed in the working directory without asking. With a `user_folder` they go in `user_folder/plans/`; otherwise (memory in the Coach Hub, or `remember: false`) they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/`. Anywhere else, ask first. |
+| Writing files (trackers, exports) | Allowed in the working directory without asking. With a `user_folder` they go in `user_folder/plans/`; otherwise (memory in the Coach Hub, or `remember: false`) they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/` except a hub user's `coach-elite/hub.json` (the hub link only, memory.md). Anywhere else, ask first. |
 
 ## 6. Close-out
 

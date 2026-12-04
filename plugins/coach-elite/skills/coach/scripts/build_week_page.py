@@ -226,6 +226,8 @@ def main():
     a = ap.parse_args()
 
     if a.hub:
+        if a.week or a.check or a.hub_doc:
+            ap.error("--hub builds the empty hub page: leave out the week file, --check and --hub-doc")
         if not a.out:
             ap.error("--hub needs --out")
         out = Path(a.out)
@@ -249,6 +251,8 @@ def main():
         sys.exit(1)
     if a.check:
         print("The week data is fine.")
+        if a.hub_doc or a.out:
+            print("Nothing was written: --check only checks.", file=sys.stderr)
         return
     if a.hub_doc:
         doc = {"kind": "week", "start": d["week"]["start"], "end": d["week"]["end"],
@@ -257,6 +261,7 @@ def main():
         if len(body.encode("utf-8")) > 250_000:
             print("The week is too large for one hub document (250 KB). Shorten recipes or notes.", file=sys.stderr)
             sys.exit(1)
+        Path(a.hub_doc).parent.mkdir(parents=True, exist_ok=True)
         Path(a.hub_doc).write_text(body, encoding="utf-8")
         print(f"{a.hub_doc}  (write it to data/users/<id>/week-{d['week']['start']})")
         if not a.out:

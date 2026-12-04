@@ -180,7 +180,8 @@ and checked (step 5 of **Plan the week**); after review fixes, save it again and
 
 1. `python3 <builder> <week.json> --hub-doc <week.json>.doc.json`, then write that document to
    `data/users/<id>/week-<start>` with `db_write`.
-2. Add a history entry (`type: week_plan`) with a one-line summary.
+2. Add a history entry (document `h-<today>-week`, `kind: history`, `type: week_plan`) with a
+   one-line summary.
 3. Give the user the hub link. It opens on the current week, with the week picker for older
    ones. Ticks and weigh-ins they make there are saved to their private folder, and the next
    check-in reads them.
@@ -191,7 +192,9 @@ and checked (step 5 of **Plan the week**); after review fixes, save it again and
 
 - **With an artifact tool** (the user said no to remembering): build the week page
   (`<builder> <week.json> --out <same name>.html`), publish it with
-  `capabilities: {downloads: true}` and the icon `calendar`. Ticks stay in that browser.
+  `capabilities: {downloads: true}` and the icon `calendar`. Ticks stay in that browser. Each
+  week is a new page with its own link: with nothing remembered, there is no earlier page to
+  update.
 - **Without one:** build with `--standalone` and tell the user to open the file in a browser.
   Downloads work there too.
 

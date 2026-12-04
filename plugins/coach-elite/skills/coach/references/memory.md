@@ -51,7 +51,7 @@ conversation.
 
 ```yaml
 - date: 2026-12-04
-  kind: workout_plan           # workout_plan | meal_plan | checkin | form_review | intake | note
+  type: workout_plan           # week_plan | workout_plan | meal_plan | checkin | form_review | intake | note
   week_start: 2026-12-07
   summary: "4-day upper/lower, block week 1 of 4, deload in week 4."
   file: coach-elite/sam/plans/2026-12-07-workout.json
@@ -60,8 +60,8 @@ conversation.
 ### Preferences
 
 How the user likes to work: units, remember (yes or no), export format, reminder schedule
-(offered, accepted, declined), plan start day, tone notes, `hub_url` (their Coach Hub), and
-`week_page_url` (the week page, only for users without a hub).
+(offered, accepted, declined), plan start day, tone notes, and `hub_url` (their Coach Hub, kept
+for reference; the hub is found as **Find the hub** says, not from here).
 
 ### Decisions
 
@@ -97,7 +97,8 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 
 **Find the hub** at the start of every run, in this order:
 
-1. `hub_url` in the conversation, or `coach-elite/hub.json` in the working directory.
+1. `hub_url` in the conversation, or `coach-elite/hub.json` in the working directory (this file
+   holds only `{"hub_url": "..."}`, never anything about the user).
 2. The user's own artifacts titled exactly "Coach Hub" (`list_artifacts` with
    `query: "Coach Hub"`, then keep only exact titles). One match: use it. More than one: ask
    which.
@@ -108,8 +109,9 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 1. Build the page with `--hub` and publish it with the title `Coach Hub` and the icon `dumbbell`.
 2. Declare its capabilities: `{db: {}, user: {}, downloads: true}`. Keep the declaration whole on
    every later call: a capability left out is removed.
-3. Save the link as `hub_url` in preferences, and in `coach-elite/hub.json` when the session can
-   write files.
+3. Save the link as `hub_url` in preferences, and write `coach-elite/hub.json` when the session
+   can write files. It is the one file a hub user gets under `coach-elite/`
+   (orchestration.md, section 5).
 
 **Read** with `db_whoami` (the user's `<id>`), then one `db_query` of the collection
 `data/users/<id>`. Every document has a `kind`:
@@ -119,9 +121,9 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 | `profile` | profile | The profile above, one document |
 | `preferences` | preferences | The preferences above |
 | `decisions` | decisions | `items`: the decisions above |
-| `h-<date>-<short name>` | history | One history entry: `date`, `type` (week_plan, workout_plan, meal_plan, checkin, form_review, intake, note), `week_start`, `summary` |
+| `h-<date>-<short name>` | history | One history entry: `kind: history`, `date`, `type` (week_plan, workout_plan, meal_plan, checkin, form_review, intake, note), `week_start`, `summary`. The History section's YAML above is the same entry plus `kind`; without `kind: history` the page doesn't show it |
 | `week-<start>` | week | One planned week: `start`, `end`, `saved_at`, `data` (the week data, `week-data.md`) |
-| `log-<start>` | log | Written by the page: `sets` ticked (`<day>-<exercise>-<set>`), `grocery` ticked |
+| `log-<start>` | log | Written by the page: `sets` ticked, keyed `<Day>-<exercise index>-<set index>` (both counted from 0, so `Mon-0-2` is the third set of Monday's first exercise); `grocery` ticked, keyed `<section>\|<item>` |
 | `weigh-<date>` | weigh_in | Written by the page or by Claude: `date`, `value`, `unit`, `source` |
 
 **Write** with `db_write`, one call at a time. A document that exists needs its `ifVersion` from

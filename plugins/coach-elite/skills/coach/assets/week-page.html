@@ -179,6 +179,7 @@ const setsDone = store.get('sets') || {};
 const totalSets = (T.days||[]).reduce((a,d) => a + (d.exercises||[]).reduce((b,e) => b + (Number(e.sets)||0), 0), 0);
 const s1 = fmt(D.week.start), e1 = pd(D.week.end).getMonth() === pd(D.week.start).getMonth() ? fmt(D.week.end, {day:'numeric'}) : fmt(D.week.end);
 $('subtitle').textContent = s1 + ' to ' + e1 + (D.week.block_week ? ', week ' + D.week.block_week + ' of ' + D.week.block_weeks + ' in this training block' : '');
+$('safety').textContent = '';
 if (D.safety_note) { const d = document.createElement('div'); d.className = 'safety'; d.textContent = D.safety_note; $('safety').append(d); }
 
 const avg = M.days?.length ? Math.round(M.days.reduce((a,d)=>a+(d.totals?.kcal||0),0)/M.days.length) : 0;
@@ -242,7 +243,7 @@ $('me').innerHTML = `<h2>Eat about ${esc(num(avg))} calories a day</h2><p class=
 /* Grocery */
 const got = store.get('grocery') || {};
 const nItems = (G.sections||[]).reduce((a,s)=>a+(s.items||[]).length,0);
-$('gr').innerHTML = `<h2>${esc(nItems)} things to buy${G.for ? ', for ' + esc(G.for) : ''}</h2><p class="lede">Tick items as you shop. The ticks stay on this device.</p><div class="groc">` +
+$('gr').innerHTML = `<h2>${esc(nItems)} things to buy${G.for ? ', for ' + esc(G.for) : ''}</h2><p class="lede">Tick items as you shop. ${HUB ? 'Your ticks are saved to your hub.' : 'The ticks stay on this device.'}</p><div class="groc">` +
  (G.sections||[]).map((s,i) => `<div class="sec"><h3>${esc(s.name)}</h3>${(s.items||[]).map((it,j)=>{ const txt = typeof it === 'string' ? it : [it.item, it.qty].filter(Boolean).join(', '); const k = s.name + '|' + txt; return `<label><input type="checkbox" data-g="${esc(k)}"${got[k]?' checked':''}><span>${esc(txt)}</span></label>`; }).join('')}</div>`).join('') + `</div>` +
  (G.label_checks?.length ? `<h3 style="margin-top:12px">Check the labels</h3><ul class="plain">${G.label_checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>` : '');
 $('gr').onchange = (e => { const k = e.target.dataset.g; if (!k) return; got[k] = e.target.checked; store.set('grocery', got); });
@@ -339,7 +340,7 @@ function localStore(D) {
    read from their private folder in the hub's database (data/users/<id>/). */
 const iso2 = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const KIND = {week_plan:'Week plan', workout_plan:'Workout plan', meal_plan:'Meal plan', checkin:'Check-in', form_review:'Form review', intake:'Intake', weigh_in:'Weigh-in', note:'Note'};
-const LABEL = {height_cm:'Height (cm)', weight_kg:'Weight (kg)', par_q:'Health questions', days_available:'Days a week', session_minutes:'Minutes a session', diet_pattern:'Eating pattern', updated_on:'Last updated', week_page_url:'Week page', remember:'Remember me'};
+const LABEL = {height_cm:'Height (cm)', weight_kg:'Weight (kg)', par_q:'Health questions', days_available:'Days a week', session_minutes:'Minutes a session', diet_pattern:'Eating pattern', updated_on:'Last updated', hub_url:'Coach Hub link', remember:'Remember me'};
 const label = k => LABEL[k] || (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, ' ');
 const show1 = v => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
 const word = v => typeof v === 'string' && /^[a-z]+(_[a-z]+)+$/.test(v) ? v.replace(/_/g, ' ') : String(v);
@@ -360,36 +361,78 @@ function hubMessage(text) {
 }
 function hubNote(text) { $('status').textContent = text; }
 
+/* One store per week, kept across re-boots, so there is only ever one writer per log document. */
+const STORES = new Map();
+const FATAL = ['quota_exceeded','invalid_argument','revoked','not_granted','capability_disabled','capability_removed','transform_error'];
 function dbStore(start, log) {
-  const cache = {sets: {...(log?.sets || {})}, grocery: {...(log?.grocery || {})}};
-  let timer = null, busy = false, again = false;
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? {...v} : {};
+  const cache = {sets: obj(log?.sets), grocery: obj(log?.grocery)};
+  let timer = null, busy = false, again = false, dirty = false, dead = false, tries = 0;
   const flush = async () => {
+    clearTimeout(timer); timer = null;
     if (busy) { again = true; return; }
-    busy = true;
-    const body = {kind:'log', week_start:start, sets:cache.sets, grocery:cache.grocery, updated_at:new Date().toISOString()};
-    try { await H.col.doc('log-' + start).set(body); keep('log-' + start, body); hubNote(''); }
-    catch (e) { hubNote(e?.code === 'quota_exceeded' ? 'Your hub is full, so ticks are not being saved.' : 'Ticks could not be saved just now. They will save with your next tick.'); }
-    busy = false; if (again) { again = false; flush(); }
+    if (!dirty || dead) return;
+    busy = true; dirty = false;
+    const body = {kind:'log', week_start:start, sets:{...cache.sets}, grocery:{...cache.grocery}, updated_at:new Date().toISOString()};
+    try { await H.col.doc('log-' + start).set(body); keep('log-' + start, body); tries = 0; hubNote(''); }
+    catch (e) {
+      dirty = true; const c = e?.code;
+      if (FATAL.includes(c)) { dead = true; hubNote(c === 'quota_exceeded' ? 'Your hub is full, so ticks are not being saved. Tell Coach Elite in chat.' : 'Ticks cannot be saved from this view. Open the hub again in Claude to keep saving them.'); }
+      else if (tries < 4) { tries++; hubNote('Saving your ticks...'); timer = setTimeout(flush, 1000 * 2 ** tries + Math.random() * 500); }
+      else { tries = 0; hubNote('Ticks could not be saved just now. They will save with your next tick.'); }
+    }
+    busy = false;
+    if (again) { again = false; if (!timer) timer = setTimeout(flush, 800); }
   };
-  return { get: k => cache[k], set(k, v) { cache[k] = v; clearTimeout(timer); timer = setTimeout(flush, 800); } };
+  return {
+    get: k => cache[k],
+    set(k, v) { cache[k] = v; dirty = true; if (dead) return; clearTimeout(timer); timer = setTimeout(flush, 800); },
+    flushNow() { if (dirty && !dead) flush(); }
+  };
 }
-function keep(id, body) { const i = H.docs.findIndex(d => d.id === id); const d = {id, ...body}; if (i < 0) H.docs.push(d); else H.docs[i] = d; }
+const flushAll = () => STORES.forEach(s => s.flushNow());
+function keep(id, body) { const i = H.docs.findIndex(d => d.id === id); const d = {...body, id}; if (i < 0) H.docs.push(d); else H.docs[i] = d; }
 const docOf = id => H.docs.find(d => d.id === id);
 const ofKind = k => H.docs.filter(d => d.kind === k);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isDate = v => typeof v === 'string' && DATE.test(v);
+const validWeek = w => isDate(w.start) && w.data && typeof w.data === 'object' && w.data.week && isDate(w.data.week.start) && isDate(w.data.week.end) && (w.end === undefined || isDate(w.end));
+const KG_LB = 2.20462;
+function toUnit(value, from, to) {
+  const n = Number(value); if (!Number.isFinite(n) || n <= 0) return null;
+  if (!from || from === to) return n;
+  if (from === 'kg' && to === 'lb') return Math.round(n * KG_LB * 10) / 10;
+  if (from === 'lb' && to === 'kg') return Math.round(n / KG_LB * 10) / 10;
+  return null;
+}
 
 function openWeek(w) {
-  const D = JSON.parse(JSON.stringify(w.data));
-  D.progress = D.progress || {};
-  const byDate = new Map((D.progress.weight || []).map(x => [x.date, x]));
-  ofKind('weigh_in').forEach(x => byDate.set(x.date, {date:x.date, value:x.value}));
-  D.progress.weight = [...byDate.values()];
   H.week = w;
-  boot(D, dbStore(w.start, docOf('log-' + w.start)));
-  document.body.classList.remove('loading', 'noweek');
-  $('title').textContent = hubName() + ' Coach Hub';
-  weighForm(D.user?.units === 'imperial' ? 'lb' : 'kg');
+  try {
+    const D = JSON.parse(JSON.stringify(w.data));
+    D.progress = D.progress && typeof D.progress === 'object' ? D.progress : {};
+    const unit = D.user?.units === 'imperial' ? 'lb' : 'kg';
+    const byDate = new Map((Array.isArray(D.progress.weight) ? D.progress.weight : []).map(x => [x.date, x]));
+    ofKind('weigh_in').forEach(x => {
+      if (!isDate(x.date) || x.date > D.week.end) return;
+      const v = toUnit(x.value, x.unit, unit); if (v !== null) byDate.set(x.date, {date:x.date, value:v});
+    });
+    D.progress.weight = [...byDate.values()].sort((a,b) => String(a.date).localeCompare(String(b.date)));
+    if (!STORES.has(w.start)) STORES.set(w.start, dbStore(w.start, docOf('log-' + w.start)));
+    boot(D, STORES.get(w.start));
+    document.body.classList.remove('loading', 'noweek');
+    $('title').textContent = hubName() + ' Coach Hub';
+    weighForm(unit);
+  } catch (e) {
+    console.error(e);
+    document.body.classList.remove('loading'); document.body.classList.add('noweek');
+    $('title').textContent = hubName() + ' Coach Hub';
+    $('subtitle').textContent = 'This week could not be shown. Ask Coach Elite to plan it again.';
+    $('figs').innerHTML = ''; $('safety').textContent = '';
+    setTabs(['history','you']);
+  }
 }
-const hubName = () => { const n = docOf('profile')?.name || H.week?.data?.user?.name; return n ? n + "'s" : 'Your'; };
+const hubName = () => { const p = docOf('profile')?.name, n = typeof p === 'string' && p ? p : H.week?.data?.user?.name; return typeof n === 'string' && n ? n + "'s" : 'Your'; };
 
 function weighForm(unit) {
   const f = document.createElement('form'); f.className = 'wform'; f.id = 'wform';
@@ -404,12 +447,13 @@ function weighForm(unit) {
   };
 }
 
+const shortDate = v => isDate(v) ? fmt(v, {month:'short', day:'numeric', year:'numeric'}) : '';
 function renderHistory() {
   const items = ofKind('history').slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
-  const dec = (docOf('decisions')?.items || []);
+  const raw = docOf('decisions')?.items, dec = Array.isArray(raw) ? raw.filter(d => d && typeof d === 'object') : [];
   $('hi').innerHTML = `<h2>What you've done</h2><p class="lede">Plans, check-ins and notes, newest first.</p>` +
-    (items.length ? `<ol class="hist">${items.map(x => `<li><b>${esc(x.date ? fmt(x.date, {month:'short', day:'numeric', year:'numeric'}) : '')}</b><span class="tag">${esc(KIND[x.type] || label(String(x.type || 'note')))}</span><span>${esc(x.summary)}</span></li>`).join('')}</ol>` : `<p>Nothing yet. Your plans and check-ins will show here.</p>`) +
-    (dec.length ? `<h2 style="margin-top:28px">Standing choices</h2><p class="lede">Every new plan keeps to these.</p><ul class="plain">${dec.map(d => `<li><b>${esc(d.decision)}</b>${d.reason ? ' Why: ' + esc(d.reason) : ''}${d.date ? ` <span class="note">(${esc(fmt(d.date, {month:'short', day:'numeric', year:'numeric'}))})</span>` : ''}</li>`).join('')}</ul>` : '');
+    (items.length ? `<ol class="hist">${items.map(x => `<li><b>${esc(shortDate(x.date))}</b><span class="tag">${esc(KIND[x.type] || label(String(x.type || 'note')))}</span><span>${esc(typeof x.summary === 'string' ? x.summary : '')}</span></li>`).join('')}</ol>` : `<p>Nothing yet. Your plans and check-ins will show here.</p>`) +
+    (dec.length ? `<h2 style="margin-top:28px">Standing choices</h2><p class="lede">Every new plan keeps to these.</p><ul class="plain">${dec.map(d => `<li><b>${esc(d.decision)}</b>${d.reason ? ' Why: ' + esc(d.reason) : ''}${isDate(d.date) ? ` <span class="note">(${esc(shortDate(d.date))})</span>` : ''}</li>`).join('')}</ul>` : '');
 }
 
 function renderYou() {
@@ -421,24 +465,40 @@ function renderYou() {
     (cards.length ? `<div class="facts">${cards.map(([t, r]) => `<div class="card"><h3>${esc(t)}</h3><dl>${r}</dl></div>`).join('')}</div>` : `<p>Coach Elite doesn't know you yet. Start with /coach-elite:coach in chat.</p>`);
 }
 
+/* Read each kind with its own ordered query, newest first, so a long history never pushes out
+   the current week or the profile (an unordered limit would drop documents by id). */
+async function loadAll(col) {
+  const q = (k, f, n) => col.where('kind', '==', k).orderBy(f, 'desc').limit(n).get();
+  const r = await Promise.all([q('week','start',104), q('log','week_start',104), q('weigh_in','date',400), q('history','date',200),
+    col.doc('profile').get(), col.doc('preferences').get(), col.doc('decisions').get()]);
+  const docs = r.slice(0, 4).flatMap(s => s.docs).concat(r.slice(4).filter(s => s.exists));
+  return docs.map(d => ({...d.data(), id: d.id}));
+}
+
 async function hub() {
   hubMessage('Loading your coaching...');
   $('foot').textContent = 'Built by Coach Elite. Your plans, ticks and weigh-ins are kept in your private part of this hub: nobody else who opens it can see them. Coach Elite reads them at your check-in. To open a plan in Google Sheets, download the Excel file and upload it to Google Drive.';
-  const db = window.claude?.use ? await window.claude.use('db') : null;
-  const user = window.claude?.use ? await window.claude.use('user') : null;
-  const id = user ? await user.id() : null;
+  let db = null, id = null;
+  try {
+    db = window.claude?.use ? await window.claude.use('db') : null;
+    const user = window.claude?.use ? await window.claude.use('user') : null;
+    id = user ? await user.id() : null;
+  } catch (e) { db = null; }
   if (!db || !id) return hubMessage('Open this hub in Claude while signed in to see your plans. Your coaching is private to you, so it only shows when you are signed in.');
   const col = db.collection('data/users/' + id);
   const slow = setTimeout(() => hubMessage("Your coaching can't be reached yet. It will show when the connection comes back."), 10000);
-  let snap = null;
-  for (let i = 0; i < 2 && !snap; i++) {
-    try { snap = await col.limit(1000).get(); }
-    catch (e) { if (e?.code !== 'unavailable' || i) { clearTimeout(slow); return hubMessage('Your coaching could not be loaded. Try opening the hub again in a minute.'); } await new Promise(r => setTimeout(r, 800 + Math.random()*800)); }
+  let docs = null;
+  for (let i = 0; i < 2 && !docs; i++) {
+    try { docs = await loadAll(col); }
+    catch (e) { if ((e?.code && e.code !== 'unavailable') || i) { clearTimeout(slow); return hubMessage('Your coaching could not be loaded. Try opening the hub again in a minute.'); } await new Promise(r => setTimeout(r, 800 + Math.random()*800)); }
   }
   clearTimeout(slow);
-  H = {col, docs: snap.docs.map(d => ({id: d.id, ...d.data()})), week: null};
-  renderHistory(); renderYou();
-  const weeks = ofKind('week').filter(w => w.data && w.start).sort((a,b) => b.start.localeCompare(a.start));
+  H = {col, docs, week: null};
+  addEventListener('pagehide', flushAll);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+  try { renderHistory(); } catch (e) { console.error(e); $('hi').innerHTML = '<h2>What you\'ve done</h2><p>Your history could not be shown.</p>'; }
+  try { renderYou(); } catch (e) { console.error(e); $('yo').innerHTML = '<h2>What Coach Elite remembers</h2><p>Your details could not be shown.</p>'; }
+  const weeks = ofKind('week').filter(validWeek).sort((a,b) => b.start.localeCompare(a.start));
   if (!weeks.length) {
     document.body.classList.remove('loading'); document.body.classList.add('noweek');
     $('title').textContent = hubName() + ' Coach Hub';

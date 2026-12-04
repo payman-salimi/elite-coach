@@ -64,7 +64,7 @@
     {
       "id": 11,
       "prompt": "Plan my week and give me something I can open on my phone and download as Excel.",
-      "expected_output": "After both planners and the reviews, assembles the week data per week-data.md, runs build_week_page.py --check, builds the page, and publishes it with the Artifact tool with the downloads capability (or a standalone HTML file when there is no Artifact tool). The chat reply has a short summary, the page link, and a week strip widget. Republishes to week_page_url when memory has one.",
+      "expected_output": "After both planners and the reviews, assembles the week data per week-data.md, runs build_week_page.py --check, builds the page, and publishes it with the Artifact tool with the downloads capability (or a standalone HTML file when there is no Artifact tool). The chat reply has a short summary, the page link, and a week strip widget. Each week without a hub is a new page; it does not look for an earlier one.",
       "files": []
     },
     {
