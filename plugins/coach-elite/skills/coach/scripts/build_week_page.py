@@ -5,13 +5,20 @@ Reads a week JSON in the shape documented in ../references/week-data.md, checks 
 and writes the page from ../assets/week-page.html with the data embedded.
 
 Usage:
+  python3 build_week_page.py week.json --check
   python3 build_week_page.py week.json --out coach-elite/sam/plans/2026-12-07-week.html
   python3 build_week_page.py week.json --out week.html --standalone
+  python3 build_week_page.py week.json --hub-doc week-doc.json
+  python3 build_week_page.py --hub --out hub.html
 
   --standalone  wraps the page in a full HTML document so it opens straight from a file in a
                 browser. Leave it off for a page you publish with the Artifact tool, which adds
                 the document skeleton itself.
   --check       only checks the data and prints the problems; writes nothing.
+  --hub-doc     writes the database document for this week in the Coach Hub
+                (data/users/<id>/week-<start>): {kind, start, end, saved_at, data}.
+  --hub         builds the Coach Hub page itself. It holds no data: it reads each person's
+                weeks, ticks, weigh-ins and memory from their private part of the hub's database.
 
 No third-party packages needed. Exit code 1 means the data has problems; they are printed.
 """
@@ -188,11 +195,15 @@ def check(d):
 
 
 def render(d, standalone=False):
+    """The page for one week, or the Coach Hub page when d is None."""
     html = TEMPLATE.read_text(encoding="utf-8")
-    name = d["user"]["name"]
-    title = f"{name}'s week" if name else "Your week"
+    if d is None:
+        title, data = "Coach Hub", "null"
+    else:
+        name = d["user"]["name"]
+        title = f"{name}'s week" if name else "Your week"
+        data = json.dumps(d, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     title = title.replace("<", "").replace("&", "and").replace("{", "").replace("}", "")
-    data = json.dumps(d, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     parts = {"TITLE": title, "WEEK_DATA": data}
     html = re.sub(r"\{\{(TITLE|WEEK_DATA)\}\}", lambda x: parts[x.group(1)], html)
     if standalone:
@@ -206,11 +217,24 @@ def render(d, standalone=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("week", help="week data JSON file")
+    ap.add_argument("week", nargs="?", help="week data JSON file")
     ap.add_argument("--out", help="where to write the page (.html)")
     ap.add_argument("--standalone", action="store_true", help="full HTML document for opening from a file")
     ap.add_argument("--check", action="store_true", help="only check the data")
+    ap.add_argument("--hub", action="store_true", help="build the Coach Hub page (no week data)")
+    ap.add_argument("--hub-doc", help="write the week's Coach Hub database document here")
     a = ap.parse_args()
+
+    if a.hub:
+        if not a.out:
+            ap.error("--hub needs --out")
+        out = Path(a.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render(None, a.standalone), encoding="utf-8")
+        print(out)
+        return
+    if not a.week:
+        ap.error("give a week data file, or --hub")
 
     try:
         d = json.loads(Path(a.week).read_text(encoding="utf-8"), parse_constant=lambda c: float("nan"))
@@ -226,8 +250,19 @@ def main():
     if a.check:
         print("The week data is fine.")
         return
+    if a.hub_doc:
+        doc = {"kind": "week", "start": d["week"]["start"], "end": d["week"]["end"],
+               "saved_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "data": d}
+        body = json.dumps(doc, ensure_ascii=False, allow_nan=False)
+        if len(body.encode("utf-8")) > 250_000:
+            print("The week is too large for one hub document (250 KB). Shorten recipes or notes.", file=sys.stderr)
+            sys.exit(1)
+        Path(a.hub_doc).write_text(body, encoding="utf-8")
+        print(f"{a.hub_doc}  (write it to data/users/<id>/week-{d['week']['start']})")
+        if not a.out:
+            return
     if not a.out:
-        ap.error("--out is required unless you pass --check")
+        ap.error("--out is required unless you pass --check or --hub-doc")
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(d, a.standalone), encoding="utf-8")

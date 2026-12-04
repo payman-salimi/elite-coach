@@ -9,9 +9,9 @@
    COLOUR basil green field and ink, white cards, tomato for training, amber for carbs
    TYPE Archivo 800 display + Inter text
    LAYOUT laptop: green band with title, figures and the board full width, tabs below; phone: board turns into rows */
-:root{color-scheme:light;--onfield:#f2f7f3;--bg:#ffffff;--ink:#13231a;--mute:#4d6157;--line:#dde6e0;--card:#ffffff;--soft:#f1f6f2;--field:#0f3d2a;--green:#1d7a4c;--tomato:#d9482b;--amber:#c98a10;--slate:#6b7f75}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1511;--ink:#e7efe9;--mute:#9db2a6;--line:#26352c;--card:#16211b;--soft:#131d17;--field:#0b2a1d;--green:#4cc38a;--tomato:#ff7a5c;--amber:#f0b43c;--slate:#8fa69a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1511;--ink:#e7efe9;--mute:#9db2a6;--line:#26352c;--card:#16211b;--soft:#131d17;--field:#0b2a1d;--green:#4cc38a;--tomato:#ff7a5c;--amber:#f0b43c;--slate:#8fa69a}
+:root{color-scheme:light;--onfield:#f2f7f3;--bg:#ffffff;--ink:#13231a;--mute:#4d6157;--line:#dde6e0;--card:#ffffff;--soft:#f1f6f2;--field:#0f3d2a;--green:#1d7a4c;--tomato:#d9482b;--amber:#c98a10;--slate:#6b7f75;--checkink:#6a4a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1511;--ink:#e7efe9;--mute:#9db2a6;--line:#26352c;--card:#16211b;--soft:#131d17;--field:#0b2a1d;--green:#4cc38a;--tomato:#ff7a5c;--amber:#f0b43c;--slate:#8fa69a;--checkink:#f0b43c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1511;--ink:#e7efe9;--mute:#9db2a6;--line:#26352c;--card:#16211b;--soft:#131d17;--field:#0b2a1d;--green:#4cc38a;--tomato:#ff7a5c;--amber:#f0b43c;--slate:#8fa69a;--checkink:#f0b43c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
@@ -34,7 +34,7 @@ h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;li
 .chip.lift{background:var(--tomato);color:#fff}
 .chip.rest{background:var(--soft);color:var(--mute);font-weight:500}
 .chip.prep{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
-.chip.check{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#6a4a00,#f0b43c)}
+.chip.check{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--checkink)}
 .kbar{margin-top:auto}
 .kbar .v{font-size:13px;color:var(--mute);white-space:nowrap}
 .mbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft)}
@@ -92,6 +92,23 @@ ul.plain{margin:0;padding-left:18px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 footer{color:var(--mute);font-size:13px}
+.loading #board,.loading #legend,.loading #toolsrow,.loading .tabs,.loading main{display:none}
+.noweek #board,.noweek #legend,.noweek #toolsrow{display:none}
+.wkpick{display:inline-flex;align-items:center;gap:8px;color:#cfe3d6;font-size:13px}
+.wkpick select{font:600 15px Inter,system-ui,sans-serif;min-height:44px;border-radius:10px;border:0;padding:0 10px;background:var(--onfield);color:#0f3d2a}
+.wform{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 20px;padding:12px 14px;background:var(--soft);border-radius:12px}
+.wform label{font-weight:600}
+.wform input{font:16px Inter,system-ui,sans-serif;width:7em;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.wform button{background:var(--green);color:#fff}
+.hist{list-style:none;margin:0 0 28px;padding:0}
+.hist li{display:grid;grid-template-columns:7.5em 8.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-size:13px;font-weight:600;color:var(--green)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.facts dl{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0}
+@media(max-width:600px){.hist li{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.board{grid-template-columns:minmax(0,1fr);gap:6px}.col{min-height:0;display:grid;grid-template-columns:4.5em minmax(0,1fr) 7.5em;align-items:center;gap:6px 10px}.col .dwrap{grid-row:span 3}.kbar{margin-top:0}.timeline{grid-auto-flow:row}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.meal{grid-template-columns:minmax(0,1fr) auto}.meal .slot{grid-column:1/-1}.col{grid-template-columns:3.6em minmax(0,1fr)}.col .kbar{grid-column:2}}
 @media print{.tabs,.tools{display:none}section[hidden]{display:block!important}}
@@ -108,11 +125,12 @@ footer{color:var(--mute);font-size:13px}
     </div>
     <div id="safety"></div>
     <div class="board" id="board" aria-label="The week at a glance"></div>
-    <div class="legend"><span><i style="background:var(--green)"></i>Protein</span><span><i style="background:var(--amber)"></i>Carbs</span><span><i style="background:var(--slate)"></i>Fat</span><span>Bar length shows the day's calories</span></div>
-    <div class="head" style="margin-top:20px;align-items:center">
+    <div class="legend" id="legend"><span><i style="background:var(--green)"></i>Protein</span><span><i style="background:var(--amber)"></i>Carbs</span><span><i style="background:var(--slate)"></i>Fat</span><span>Bar length shows the day's calories</span></div>
+    <div class="head" id="toolsrow" style="margin-top:20px;align-items:center">
       <div class="tools">
         <button id="xl" type="button">Download Excel</button>
         <button id="pdf" type="button">Download PDF</button>
+        <label class="wkpick" id="wkpick" hidden>Week <select id="wk"></select></label>
       </div>
       <div class="status" id="status" role="status"></div>
     </div>
@@ -120,7 +138,7 @@ footer{color:var(--mute);font-size:13px}
 </header>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap band" style="padding-block:0">
-  <a href="#training">Training</a><a href="#meals">Meals and prep</a><a href="#grocery">Grocery list</a><a href="#progress">Progress</a>
+  <a href="#training">Training</a><a href="#meals">Meals and prep</a><a href="#grocery">Grocery list</a><a href="#progress">Progress</a><a href="#history" hidden>History</a><a href="#you" hidden>About you</a>
 </div></nav>
 
 <main>
@@ -128,13 +146,17 @@ footer{color:var(--mute);font-size:13px}
   <section class="band" id="meals" hidden><div class="wrap" id="me"></div></section>
   <section class="band" id="grocery" hidden><div class="wrap" id="gr"></div></section>
   <section class="band" id="progress" hidden><div class="wrap" id="pr"></div></section>
+  <section class="band" id="history" hidden><div class="wrap" id="hi"></div></section>
+  <section class="band" id="you" hidden><div class="wrap" id="yo"></div></section>
 </main>
-<footer class="band"><div class="wrap">Built by Coach Elite. Ticks on this page stay on this device. To open the plan in Google Sheets, download the Excel file and upload it to Google Drive.</div></footer>
+<footer class="band"><div class="wrap" id="foot">Built by Coach Elite. Ticks on this page stay on this device. To open the plan in Google Sheets, download the Excel file and upload it to Google Drive.</div></footer>
 
 <script id="week-data" type="application/json">{{WEEK_DATA}}</script>
 <script>
 {
-const D = JSON.parse(document.getElementById('week-data').textContent);
+const RAW = JSON.parse(document.getElementById('week-data').textContent);
+const HUB = RAW === null;
+let wro = null, drawFn = null, TABS = [];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -143,9 +165,7 @@ const pd = s => { const [y,m,d] = String(s).split('-').map(Number); return new D
 const fmt = (s, o) => pd(s).toLocaleDateString('en-US', o || {month:'long', day:'numeric'});
 const num = n => Number(n || 0).toLocaleString('en-US');
 const dur = m => { m = Math.round(Number(m)||0); const h = Math.floor(m/60), r = m%60; return (h ? h + ' h' : '') + (h && r ? ' ' : '') + (r || !h ? r + ' min' : ''); };
-const key = 'ce:' + (D.user?.name || 'me') + ':' + D.week.start + ':';
-const store = { get(k){ try { return JSON.parse(localStorage.getItem(key+k) || 'null'); } catch(e){ return null; } },
-                set(k,v){ try { localStorage.setItem(key+k, JSON.stringify(v)); } catch(e){} } };
+function boot(D, store) {
 const T = D.training || {days:[]}, M = D.meals || {days:[]}, G = D.grocery || {sections:[]}, P = D.progress || {};
 const tByDate = Object.fromEntries((T.days||[]).map(d => [d.date, d]));
 const mByDate = Object.fromEntries((M.days||[]).map(d => [d.date, d]));
@@ -153,7 +173,10 @@ const iso = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+
 const hasT = (T.days||[]).length > 0, hasM = (M.days||[]).length > 0, hasG = (G.sections||[]).some(s => (s.items||[]).length);
 const unit = D.user?.units === 'imperial' ? 'lb' : 'kg';
 
-$('title').textContent = (D.user?.name ? D.user.name + "'s" : 'Your') + ' week';
+const weekTitle = (D.user?.name ? D.user.name + "'s" : 'Your') + ' week';
+$('title').textContent = weekTitle;
+const setsDone = store.get('sets') || {};
+const totalSets = (T.days||[]).reduce((a,d) => a + (d.exercises||[]).reduce((b,e) => b + (Number(e.sets)||0), 0), 0);
 const s1 = fmt(D.week.start), e1 = pd(D.week.end).getMonth() === pd(D.week.start).getMonth() ? fmt(D.week.end, {day:'numeric'}) : fmt(D.week.end);
 $('subtitle').textContent = s1 + ' to ' + e1 + (D.week.block_week ? ', week ' + D.week.block_week + ' of ' + D.week.block_weeks + ' in this training block' : '');
 if (D.safety_note) { const d = document.createElement('div'); d.className = 'safety'; d.textContent = D.safety_note; $('safety').append(d); }
@@ -161,14 +184,16 @@ if (D.safety_note) { const d = document.createElement('div'); d.className = 'saf
 const avg = M.days?.length ? Math.round(M.days.reduce((a,d)=>a+(d.totals?.kcal||0),0)/M.days.length) : 0;
 const avgP = M.days?.length ? Math.round(M.days.reduce((a,d)=>a+(d.totals?.protein_g||0),0)/M.days.length) : 0;
 const mainPrep = (M.prep||[]).find(p => p.kind === 'main') || (M.prep||[])[0];
-const figs = [
+const figList = () => [
+  [hasT && totalSets ? Object.values(setsDone).filter(Boolean).length + ' of ' + totalSets : '', 'sets done'],
   [(T.days||[]).length, 'training sessions'],
   [avg ? num(avg) : '', 'calories a day, on average'],
   [avgP ? avgP + ' g' : '', 'protein a day'],
   [mainPrep && mainPrep.date < D.week.start ? fmt(mainPrep.date, {weekday:'short', month:'short', day:'numeric'}) : '', 'prep day, ' + (mainPrep ? dur(mainPrep.minutes) : '')],
   [D.week.checkin ? fmt(D.week.checkin, {weekday:'short', month:'short', day:'numeric'}) : '', 'check-in']
 ].filter(f => f[0] !== '' && f[0] !== 0);
-$('figs').innerHTML = figs.map(f => `<div class="fig1"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+const drawFigs = () => { $('figs').innerHTML = figList().map(f => `<div class="fig1"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join(''); };
+drawFigs();
 
 const maxK = Math.max(1, ...(M.days||[]).map(d => d.totals?.kcal || 0));
 const tStr = iso(new Date());
@@ -190,7 +215,6 @@ $('board').innerHTML = [0,1,2,3,4,5,6].map(i => {
 }).join('');
 
 /* Training */
-const setsDone = store.get('sets') || {};
 $('tr').innerHTML = `<h2>Train ${esc((T.days||[]).length)} ${(T.days||[]).length === 1 ? 'day' : 'days'} this week</h2><p class="lede">${esc([T.split, T.progression].filter(Boolean).join('. '))}</p>` +
  `<div class="grid2">` + (T.days||[]).map(d => `<article class="card"><h3>${esc(LONG[d.day]||d.day)}, ${esc(d.name)}</h3><p class="sub">${esc(d.goal)}</p>` +
   (d.warmup?.length ? `<p class="note" style="margin-bottom:4px">Warm-up</p><ul class="plain">${d.warmup.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>` : '') +
@@ -203,7 +227,7 @@ $('tr').innerHTML = `<h2>Train ${esc((T.days||[]).length)} ${(T.days||[]).length
   (d.note ? `<p style="margin:12px 0 0"><b>Coach's note:</b> ${esc(d.note)}</p>` : '') + `</article>`).join('') + `</div>` +
  (T.block_plan?.length ? `<h2 style="margin-top:36px">Where this week sits in the block</h2><div class="timeline">${T.block_plan.map(b=>`<div class="${b.week===D.week.block_week?'now':''}"><b>Week ${esc(b.week)}, ${esc(b.dates)}</b>${esc(b.focus)}</div>`).join('')}</div>` : '') +
  (T.recovery ? `<h2 style="margin-top:36px">Recovery targets</h2><div class="scroll"><table><tbody>${Object.entries(T.recovery).map(([k,v])=>`<tr><td style="text-transform:capitalize;white-space:nowrap"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>` : '');
-$('tr').addEventListener('change', e => { const k = e.target.dataset.set; if (!k) return; setsDone[k] = e.target.checked; store.set('sets', setsDone); });
+$('tr').onchange = e => { const k = e.target.dataset.set; if (!k) return; setsDone[k] = e.target.checked; store.set('sets', setsDone); drawFigs(); };
 
 /* Meals and prep */
 const tgt = M.targets || {};
@@ -221,7 +245,7 @@ const nItems = (G.sections||[]).reduce((a,s)=>a+(s.items||[]).length,0);
 $('gr').innerHTML = `<h2>${esc(nItems)} things to buy${G.for ? ', for ' + esc(G.for) : ''}</h2><p class="lede">Tick items as you shop. The ticks stay on this device.</p><div class="groc">` +
  (G.sections||[]).map((s,i) => `<div class="sec"><h3>${esc(s.name)}</h3>${(s.items||[]).map((it,j)=>{ const txt = typeof it === 'string' ? it : [it.item, it.qty].filter(Boolean).join(', '); const k = s.name + '|' + txt; return `<label><input type="checkbox" data-g="${esc(k)}"${got[k]?' checked':''}><span>${esc(txt)}</span></label>`; }).join('')}</div>`).join('') + `</div>` +
  (G.label_checks?.length ? `<h3 style="margin-top:12px">Check the labels</h3><ul class="plain">${G.label_checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>` : '');
-$('gr').addEventListener('change', e => { const k = e.target.dataset.g; if (!k) return; got[k] = e.target.checked; store.set('grocery', got); });
+$('gr').onchange = (e => { const k = e.target.dataset.g; if (!k) return; got[k] = e.target.checked; store.set('grocery', got); });
 
 /* Progress */
 const W = (P.weight||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
@@ -243,17 +267,9 @@ const draw = () => { const w = wf.clientWidth, h = wf.clientHeight; if (!w || !W
   const f = pts[0], l = pts[pts.length-1];
   s += `<text x="${X(f.t)}" y="${h-8}">${esc(fmt(W[0].date,{month:'short',year:'numeric'}))}</text><text x="${X(l.t)+8}" y="${Y(l.v)-10}">${esc(l.v)} ${unit} now</text>`;
   wf.innerHTML = s + '</svg>'; };
-const wro = new ResizeObserver(draw); wro.observe(wf);
+if (wro) wro.disconnect(); wro = new ResizeObserver(draw); wro.observe(wf); drawFn = draw;
 
-/* Tabs */
-const tabs = ['training','meals','grocery','progress'].filter(t => t === 'training' ? hasT : t === 'meals' ? hasM : t === 'grocery' ? hasG : true);
-document.querySelectorAll('.tabs a').forEach(a => { if (!tabs.includes(a.getAttribute('href').slice(1))) a.remove(); });
-['training','meals','grocery'].forEach(t => { if (!tabs.includes(t)) $(t).hidden = true; });
-const show = () => { const h = location.hash.slice(1); const cur = tabs.includes(h) ? h : tabs[0];
-  tabs.forEach(t => { $(t).hidden = t !== cur; });
-  document.querySelectorAll('.tabs a').forEach(a => { if (a.getAttribute('href') === '#'+cur) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  if (cur === 'progress') draw(); };
-addEventListener('hashchange', show); show();
+setTabs(['training','meals','grocery','progress'].filter(t => t === 'training' ? hasT : t === 'meals' ? hasM : t === 'grocery' ? hasG : true).concat(HUB ? ['history','you'] : []));
 
 /* Exports */
 const status = t => { $('status').textContent = t; };
@@ -279,15 +295,15 @@ function rows() {
   out['Progress log'] = [['Date','Weight '+unit,'Waist','Sleep h','Steps','Notes']].concat(W.map(p=>[p.date,p.value,'','','','']));
   return out;
 }
-$('xl').addEventListener('click', async () => { status('Preparing the Excel file...');
+$('xl').onclick = (async () => { status('Preparing the Excel file...');
   try { await load('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); const wb = XLSX.utils.book_new(); const r = rows();
     Object.entries(r).forEach(([name, data]) => { const ws = XLSX.utils.aoa_to_sheet(data); ws['!cols'] = data[0].map((h,i) => ({wch: i===0 ? 28 : Math.max(10, String(h).length + 2)})); XLSX.utils.book_append_sheet(wb, ws, name.replace(/[\\/?*\[\]:]/g,' ')); });
     await save(fileBase + '.xlsx', new Uint8Array(XLSX.write(wb, {type:'array', bookType:'xlsx'})));
   } catch (e) { status('The Excel file could not be built here. Ask your coach for the file instead.'); } });
-$('pdf').addEventListener('click', async () => { status('Preparing the PDF...');
+$('pdf').onclick = (async () => { status('Preparing the PDF...');
   try { await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
     const doc = new window.jspdf.jsPDF({unit:'pt', format:'a4'}); const clean = v => String(v ?? '').replace(/[^\x20-\x7E -ÿ]/g, ' ');
-    doc.setFontSize(20); doc.text(clean($('title').textContent), 40, 50); doc.setFontSize(11); doc.text(clean($('subtitle').textContent), 40, 68);
+    doc.setFontSize(20); doc.text(clean(weekTitle), 40, 50); doc.setFontSize(11); doc.text(clean($('subtitle').textContent), 40, 68);
     let y = 84; const r = rows();
     Object.entries(r).forEach(([name, data]) => { if (name === 'Progress log') return; const head = name === 'Meals' || name === 'Prep' || name === 'Grocery' || name === 'Cardio' ? data[0] : data[0].slice(0,5).concat(['Notes']);
       const body = data.slice(1).map(row => name === 'Meals' || name === 'Prep' || name === 'Grocery' || name === 'Cardio' ? row : row.slice(0,5).concat([row[row.length-1]]));
@@ -296,5 +312,148 @@ $('pdf').addEventListener('click', async () => { status('Preparing the PDF...');
       y = doc.lastAutoTable.finalY + 28; });
     await save(fileBase + '.pdf', doc.output('blob'));
   } catch (e) { status('The PDF could not be built here. Ask your coach for the file instead.'); } });
+}
+
+/* Tabs, shared by the week page and the hub */
+const SECTIONS = ['training','meals','grocery','progress','history','you'];
+function show() {
+  const h = location.hash.slice(1); const cur = TABS.includes(h) ? h : TABS[0];
+  SECTIONS.forEach(t => { $(t).hidden = t !== cur; });
+  document.querySelectorAll('.tabs a').forEach(a => { if (a.getAttribute('href') === '#'+cur) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if (cur === 'progress' && drawFn) drawFn();
+}
+function setTabs(list) {
+  TABS = list;
+  document.querySelectorAll('.tabs a').forEach(a => { a.hidden = !list.includes(a.getAttribute('href').slice(1)); });
+  show();
+}
+onhashchange = show;
+
+function localStore(D) {
+  const key = 'ce:' + (D.user?.name || 'me') + ':' + D.week.start + ':';
+  return { get(k){ try { return JSON.parse(localStorage.getItem(key+k) || 'null'); } catch(e){ return null; } },
+           set(k,v){ try { localStorage.setItem(key+k, JSON.stringify(v)); } catch(e){} } };
+}
+
+/* The Coach Hub: the same page, with the user's weeks, ticks, weigh-ins, history and profile
+   read from their private folder in the hub's database (data/users/<id>/). */
+const iso2 = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const KIND = {week_plan:'Week plan', workout_plan:'Workout plan', meal_plan:'Meal plan', checkin:'Check-in', form_review:'Form review', intake:'Intake', weigh_in:'Weigh-in', note:'Note'};
+const LABEL = {height_cm:'Height (cm)', weight_kg:'Weight (kg)', par_q:'Health questions', days_available:'Days a week', session_minutes:'Minutes a session', diet_pattern:'Eating pattern', updated_on:'Last updated', week_page_url:'Week page', remember:'Remember me'};
+const label = k => LABEL[k] || (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, ' ');
+const show1 = v => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
+const word = v => typeof v === 'string' && /^[a-z]+(_[a-z]+)+$/.test(v) ? v.replace(/_/g, ' ') : String(v);
+const val = v => Array.isArray(v) ? v.filter(x => !show1(x)).map(val).join('; ')
+  : v && typeof v === 'object' ? Object.entries(v).filter(([,x]) => !show1(x)).map(([k,x]) => k === 'type' || k === 'who' || k === 'area' ? word(x) : label(k).toLowerCase() + ' ' + val(x)).join(', ')
+  : word(v);
+const GROUPS = [
+  ['About you', ['name','age','sex','height_cm','weight_kg','weight_trend','units','activity']],
+  ['Training', ['goal','training_history','working_weights','equipment','days_available','session_minutes']],
+  ['Food', ['diet_pattern','allergies','dislikes','cuisines','household','cooking','budget','macros']],
+  ['Health', ['injuries','conditions','medications','pregnancy','safety_flags']]
+];
+let H = null;
+
+function hubMessage(text) {
+  document.body.classList.add('loading');
+  $('title').textContent = 'Coach Hub'; $('subtitle').textContent = text; $('figs').innerHTML = '';
+}
+function hubNote(text) { $('status').textContent = text; }
+
+function dbStore(start, log) {
+  const cache = {sets: {...(log?.sets || {})}, grocery: {...(log?.grocery || {})}};
+  let timer = null, busy = false, again = false;
+  const flush = async () => {
+    if (busy) { again = true; return; }
+    busy = true;
+    const body = {kind:'log', week_start:start, sets:cache.sets, grocery:cache.grocery, updated_at:new Date().toISOString()};
+    try { await H.col.doc('log-' + start).set(body); keep('log-' + start, body); hubNote(''); }
+    catch (e) { hubNote(e?.code === 'quota_exceeded' ? 'Your hub is full, so ticks are not being saved.' : 'Ticks could not be saved just now. They will save with your next tick.'); }
+    busy = false; if (again) { again = false; flush(); }
+  };
+  return { get: k => cache[k], set(k, v) { cache[k] = v; clearTimeout(timer); timer = setTimeout(flush, 800); } };
+}
+function keep(id, body) { const i = H.docs.findIndex(d => d.id === id); const d = {id, ...body}; if (i < 0) H.docs.push(d); else H.docs[i] = d; }
+const docOf = id => H.docs.find(d => d.id === id);
+const ofKind = k => H.docs.filter(d => d.kind === k);
+
+function openWeek(w) {
+  const D = JSON.parse(JSON.stringify(w.data));
+  D.progress = D.progress || {};
+  const byDate = new Map((D.progress.weight || []).map(x => [x.date, x]));
+  ofKind('weigh_in').forEach(x => byDate.set(x.date, {date:x.date, value:x.value}));
+  D.progress.weight = [...byDate.values()];
+  H.week = w;
+  boot(D, dbStore(w.start, docOf('log-' + w.start)));
+  document.body.classList.remove('loading', 'noweek');
+  $('title').textContent = hubName() + ' Coach Hub';
+  weighForm(D.user?.units === 'imperial' ? 'lb' : 'kg');
+}
+const hubName = () => { const n = docOf('profile')?.name || H.week?.data?.user?.name; return n ? n + "'s" : 'Your'; };
+
+function weighForm(unit) {
+  const f = document.createElement('form'); f.className = 'wform'; f.id = 'wform';
+  f.innerHTML = `<label for="wval">Today's weight</label><input id="wval" type="number" step="0.1" min="20" max="900" inputmode="decimal" required><span>${unit}</span><button type="submit">Save</button><span class="note" id="wnote" role="status"></span>`;
+  $('pr').prepend(f);
+  f.onsubmit = async e => {
+    e.preventDefault(); const v = Number($('wval').value); if (!(v > 0)) return;
+    const date = iso2(new Date()); const body = {kind:'weigh_in', date, value:v, unit, source:'page', saved_at:new Date().toISOString()};
+    $('wnote').textContent = 'Saving...';
+    try { await H.col.doc('weigh-' + date).set(body); keep('weigh-' + date, body); openWeek(H.week); location.hash = 'progress'; show(); $('wnote').textContent = 'Saved. Coach Elite will use it at your check-in.'; }
+    catch (err) { $('wnote').textContent = 'Not saved. Try again in a moment.'; }
+  };
+}
+
+function renderHistory() {
+  const items = ofKind('history').slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const dec = (docOf('decisions')?.items || []);
+  $('hi').innerHTML = `<h2>What you've done</h2><p class="lede">Plans, check-ins and notes, newest first.</p>` +
+    (items.length ? `<ol class="hist">${items.map(x => `<li><b>${esc(x.date ? fmt(x.date, {month:'short', day:'numeric', year:'numeric'}) : '')}</b><span class="tag">${esc(KIND[x.type] || label(String(x.type || 'note')))}</span><span>${esc(x.summary)}</span></li>`).join('')}</ol>` : `<p>Nothing yet. Your plans and check-ins will show here.</p>`) +
+    (dec.length ? `<h2 style="margin-top:28px">Standing choices</h2><p class="lede">Every new plan keeps to these.</p><ul class="plain">${dec.map(d => `<li><b>${esc(d.decision)}</b>${d.reason ? ' Why: ' + esc(d.reason) : ''}${d.date ? ` <span class="note">(${esc(fmt(d.date, {month:'short', day:'numeric', year:'numeric'}))})</span>` : ''}</li>`).join('')}</ul>` : '');
+}
+
+function renderYou() {
+  const p = docOf('profile'), pref = docOf('preferences');
+  const rows = (o, keys) => keys.filter(k => o && !show1(o[k])).map(k => `<dt>${esc(label(k))}</dt><dd>${esc(val(o[k]))}</dd>`).join('');
+  const prefKeys = pref ? Object.keys(pref).filter(k => k !== 'id' && k !== 'kind') : [];
+  const cards = GROUPS.map(([t, keys]) => [t, rows(p, keys)]).concat([['Preferences', rows(pref, prefKeys)]]).filter(c => c[1]);
+  $('yo').innerHTML = `<h2>What Coach Elite remembers</h2><p class="lede">Only you can see this, not even the person who shared the hub with you. To change or forget anything, tell Coach Elite in chat, for example "my weight is now 70 kg" or "forget my injury notes".</p>` +
+    (cards.length ? `<div class="facts">${cards.map(([t, r]) => `<div class="card"><h3>${esc(t)}</h3><dl>${r}</dl></div>`).join('')}</div>` : `<p>Coach Elite doesn't know you yet. Start with /coach-elite:coach in chat.</p>`);
+}
+
+async function hub() {
+  hubMessage('Loading your coaching...');
+  $('foot').textContent = 'Built by Coach Elite. Your plans, ticks and weigh-ins are kept in your private part of this hub: nobody else who opens it can see them. Coach Elite reads them at your check-in. To open a plan in Google Sheets, download the Excel file and upload it to Google Drive.';
+  const db = window.claude?.use ? await window.claude.use('db') : null;
+  const user = window.claude?.use ? await window.claude.use('user') : null;
+  const id = user ? await user.id() : null;
+  if (!db || !id) return hubMessage('Open this hub in Claude while signed in to see your plans. Your coaching is private to you, so it only shows when you are signed in.');
+  const col = db.collection('data/users/' + id);
+  const slow = setTimeout(() => hubMessage("Your coaching can't be reached yet. It will show when the connection comes back."), 10000);
+  let snap = null;
+  for (let i = 0; i < 2 && !snap; i++) {
+    try { snap = await col.limit(1000).get(); }
+    catch (e) { if (e?.code !== 'unavailable' || i) { clearTimeout(slow); return hubMessage('Your coaching could not be loaded. Try opening the hub again in a minute.'); } await new Promise(r => setTimeout(r, 800 + Math.random()*800)); }
+  }
+  clearTimeout(slow);
+  H = {col, docs: snap.docs.map(d => ({id: d.id, ...d.data()})), week: null};
+  renderHistory(); renderYou();
+  const weeks = ofKind('week').filter(w => w.data && w.start).sort((a,b) => b.start.localeCompare(a.start));
+  if (!weeks.length) {
+    document.body.classList.remove('loading'); document.body.classList.add('noweek');
+    $('title').textContent = hubName() + ' Coach Hub';
+    $('subtitle').textContent = 'No week planned yet. Ask Coach Elite to plan your week and it will show here.';
+    return setTabs(['history','you']);
+  }
+  const today = iso2(new Date());
+  const cur = weeks.find(w => w.start <= today && today <= (w.end || w.start)) || weeks.find(w => w.start <= today) || weeks[weeks.length-1];
+  const sel = $('wk');
+  sel.innerHTML = weeks.map(w => `<option value="${esc(w.start)}">${esc(fmt(w.start, {month:'short', day:'numeric'}) + (w.end ? ' to ' + fmt(w.end, {month:'short', day:'numeric'}) : ''))}${w === cur ? ' (this week)' : ''}</option>`).join('');
+  sel.value = cur.start; $('wkpick').hidden = weeks.length < 2;
+  sel.onchange = () => { const w = weeks.find(x => x.start === sel.value); if (w) openWeek(w); };
+  openWeek(cur);
+}
+
+if (HUB) hub(); else boot(RAW, localStore(RAW));
 }
 </script>

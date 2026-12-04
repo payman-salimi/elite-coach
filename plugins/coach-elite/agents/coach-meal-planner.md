@@ -65,8 +65,8 @@ the training standards range for the user's goal.
 6. Build the grocery list from the final plan, grouped by store section, with quantities for the
    whole household.
 7. Write everything in plain English per `${CLAUDE_PLUGIN_ROOT}/references/plain-english.md`.
-   Save the plan JSON under `<user_folder>/plans/` (or the working directory when
-   `remember` is false, per orchestration.md section 5) with the week start date in the name.
+   Save the plan JSON under `<user_folder>/plans/` (or the working directory when there is no
+   `user_folder`, per orchestration.md section 5) with the week start date in the name.
 
 ## Output
 

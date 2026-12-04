@@ -2,9 +2,9 @@
 
 What Coach Elite remembers about a user, where it lives, and the rules for reading and writing it.
 
-The shape below is fixed. Where it is stored changes by phase: today it is files in the working
-directory, and Phase 3 moves it to the Coach Hub artifact. Agents never see the difference
-because they only receive memory through the launch block.
+The shape below is fixed. It is stored in the **Coach Hub** when the session can reach it, and
+in files otherwise. Agents never see the difference because they only receive memory through
+the launch block.
 
 ## The four sections
 
@@ -60,8 +60,8 @@ conversation.
 ### Preferences
 
 How the user likes to work: units, remember (yes or no), export format, reminder schedule
-(offered, accepted, declined), plan start day, tone notes, and `week_page_url` (the link to
-their week page, republished every week).
+(offered, accepted, declined), plan start day, tone notes, `hub_url` (their Coach Hub), and
+`week_page_url` (the week page, only for users without a hub).
 
 ### Decisions
 
@@ -73,7 +73,71 @@ Standing choices that every future plan must respect. Each one has the date and 
   reason: "Left knee, by the user's physio."
 ```
 
-## Where memory lives (Phase 1)
+## Where memory lives
+
+Use the first of these the session can reach.
+
+1. **The Coach Hub** (preferred). One artifact page with a database, where each person's memory,
+   weeks, ticks and weigh-ins sit in their own private folder.
+2. **Files** in the working directory, when there are no artifact database tools (for example
+   Claude Code on a computer without the claude.ai connectors).
+3. **The conversation only**, when neither works. Say once that it will not carry over.
+
+### The Coach Hub
+
+The hub is a page built with
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py --hub --out <dir>/coach-hub.html`.
+It holds no data. Each person who opens it sees only their own folder, `data/users/<id>/`, which
+the platform keeps private from everyone else, the hub's owner included. That is why one hub can
+serve a whole group later (Phase 4) without anyone seeing another person's health details.
+
+**Tools.** Use the artifact tools the session has: the `claude-artifacts` connector
+(`publish_files`, `declare_capabilities`, `db_whoami`, `db_query`, `db_get`, `db_write`), or the
+built-in Artifact tool with its database actions (`ArtifactData`). Both act as the user.
+
+**Find the hub** at the start of every run, in this order:
+
+1. `hub_url` in the conversation, or `coach-elite/hub.json` in the working directory.
+2. The user's own artifacts titled exactly "Coach Hub" (`list_artifacts` with
+   `query: "Coach Hub"`, then keep only exact titles). One match: use it. More than one: ask
+   which.
+3. None: the user has no hub yet. Create one the first time they say yes to remembering.
+
+**Create the hub** (once per user, after they said yes to remembering):
+
+1. Build the page with `--hub` and publish it with the title `Coach Hub` and the icon `dumbbell`.
+2. Declare its capabilities: `{db: {}, user: {}, downloads: true}`. Keep the declaration whole on
+   every later call: a capability left out is removed.
+3. Save the link as `hub_url` in preferences, and in `coach-elite/hub.json` when the session can
+   write files.
+
+**Read** with `db_whoami` (the user's `<id>`), then one `db_query` of the collection
+`data/users/<id>`. Every document has a `kind`:
+
+| Document id | kind | What it holds |
+|---|---|---|
+| `profile` | profile | The profile above, one document |
+| `preferences` | preferences | The preferences above |
+| `decisions` | decisions | `items`: the decisions above |
+| `h-<date>-<short name>` | history | One history entry: `date`, `type` (week_plan, workout_plan, meal_plan, checkin, form_review, intake, note), `week_start`, `summary` |
+| `week-<start>` | week | One planned week: `start`, `end`, `saved_at`, `data` (the week data, `week-data.md`) |
+| `log-<start>` | log | Written by the page: `sets` ticked (`<day>-<exercise>-<set>`), `grocery` ticked |
+| `weigh-<date>` | weigh_in | Written by the page or by Claude: `date`, `value`, `unit`, `source` |
+
+**Write** with `db_write`, one call at a time. A document that exists needs its `ifVersion` from
+your latest read; on a conflict, read it again and resend. For a week, write the document that
+`build_week_page.py <week.json> --hub-doc <file>` produces, to `data/users/<id>/week-<start>`.
+Never write `log-` documents: the page owns them.
+
+**Week log for check-ins.** Before launching `coach-checkin`, read this week's `log-<start>`
+and recent `weigh-<date>` documents and pass them as `inputs.week_log`: sessions with every set
+ticked, sets done out of planned per day, and the weigh-ins with dates. Ask the user only for
+what the log cannot hold (loads, reps, effort, sleep, energy, how the meals went).
+
+**Move from files.** If the user has a `coach-elite/<name>/` folder and now has a hub, offer once
+to copy it into the hub. Copy, read it back, then ask before deleting the files.
+
+### Files
 
 A folder in the working directory. `<name>` is the profile's `name` in lowercase with spaces
 replaced by hyphens (`Sam Lee` becomes `sam-lee`), the same rule the tracker script uses. Always
@@ -88,14 +152,13 @@ coach-elite/<name>/
 └── plans/                     # one JSON per plan, plus the trackers
 ```
 
+### Both stores
+
 - **Read** at the start of every run. If there is more than one user folder, ask which one. If
-  there is none, the user is new.
-- **Write** only what the user approved (orchestration.md, section 5). The folder is created only
-  when the user said yes to remembering. When they said no, nothing goes in `coach-elite/`: plans
-  and trackers are saved in the working directory instead (orchestration.md, section 2,
-  `remember`).
-- If the session cannot write files, keep memory in the conversation and say once that it will
-  not carry over to the next conversation.
+  there is nothing, the user is new.
+- **Write** only what the user approved (orchestration.md, section 5). Nothing is stored until
+  the user said yes to remembering. When they said no, plans and trackers are saved in the
+  working directory instead (orchestration.md, section 2, `remember`).
 
 ## Rules
 
@@ -105,8 +168,10 @@ coach-elite/<name>/
   before planning.
 - **Show:** `/coach-elite:coach profile` shows the four sections in plain words, never the raw
   files.
-- **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's folder and says
-  what was deleted. The confirmation says that the folder also holds their plans and trackers,
-  and offers to keep those (move them to the working directory) before deleting the rest. A
-  request to forget only part ("forget my injury notes") removes only those fields.
+- **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's memory and says
+  what was deleted. In the hub that is every document in `data/users/<id>/`; in files it is the
+  user's folder. The confirmation says that this also removes their plans, ticks and trackers,
+  and offers to keep the plans first (as week pages or files in the working directory). The hub
+  page itself stays, empty, until the user asks to delete it. A request to forget only part
+  ("forget my injury notes") removes only those fields.
 - Health details are saved only after the user saw them and said yes.
