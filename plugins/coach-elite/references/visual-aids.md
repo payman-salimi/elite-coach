@@ -18,6 +18,8 @@ Render one when the reply contains any of these:
 
 Skip the visual when the reply is a question, a one-line answer, a referral, or a short clarification. A visual that repeats one sentence is noise.
 
+The catalogue of chat widgets, with markdown fallbacks for each, is `skills/coach/references/widgets.md`. A full week is never a widget: it goes on the week page.
+
 ## Which tool to use
 
 Use whatever is actually available in the session, in this order:

@@ -36,8 +36,8 @@ other subagents in Claude Code. It is the only part that launches agents.
 | Phase | What ships | Status |
 |---|---|---|
 | 0. Plan | This doc and the decisions above | Done |
-| 1. Restructure | Rename to `coach-elite`, merge the nutrition skills, the front door, the orchestration contract, 8 agents, safety flags, the memory shape (stored as files for now), routing evals | Done, waiting for review |
-| 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Next |
+| 1. Restructure | Rename to `coach-elite`, merge the nutrition skills, the front door, the orchestration contract, 8 agents, safety flags, the memory shape (stored as files for now), routing evals | Done (merged) |
+| 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Done, waiting for review |
 | 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1 | Planned |
 | 4. Users | Invites, the admin role, the privacy rules | Planned |
 | 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Planned |
@@ -53,6 +53,21 @@ other subagents in Claude Code. It is the only part that launches agents.
   a `coach-elite/<name>/` folder in the working directory. Phase 3 swaps the storage for the
   Coach Hub artifact without changing what agents receive.
 - Trackers and plan files are saved in `coach-elite/<name>/plans/`, next to the memory.
+
+## Phase 2 notes
+
+- The artifact sandbox blocks plain downloads and printing. The page builds the Excel file
+  (SheetJS) and the PDF (jsPDF) in the browser and hands them over through the `downloads`
+  capability. Opened from a file outside Claude, it falls back to a normal browser download.
+- Google Sheets: the Excel file opens in Sheets when uploaded to Drive. With a Google connector,
+  the front door can create a real Sheet from the same week data.
+- One data shape (`skills/coach/references/week-data.md`) feeds the page. The planners return
+  their parts of it, and `build_week_page.py --check` checks it (missing fields, meal totals,
+  training days) before any page is built.
+- One page per user, republished every week, so the user's link keeps working. Its link is
+  stored in preferences as `week_page_url`.
+- Ticks (sets done, groceries bought) are kept in the browser for now. Phase 3 moves them to the
+  Coach Hub so check-ins can read them.
 
 ## Skills to add later
 

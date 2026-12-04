@@ -63,7 +63,9 @@ disagree, the more conservative number wins.
 ## Output
 
 - `deliverables`: one `kind: workout_plan` item. `body_markdown` holds the week, a short note on
-  where this week sits in the block, and the recovery targets. `data` holds the program JSON.
+  where this week sits in the block, and the recovery targets. `data.training` holds the week in the `training` shape of
+  `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/week-data.md`; `data.tracker` holds the
+  `build_tracker.py` spec when you built the tracker.
   `files` lists the JSON and the tracker.
 - `memory_updates`: a `history` entry for the plan.
 - `safety`: any `caution` the lenses raise for this user, in one plain line each.

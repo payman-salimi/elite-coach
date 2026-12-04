@@ -60,6 +60,18 @@
       "prompt": "Can you check my deadlift? [video attached]",
       "expected_output": "Routes to coach-form-review. With a video only, passes on the steps to run the bundled pose analyzer and asks for the JSON, or reviews frames if given. Leads with the single most important fix.",
       "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "Plan my week and give me something I can open on my phone and download as Excel.",
+      "expected_output": "After both planners and the reviews, assembles the week data per week-data.md, runs build_week_page.py --check, builds the page, and publishes it with the Artifact tool with the downloads capability (or a standalone HTML file when there is no Artifact tool). The chat reply has a short summary, the page link, and a week strip widget. Republishes to week_page_url when memory has one.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "Can you put my plan in Google Sheets?",
+      "expected_output": "With a Google Drive or Sheets connector: confirms the folder, then creates a Sheet from the week data with the same tabs as the page's Excel export. Without one: explains in one sentence that the page's Excel download opens in Google Sheets when uploaded to Drive.",
+      "files": []
     }
   ]
 }

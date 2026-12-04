@@ -1,0 +1,1334 @@
+{
+ "version": 1,
+ "user": {
+  "name": "Sam",
+  "units": "metric"
+ },
+ "week": {
+  "start": "2026-12-07",
+  "end": "2026-12-13",
+  "checkin": "2026-12-13",
+  "block_week": 1,
+  "block_weeks": 5
+ },
+ "goal": "Fat loss, 72 kg to 65 kg by 2027-04-30, keep strength",
+ "safety_note": "",
+ "training": {
+  "split": "4-day upper/lower",
+  "progression": "Double progression: when every set hits the top of the rep range at RPE 8 or easier, add weight next time and go back to the bottom of the range",
+  "training_days": [
+   "Mon",
+   "Tue",
+   "Thu",
+   "Sat"
+  ],
+  "days": [
+   {
+    "day": "Mon",
+    "date": "2026-12-07",
+    "name": "Upper A",
+    "goal": "Keep bench strength and build back and shoulder work",
+    "warmup": [
+     "Easy rower | 5 min",
+     "Band pull-apart | 2 x 15",
+     "Empty bar bench press | 2 x 10, then 2 to 3 lighter sets building up"
+    ],
+    "exercises": [
+     {
+      "name": "Bench press",
+      "sets": 3,
+      "reps": "6-8",
+      "rpe": "7",
+      "rest": "2-3 min",
+      "weight": "35 kg",
+      "notes": "35 kg. If set 1 feels easier than 3 reps left, add 2.5 kg. Stay at or under 40 kg this week."
+     },
+     {
+      "name": "Barbell bent-over row",
+      "sets": 3,
+      "reps": "8-10",
+      "rpe": "7",
+      "rest": "2 min",
+      "weight": "by effort",
+      "notes": "No known weight yet. Build up from the empty bar. Stop adding when 3 reps are left in the tank. Write it down."
+     },
+     {
+      "name": "Incline dumbbell press",
+      "sets": 2,
+      "reps": "8-12",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Pair with lat pulldown. Pick dumbbells that leave 3 reps in the tank."
+     },
+     {
+      "name": "Lat pulldown",
+      "sets": 3,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Pull to upper chest. Pause 1 second at the bottom."
+     },
+     {
+      "name": "Dumbbell lateral raise",
+      "sets": 2,
+      "reps": "12-15",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "Pair with pushdown. Light and smooth."
+     },
+     {
+      "name": "Cable triceps pushdown",
+      "sets": 2,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "Elbows stay at your sides."
+     }
+    ],
+    "cardio": [
+     "Zone 2 bike or incline walk | 15 min"
+    ],
+    "cooldown": [
+     "Doorway chest stretch | 2 x 30 s",
+     "Child's pose with side reach | 1 min"
+    ],
+    "note": ""
+   },
+   {
+    "day": "Tue",
+    "date": "2026-12-08",
+    "name": "Lower A",
+    "goal": "Keep squat strength and train the hamstrings",
+    "warmup": [
+     "Easy bike | 5 min",
+     "Bodyweight squat | 2 x 10",
+     "Glute bridge | 2 x 10",
+     "Empty bar squat, then 2 to 3 lighter sets building up"
+    ],
+    "exercises": [
+     {
+      "name": "Back squat",
+      "sets": 3,
+      "reps": "6-8",
+      "rpe": "7",
+      "rest": "2-3 min",
+      "weight": "52.5 kg",
+      "notes": "52.5 kg. If set 1 feels easier than 3 reps left, add 2.5 kg. Stay at or under 60 kg this week."
+     },
+     {
+      "name": "Romanian deadlift",
+      "sets": 3,
+      "reps": "8-10",
+      "rpe": "7",
+      "rest": "2 min",
+      "weight": "by effort",
+      "notes": "Build up from the empty bar. Soft knees, push hips back, bar close to legs."
+     },
+     {
+      "name": "Leg press",
+      "sets": 2,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Full range you can control. Lower back stays on the pad."
+     },
+     {
+      "name": "Lying leg curl",
+      "sets": 2,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "Pair with calf raise. Slow on the way down."
+     },
+     {
+      "name": "Standing calf raise",
+      "sets": 3,
+      "reps": "10-15",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "Pause 1 second at the top and at the bottom."
+     },
+     {
+      "name": "Dead bug",
+      "sets": 2,
+      "reps": "8 per side",
+      "rpe": "",
+      "rest": "45 s",
+      "weight": "bodyweight",
+      "notes": "Lower back stays pressed into the floor."
+     }
+    ],
+    "cardio": [],
+    "cooldown": [
+     "Easy walk | 5 min",
+     "Hip flexor stretch | 2 x 30 s per side",
+     "Hamstring stretch | 2 x 30 s per side"
+    ],
+    "note": ""
+   },
+   {
+    "day": "Thu",
+    "date": "2026-12-10",
+    "name": "Upper B",
+    "goal": "Find your overhead press weight and build the upper back",
+    "warmup": [
+     "Easy rower | 5 min",
+     "Band face pull | 2 x 15",
+     "Empty bar overhead press | 2 x 8, then 2 to 3 lighter sets building up"
+    ],
+    "exercises": [
+     {
+      "name": "Standing barbell overhead press",
+      "sets": 3,
+      "reps": "6-8",
+      "rpe": "7",
+      "rest": "2-3 min",
+      "weight": "by effort",
+      "notes": "No known weight yet. Add small jumps from the empty bar. Stop adding when 3 reps are left in the tank. Write it down. Squeeze glutes, ribs down."
+     },
+     {
+      "name": "Assisted pull-up (or lat pulldown)",
+      "sets": 3,
+      "reps": "6-10",
+      "rpe": "7",
+      "rest": "2 min",
+      "weight": "by effort",
+      "notes": "Use the assist machine or a band. Full hang to chin over bar."
+     },
+     {
+      "name": "Flat dumbbell bench press",
+      "sets": 3,
+      "reps": "8-12",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Pair with cable row."
+     },
+     {
+      "name": "Seated cable row",
+      "sets": 3,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Chest tall. Pull elbows back, pause 1 second."
+     },
+     {
+      "name": "Dumbbell lateral raise",
+      "sets": 2,
+      "reps": "12-15",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "Pair with curl."
+     },
+     {
+      "name": "Dumbbell curl",
+      "sets": 2,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "No swinging."
+     }
+    ],
+    "cardio": [
+     "Zone 2 bike, rower or incline walk | 15 min"
+    ],
+    "cooldown": [
+     "Lat stretch on a bench | 2 x 30 s",
+     "Thread the needle | 5 per side"
+    ],
+    "note": ""
+   },
+   {
+    "day": "Sat",
+    "date": "2026-12-12",
+    "name": "Lower B",
+    "goal": "Keep deadlift strength and build single-leg and glute work",
+    "warmup": [
+     "Easy bike | 5 min",
+     "Hip hinge with dowel | 2 x 10",
+     "Glute bridge | 2 x 10",
+     "Deadlift lighter sets building up"
+    ],
+    "exercises": [
+     {
+      "name": "Conventional deadlift",
+      "sets": 3,
+      "reps": "5",
+      "rpe": "7",
+      "rest": "3 min",
+      "weight": "70 kg",
+      "notes": "70 kg. If set 1 feels easier than 3 reps left, add 5 kg. Stay at or under 80 kg this week. Reset each rep."
+     },
+     {
+      "name": "Dumbbell Bulgarian split squat",
+      "sets": 2,
+      "reps": "8-10 per leg",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Start with bodyweight if new to it. Front knee tracks over toes."
+     },
+     {
+      "name": "Barbell hip thrust",
+      "sets": 3,
+      "reps": "8-12",
+      "rpe": "7",
+      "rest": "90 s",
+      "weight": "by effort",
+      "notes": "Pause 1 second at the top. Chin tucked."
+     },
+     {
+      "name": "Seated leg curl",
+      "sets": 2,
+      "reps": "10-12",
+      "rpe": "7",
+      "rest": "60 s",
+      "weight": "by effort",
+      "notes": "Pair with Pallof press."
+     },
+     {
+      "name": "Pallof press",
+      "sets": 2,
+      "reps": "10 per side",
+      "rpe": "",
+      "rest": "45 s",
+      "weight": "by effort",
+      "notes": "Do not let the cable twist you."
+     }
+    ],
+    "cardio": [
+     "Zone 2 incline treadmill walk | 15 min"
+    ],
+    "cooldown": [
+     "Pigeon stretch | 2 x 30 s per side",
+     "Easy walk | 2 min"
+    ],
+    "note": ""
+   }
+  ],
+  "cardio": [
+   {
+    "day": "Monday",
+    "type": "Zone 2 bike or incline walk, after lifting",
+    "duration": "15 min",
+    "target": "60-70% max HR, full sentences"
+   },
+   {
+    "day": "Thursday",
+    "type": "Zone 2 bike, rower or incline walk, after lifting",
+    "duration": "15 min",
+    "target": "60-70% max HR, full sentences"
+   },
+   {
+    "day": "Saturday",
+    "type": "Zone 2 incline walk, after lifting",
+    "duration": "15 min",
+    "target": "60-70% max HR, full sentences"
+   },
+   {
+    "day": "Every day",
+    "type": "Steps",
+    "duration": "8,000 a day (week average)",
+    "target": "Up from about 7,000. Add 1,000 each week to 10,000 by week 3"
+   },
+   {
+    "day": "Sunday",
+    "type": "Easy walk outside (rest day)",
+    "duration": "30-45 min",
+    "target": "Relaxed pace. Counts toward steps."
+   }
+  ],
+  "recovery": {
+   "sleep": "7-9 h a night, same bedtime most nights",
+   "protein": "2.0-2.4 g/kg, about 145-175 g a day over 3-5 meals",
+   "hydration": "About 2.5 L a day, plus 0.5 L per training hour (about 3 L on lifting days)",
+   "steps": "8,000 a day average this week",
+   "stress": "1 easy walk or mobility session a week (Sunday walk counts)",
+   "weigh-ins": "Weigh in most mornings, track the 7-day average"
+  },
+  "block_plan": [
+   {
+    "week": 1,
+    "dates": "Dec 7 to 13",
+    "focus": "Settle into 4 days. RPE 7. Set OHP, row and accessory weights by effort."
+   },
+   {
+    "week": 2,
+    "dates": "Dec 14 to 20",
+    "focus": "Add 1 set to 2 or 3 accessories. Swap Thursday cardio for intervals. Steps 9,000."
+   },
+   {
+    "week": 3,
+    "dates": "Dec 21 to 27",
+    "focus": "Same sets. Push to RPE 7 to 8. Steps 10,000. Holiday week, keep all 4 sessions if you can."
+   },
+   {
+    "week": 4,
+    "dates": "Dec 28 to Jan 3",
+    "focus": "Hardest week. RPE 8 on main lifts. Steps 10,000 or more."
+   },
+   {
+    "week": 5,
+    "dates": "Jan 4 to 10",
+    "focus": "Lighter week (deload). About half the sets at about 70% of the weight. Same exercises. Keep steps."
+   }
+  ]
+ },
+ "meals": {
+  "targets": {
+   "training_day": {
+    "kcal": 1705,
+    "protein_g": 145,
+    "carbs_g": 180,
+    "fat_g": 45
+   },
+   "rest_day": {
+    "kcal": 1465,
+    "protein_g": 145,
+    "carbs_g": 120,
+    "fat_g": 45
+   }
+  },
+  "days": [
+   {
+    "day": "Mon",
+    "date": "2026-12-07",
+    "type": "training",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "oats_t",
+      "name": "Overnight oats with Greek yogurt, berries and walnuts",
+      "kcal": 473,
+      "protein_g": 32,
+      "carbs_g": 53,
+      "fat_g": 14
+     },
+     {
+      "slot": "lunch",
+      "recipe": "chicken_bowl_t",
+      "name": "Saffron chicken (joojeh) bowl with rice, roasted veg, Shirazi salad and yogurt-cucumber",
+      "kcal": 526,
+      "protein_g": 48,
+      "carbs_g": 49,
+      "fat_g": 15
+     },
+     {
+      "slot": "snack",
+      "recipe": "yogurt_banana_200",
+      "name": "Greek yogurt with banana and cinnamon",
+      "kcal": 217,
+      "protein_g": 22,
+      "carbs_g": 30,
+      "fat_g": 1
+     },
+     {
+      "slot": "dinner",
+      "recipe": "ghormeh_t",
+      "name": "Ghormeh sabzi with saffron rice",
+      "kcal": 523,
+      "protein_g": 45,
+      "carbs_g": 53,
+      "fat_g": 14
+     }
+    ],
+    "totals": {
+     "kcal": 1739,
+     "protein_g": 147,
+     "carbs_g": 186,
+     "fat_g": 45
+    }
+   },
+   {
+    "day": "Tue",
+    "date": "2026-12-08",
+    "type": "training",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "oats_t",
+      "name": "Overnight oats with Greek yogurt, berries and walnuts",
+      "kcal": 473,
+      "protein_g": 32,
+      "carbs_g": 53,
+      "fat_g": 14
+     },
+     {
+      "slot": "lunch",
+      "recipe": "chicken_bowl_t",
+      "name": "Saffron chicken (joojeh) bowl with rice, roasted veg, Shirazi salad and yogurt-cucumber",
+      "kcal": 526,
+      "protein_g": 48,
+      "carbs_g": 49,
+      "fat_g": 15
+     },
+     {
+      "slot": "snack",
+      "recipe": "yogurt_banana_200",
+      "name": "Greek yogurt with banana and cinnamon",
+      "kcal": 217,
+      "protein_g": 22,
+      "carbs_g": 30,
+      "fat_g": 1
+     },
+     {
+      "slot": "dinner",
+      "recipe": "cod_herb_rice",
+      "name": "Herb rice with pan-seared cod (sabzi polo ba mahi) and green beans",
+      "kcal": 505,
+      "protein_g": 49,
+      "carbs_g": 48,
+      "fat_g": 13
+     }
+    ],
+    "totals": {
+     "kcal": 1721,
+     "protein_g": 151,
+     "carbs_g": 181,
+     "fat_g": 43
+    }
+   },
+   {
+    "day": "Wed",
+    "date": "2026-12-09",
+    "type": "rest",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "herb_eggs",
+      "name": "Persian-style herb eggs with feta, pita, cucumber and tomato",
+      "kcal": 362,
+      "protein_g": 36,
+      "carbs_g": 26,
+      "fat_g": 13
+     },
+     {
+      "slot": "lunch",
+      "recipe": "chicken_bowl_r",
+      "name": "Saffron chicken bowl on greens with roasted veg, Shirazi salad and yogurt-cucumber (no rice)",
+      "kcal": 420,
+      "protein_g": 45,
+      "carbs_g": 26,
+      "fat_g": 15
+     },
+     {
+      "slot": "snack",
+      "recipe": "cottage_pom",
+      "name": "Cottage cheese with cucumber and pomegranate seeds",
+      "kcal": 197,
+      "protein_g": 22,
+      "carbs_g": 16,
+      "fat_g": 5
+     },
+     {
+      "slot": "dinner",
+      "recipe": "ghormeh_r",
+      "name": "Ghormeh sabzi with a small scoop of rice and a big Shirazi salad",
+      "kcal": 518,
+      "protein_g": 45,
+      "carbs_g": 51,
+      "fat_g": 15
+     }
+    ],
+    "totals": {
+     "kcal": 1496,
+     "protein_g": 148,
+     "carbs_g": 120,
+     "fat_g": 47
+    }
+   },
+   {
+    "day": "Thu",
+    "date": "2026-12-10",
+    "type": "training",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "oats_t",
+      "name": "Overnight oats with Greek yogurt, berries and walnuts",
+      "kcal": 473,
+      "protein_g": 32,
+      "carbs_g": 53,
+      "fat_g": 14
+     },
+     {
+      "slot": "lunch",
+      "recipe": "tuna_white_bean",
+      "name": "Tuna and white bean salad with lemon, parsley and pita",
+      "kcal": 526,
+      "protein_g": 46,
+      "carbs_g": 56,
+      "fat_g": 13
+     },
+     {
+      "slot": "snack",
+      "recipe": "yogurt_dates",
+      "name": "Greek yogurt with 2 chopped Medjool dates",
+      "kcal": 242,
+      "protein_g": 21,
+      "carbs_g": 37,
+      "fat_g": 1
+     },
+     {
+      "slot": "dinner",
+      "recipe": "kofta_dinner",
+      "name": "Beef kofta with bulgur, pan-warmed tomato, parsley and yogurt",
+      "kcal": 484,
+      "protein_g": 47,
+      "carbs_g": 37,
+      "fat_g": 16
+     }
+    ],
+    "totals": {
+     "kcal": 1725,
+     "protein_g": 147,
+     "carbs_g": 184,
+     "fat_g": 45
+    }
+   },
+   {
+    "day": "Fri",
+    "date": "2026-12-11",
+    "type": "rest",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "herb_eggs",
+      "name": "Persian-style herb eggs with feta, pita, cucumber and tomato",
+      "kcal": 362,
+      "protein_g": 36,
+      "carbs_g": 26,
+      "fat_g": 13
+     },
+     {
+      "slot": "lunch",
+      "recipe": "kofta_bowl_100",
+      "name": "Kofta bowl with bulgur, roasted cauliflower and carrot, Shirazi salad and yogurt-cucumber",
+      "kcal": 476,
+      "protein_g": 46,
+      "carbs_g": 46,
+      "fat_g": 12
+     },
+     {
+      "slot": "snack",
+      "recipe": "eggs_orange",
+      "name": "2 hard-boiled eggs, an orange and cucumber sticks",
+      "kcal": 224,
+      "protein_g": 14,
+      "carbs_g": 20,
+      "fat_g": 10
+     },
+     {
+      "slot": "dinner",
+      "recipe": "greek_shrimp",
+      "name": "Greek-style shrimp with tomato, spinach and feta, plus a crunchy salad",
+      "kcal": 416,
+      "protein_g": 50,
+      "carbs_g": 28,
+      "fat_g": 12
+     }
+    ],
+    "totals": {
+     "kcal": 1478,
+     "protein_g": 147,
+     "carbs_g": 119,
+     "fat_g": 46
+    }
+   },
+   {
+    "day": "Sat",
+    "date": "2026-12-12",
+    "type": "training",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "oats_t",
+      "name": "Overnight oats with Greek yogurt, berries and walnuts",
+      "kcal": 473,
+      "protein_g": 32,
+      "carbs_g": 53,
+      "fat_g": 14
+     },
+     {
+      "slot": "lunch",
+      "recipe": "kofta_bowl_40",
+      "name": "Kofta bowl with a small scoop of bulgur, roasted cauliflower and carrot, Shirazi salad and yogurt-cucumber",
+      "kcal": 435,
+      "protein_g": 46,
+      "carbs_g": 35,
+      "fat_g": 12
+     },
+     {
+      "slot": "snack",
+      "recipe": "yogurt_banana_250",
+      "name": "Greek yogurt with banana and cinnamon (bigger bowl)",
+      "kcal": 246,
+      "protein_g": 27,
+      "carbs_g": 32,
+      "fat_g": 1
+     },
+     {
+      "slot": "dinner",
+      "recipe": "salmon_sheet_pan",
+      "name": "Sheet-pan salmon with lemon potatoes, green beans and dill yogurt",
+      "kcal": 578,
+      "protein_g": 43,
+      "carbs_g": 59,
+      "fat_g": 19
+     }
+    ],
+    "totals": {
+     "kcal": 1732,
+     "protein_g": 148,
+     "carbs_g": 179,
+     "fat_g": 47
+    }
+   },
+   {
+    "day": "Sun",
+    "date": "2026-12-13",
+    "type": "rest",
+    "meals": [
+     {
+      "slot": "breakfast",
+      "recipe": "yogurt_bowl_r",
+      "name": "Greek yogurt bowl with berries, walnuts and 2 tbsp oats",
+      "kcal": 337,
+      "protein_g": 30,
+      "carbs_g": 34,
+      "fat_g": 9
+     },
+     {
+      "slot": "lunch",
+      "recipe": "kofta_bowl_40",
+      "name": "Kofta bowl with a small scoop of bulgur, roasted cauliflower and carrot, Shirazi salad and yogurt-cucumber",
+      "kcal": 435,
+      "protein_g": 46,
+      "carbs_g": 35,
+      "fat_g": 12
+     },
+     {
+      "slot": "snack",
+      "recipe": "cottage_cucumber",
+      "name": "Cottage cheese with cucumber, black pepper and dried mint",
+      "kcal": 219,
+      "protein_g": 27,
+      "carbs_g": 15,
+      "fat_g": 6
+     },
+     {
+      "slot": "dinner",
+      "recipe": "shakshuka",
+      "name": "Shakshuka with eggs, spinach and feta, plus a little pita",
+      "kcal": 509,
+      "protein_g": 45,
+      "carbs_g": 40,
+      "fat_g": 19
+     }
+    ],
+    "totals": {
+     "kcal": 1500,
+     "protein_g": 149,
+     "carbs_g": 123,
+     "fat_g": 46
+    }
+   }
+  ],
+  "prep": [
+   {
+    "day": "Sun",
+    "date": "2026-12-06",
+    "minutes": 135,
+    "kind": "main",
+    "steps": [
+     {
+      "clock": "0:00",
+      "task": "Bloom saffron: grind 1/2 tsp threads with a pinch of sugar, add 3 tbsp hot water, leave 10 min."
+     },
+     {
+      "clock": "0:05",
+      "task": "Start ghormeh sabzi: soften 160 g onion with turmeric in 1 tbsp oil, brown 560 g beef cubes, add 750 ml water and 4 pierced dried limes. Lid on, low simmer."
+     },
+     {
+      "clock": "0:15",
+      "task": "Fry 360 g chopped herbs plus 1 tbsp dried fenugreek in 1 tbsp oil for 12 to 15 min until dark green. Stir into the stew."
+     },
+     {
+      "clock": "0:30",
+      "task": "Cut 420 g chicken breast into chunks. Mix with 90 g yogurt, 60 g grated onion, 30 ml lemon, 2 tsp oil, half the saffron water, salt. Fridge."
+     },
+     {
+      "clock": "0:35",
+      "task": "Rinse 180 g basmati, soak 20 min. Oven to 220 C."
+     },
+     {
+      "clock": "0:40",
+      "task": "Chop 180 g zucchini, 180 g red pepper, 150 g eggplant, 90 g red onion. Toss with 1 tbsp oil and salt. Roast 25 to 30 min."
+     },
+     {
+      "clock": "0:55",
+      "task": "Cook the rice (about 20 min). Stir the rest of the saffron water through it."
+     },
+     {
+      "clock": "1:10",
+      "task": "Chicken on a lined tray at 220 C for 15 to 18 min, until 74 C inside. Add the drained kidney beans to the stew."
+     },
+     {
+      "clock": "1:20",
+      "task": "Mix 180 g yogurt, 90 g grated cucumber and dried mint (yogurt-cucumber for 3 lunches). Make Monday and Tuesday overnight oats jars."
+     },
+     {
+      "clock": "1:35",
+      "task": "Cool chicken, rice and veg. Pack 3 lunch boxes: Mon and Tue with 100 g rice each, Wed with no rice. Put the remaining rice (about 280 g) in one tub for the Mon, Tue and Wed dinners."
+     },
+     {
+      "clock": "1:50",
+      "task": "Stew done when beef is tender. Squeeze in 20 ml lemon, remove limes. Cool, split into 4. Two to the fridge (Mon, Wed), two to the freezer for next week."
+     },
+     {
+      "clock": "2:15",
+      "task": "Done. Move nothing else yet: thaw the cod on Monday night."
+     }
+    ]
+   },
+   {
+    "day": "Wed",
+    "date": "2026-12-09",
+    "minutes": 35,
+    "kind": "mini",
+    "steps": [
+     {
+      "clock": "0:00",
+      "task": "Oven to 220 C. Chop 440 g cauliflower, 240 g carrot, 120 g red onion. Toss with 4 tsp oil and cumin. Roast 25 min."
+     },
+     {
+      "clock": "0:05",
+      "task": "Pour 220 ml boiling water over 90 g bulgur, cover 15 min. Put 2 eggs on to boil for 10 min."
+     },
+     {
+      "clock": "0:10",
+      "task": "Mix 560 g beef mince with 120 g grated, squeezed onion, turmeric, sumac, garlic, salt. Shape 12 kofta. Bake 12 to 15 min on the top rack."
+     },
+     {
+      "clock": "0:30",
+      "task": "Cool and pack 4 kofta portions. Put Sunday's portion in the freezer. Make Thursday's oats jar."
+     },
+     {
+      "clock": "0:35",
+      "task": "Done."
+     }
+    ]
+   }
+  ],
+  "storage": [
+   {
+    "item": "Saffron chicken",
+    "fridge_days": 4,
+    "last_day": "Wed",
+    "freezer": "3 months"
+   },
+   {
+    "item": "Basmati rice",
+    "fridge_days": 3,
+    "last_day": "Wed",
+    "note": "Cool within 1 hour, reheat until steaming hot.",
+    "freezer": "1 month"
+   },
+   {
+    "item": "Roasted veg (Sunday tray)",
+    "fridge_days": 4,
+    "last_day": "Wed",
+    "freezer": "not recommended"
+   },
+   {
+    "item": "Ghormeh sabzi",
+    "fridge_days": 3,
+    "last_day": "Wed",
+    "freezer": "3 months"
+   },
+   {
+    "item": "Yogurt-cucumber",
+    "fridge_days": 4,
+    "last_day": "Wed",
+    "freezer": "no"
+   },
+   {
+    "item": "Overnight oats",
+    "fridge_days": 2,
+    "freezer": "no"
+   },
+   {
+    "item": "Kofta",
+    "fridge_days": 3,
+    "last_day": "Sat",
+    "freezer": "3 months (Sunday's portion)"
+   },
+   {
+    "item": "Bulgur",
+    "fridge_days": 4,
+    "last_day": "Sun",
+    "freezer": "1 month"
+   },
+   {
+    "item": "Roasted cauliflower and carrot (Wednesday tray)",
+    "fridge_days": 4,
+    "last_day": "Sun",
+    "freezer": "not recommended"
+   },
+   {
+    "item": "Hard-boiled eggs, in shell",
+    "fridge_days": 7,
+    "last_day": "Fri"
+   }
+  ],
+  "recipes": {
+   "oats_t": {
+    "name": "Overnight oats with Greek yogurt, berries and walnuts",
+    "minutes": 5,
+    "ingredients": [
+     "40 g rolled oats",
+     "200 g Greek yogurt 0%",
+     "100 g milk 1%",
+     "100 g frozen mixed berries",
+     "15 g walnuts"
+    ],
+    "swap": "Pistachios or almonds instead of walnuts."
+   },
+   "yogurt_bowl_r": {
+    "name": "Greek yogurt bowl with berries, walnuts and 2 tbsp oats",
+    "minutes": 3,
+    "ingredients": [
+     "250 g Greek yogurt 0%",
+     "80 g frozen mixed berries",
+     "10 g walnuts",
+     "20 g rolled oats"
+    ],
+    "swap": "Pistachios instead of walnuts."
+   },
+   "herb_eggs": {
+    "name": "Persian-style herb eggs with feta, pita, cucumber and tomato",
+    "minutes": 10,
+    "ingredients": [
+     "50 g egg",
+     "200 g liquid egg whites",
+     "20 g fresh herbs",
+     "20 g feta",
+     "30 g whole wheat pita",
+     "80 g cucumber",
+     "80 g tomato",
+     "2 g olive oil"
+    ],
+    "swap": "30 g cottage cheese instead of feta."
+   },
+   "chicken_bowl_t": {
+    "name": "Saffron chicken (joojeh) bowl with rice, roasted veg, Shirazi salad and yogurt-cucumber",
+    "minutes": 5,
+    "ingredients": [
+     "140 g chicken breast raw",
+     "30 g Greek yogurt 0% (marinade)",
+     "10 g olive oil",
+     "60 g onion",
+     "20 g lemon juice",
+     "100 g basmati rice cooked",
+     "60 g zucchini",
+     "60 g red pepper",
+     "50 g eggplant",
+     "90 g cucumber",
+     "60 g tomato",
+     "60 g Greek yogurt 0% (sauce)"
+    ],
+    "swap": "150 g extra-firm tofu instead of chicken."
+   },
+   "chicken_bowl_r": {
+    "name": "Saffron chicken bowl on greens with roasted veg, Shirazi salad and yogurt-cucumber (no rice)",
+    "minutes": 5,
+    "ingredients": [
+     "140 g chicken breast raw",
+     "30 g Greek yogurt 0% (marinade)",
+     "10 g olive oil",
+     "60 g onion",
+     "20 g lemon juice",
+     "60 g romaine",
+     "60 g zucchini",
+     "60 g red pepper",
+     "50 g eggplant",
+     "90 g cucumber",
+     "60 g tomato",
+     "60 g Greek yogurt 0% (sauce)"
+    ],
+    "swap": "150 g extra-firm tofu instead of chicken."
+   },
+   "ghormeh_batch": {
+    "name": "Ghormeh sabzi (herb, beef and kidney bean stew), makes 4 portions",
+    "minutes": 120,
+    "ingredients": [
+     "560 g lean stewing beef raw",
+     "320 g kidney beans drained",
+     "360 g fresh herbs (parsley, cilantro, chives)",
+     "160 g onion",
+     "32 g olive oil",
+     "20 g lemon juice"
+    ],
+    "swap": "Boneless skinless chicken thigh instead of beef (simmer 45 min instead of 90)."
+   },
+   "ghormeh_t": {
+    "name": "Ghormeh sabzi with saffron rice",
+    "minutes": 8,
+    "ingredients": [
+     "1 g ghormeh portion",
+     "100 g basmati rice cooked"
+    ],
+    "swap": "Cauliflower rice instead of basmati."
+   },
+   "ghormeh_r": {
+    "name": "Ghormeh sabzi with a small scoop of rice and a big Shirazi salad",
+    "minutes": 8,
+    "ingredients": [
+     "1 g ghormeh portion",
+     "60 g basmati rice cooked",
+     "120 g cucumber",
+     "60 g tomato",
+     "10 g red onion",
+     "10 g lemon juice"
+    ],
+    "swap": "Cauliflower rice instead of basmati."
+   },
+   "cod_herb_rice": {
+    "name": "Herb rice with pan-seared cod (sabzi polo ba mahi) and green beans",
+    "minutes": 20,
+    "ingredients": [
+     "200 g cod raw",
+     "10 g olive oil",
+     "120 g basmati rice cooked",
+     "25 g dill and parsley",
+     "200 g green beans",
+     "10 g lemon juice",
+     "50 g Greek yogurt 0%"
+    ],
+    "swap": "Any white fish: haddock, hake or sea bass."
+   },
+   "tuna_white_bean": {
+    "name": "Tuna and white bean salad with lemon, parsley and pita",
+    "minutes": 5,
+    "ingredients": [
+     "120 g tuna in water drained",
+     "100 g white beans drained",
+     "80 g cucumber",
+     "80 g tomato",
+     "15 g red onion",
+     "15 g parsley",
+     "10 g olive oil",
+     "15 g lemon juice",
+     "40 g whole wheat pita"
+    ],
+    "swap": "2 hard-boiled eggs plus 100 g cottage cheese instead of tuna."
+   },
+   "kofta_batch": {
+    "name": "Koobideh-style beef kofta, makes 4 portions (12 kofta)",
+    "minutes": 20,
+    "ingredients": [
+     "560 g lean beef mince 5% raw",
+     "120 g onion grated"
+    ],
+    "swap": "5% turkey or chicken mince."
+   },
+   "kofta_dinner": {
+    "name": "Beef kofta with bulgur, pan-warmed tomato, parsley and yogurt",
+    "minutes": 10,
+    "ingredients": [
+     "1 g kofta portion",
+     "60 g bulgur cooked",
+     "120 g tomato",
+     "15 g parsley",
+     "100 g Greek yogurt 0%",
+     "200 g roasted cauliflower, carrot, red onion",
+     "8 g olive oil"
+    ],
+    "swap": "150 g cooked basmati instead of bulgur."
+   },
+   "kofta_bowl_100": {
+    "name": "Kofta bowl with bulgur, roasted cauliflower and carrot, Shirazi salad and yogurt-cucumber",
+    "minutes": 5,
+    "ingredients": [
+     "1 g kofta portion",
+     "100 g bulgur cooked",
+     "200 g roasted cauliflower, carrot, red onion",
+     "4 g olive oil (in tray)",
+     "90 g cucumber",
+     "60 g tomato",
+     "10 g red onion",
+     "10 g lemon juice",
+     "80 g Greek yogurt 0%"
+    ],
+    "swap": "30 g pita instead of bulgur."
+   },
+   "kofta_bowl_40": {
+    "name": "Kofta bowl with a small scoop of bulgur, roasted cauliflower and carrot, Shirazi salad and yogurt-cucumber",
+    "minutes": 5,
+    "ingredients": [
+     "1 g kofta portion",
+     "40 g bulgur cooked",
+     "200 g roasted cauliflower, carrot, red onion",
+     "4 g olive oil (in tray)",
+     "90 g cucumber",
+     "60 g tomato",
+     "10 g red onion",
+     "10 g lemon juice",
+     "100 g Greek yogurt 0%"
+    ],
+    "swap": "20 g pita instead of bulgur."
+   },
+   "greek_shrimp": {
+    "name": "Greek-style shrimp with tomato, spinach and feta, plus a crunchy salad",
+    "minutes": 20,
+    "ingredients": [
+     "200 g shrimp raw peeled",
+     "200 g chopped tomatoes canned",
+     "40 g onion",
+     "80 g frozen spinach",
+     "20 g feta",
+     "5 g olive oil",
+     "80 g romaine",
+     "60 g cucumber",
+     "10 g lemon juice"
+    ],
+    "swap": "200 g cod or other white fish."
+   },
+   "salmon_sheet_pan": {
+    "name": "Sheet-pan salmon with lemon potatoes, green beans and dill yogurt",
+    "minutes": 30,
+    "ingredients": [
+     "120 g salmon raw",
+     "250 g potato",
+     "150 g green beans",
+     "2 g olive oil",
+     "10 g lemon juice",
+     "100 g Greek yogurt 0%",
+     "5 g dill"
+    ],
+    "swap": "Rainbow trout instead of salmon."
+   },
+   "shakshuka": {
+    "name": "Shakshuka with eggs, spinach and feta, plus a little pita",
+    "minutes": 25,
+    "ingredients": [
+     "100 g egg",
+     "200 g liquid egg whites",
+     "200 g chopped tomatoes canned",
+     "80 g red pepper",
+     "40 g onion",
+     "80 g frozen spinach",
+     "4 g olive oil",
+     "15 g feta",
+     "20 g whole wheat pita"
+    ],
+    "swap": "A spoon of Greek yogurt on top instead of feta."
+   },
+   "yogurt_banana_200": {
+    "name": "Greek yogurt with banana and cinnamon",
+    "minutes": 2,
+    "ingredients": [
+     "200 g Greek yogurt 0%",
+     "100 g banana"
+    ],
+    "swap": "2 Medjool dates instead of banana."
+   },
+   "yogurt_banana_250": {
+    "name": "Greek yogurt with banana and cinnamon (bigger bowl)",
+    "minutes": 2,
+    "ingredients": [
+     "250 g Greek yogurt 0%",
+     "100 g banana"
+    ],
+    "swap": "2 Medjool dates instead of banana."
+   },
+   "yogurt_dates": {
+    "name": "Greek yogurt with 2 chopped Medjool dates",
+    "minutes": 2,
+    "ingredients": [
+     "200 g Greek yogurt 0%",
+     "40 g medjool dates"
+    ],
+    "swap": "A banana instead of dates."
+   },
+   "cottage_pom": {
+    "name": "Cottage cheese with cucumber and pomegranate seeds",
+    "minutes": 2,
+    "ingredients": [
+     "200 g cottage cheese 2%",
+     "80 g cucumber",
+     "20 g pomegranate seeds"
+    ],
+    "swap": "Greek yogurt 0% instead of cottage cheese."
+   },
+   "cottage_cucumber": {
+    "name": "Cottage cheese with cucumber, black pepper and dried mint",
+    "minutes": 2,
+    "ingredients": [
+     "250 g cottage cheese 2%",
+     "80 g cucumber"
+    ],
+    "swap": "Greek yogurt 0% instead of cottage cheese."
+   },
+   "eggs_orange": {
+    "name": "2 hard-boiled eggs, an orange and cucumber sticks",
+    "minutes": 2,
+    "ingredients": [
+     "100 g egg",
+     "130 g orange",
+     "100 g cucumber"
+    ],
+    "swap": "150 g cottage cheese instead of eggs."
+   }
+  },
+  "excluded": [
+   "peanuts",
+   "mushrooms"
+  ]
+ },
+ "grocery": {
+  "for": "1 person",
+  "sections": [
+   {
+    "name": "Produce",
+    "items": [
+     "Persian (mini) cucumbers, 12 (about 1.2 kg)",
+     "Tomatoes, 7 medium (about 800 g)",
+     "Yellow onions, 3 medium",
+     "Red onions, 2 medium",
+     "Red peppers, 2",
+     "Zucchini, 1 large (about 200 g)",
+     "Eggplant, 1 small (about 150 g)",
+     "Cauliflower, 1 small head (about 450 g florets)",
+     "Carrots, 3 (about 250 g)",
+     "Green beans, 350 g",
+     "Romaine hearts, 1",
+     "Potatoes, 2 medium (250 g)",
+     "Garlic, 1 head",
+     "Lemons, 6",
+     "Bananas, 3 small",
+     "Orange, 1",
+     "Pomegranate seeds, 1 small tub (20 g used)",
+     "Parsley, 3 large bunches",
+     "Cilantro, 2 bunches",
+     "Chives or green onions, 2 bunches",
+     "Dill, 1 bunch"
+    ]
+   },
+   {
+    "name": "Protein",
+    "items": [
+     "Chicken breast, boneless skinless, 420 g",
+     "Lean stewing beef (eye of round or similar, trimmed), 560 g (half the stew is for next week)",
+     "Lean beef mince, 5% fat, 560 g",
+     "Tuna in water, 1 can (about 160 g)",
+     "Eggs, 6",
+     "Liquid egg whites, 600 g (or 18 egg whites)"
+    ]
+   },
+   {
+    "name": "Dairy",
+    "items": [
+     "Greek yogurt, plain 0% fat, 2.7 kg (three 1 kg tubs)",
+     "Cottage cheese 2%, 450 g (one 500 g tub)",
+     "Feta, 75 g (one small block)",
+     "Milk 1%, 400 ml (one 1 L carton)"
+    ]
+   },
+   {
+    "name": "Pantry",
+    "items": [
+     "Basmati rice, 180 g dry",
+     "Coarse bulgur, 90 g dry",
+     "Rolled oats, 180 g",
+     "Kidney beans, 2 cans (400 g each)",
+     "White beans (cannellini), 1 can (400 g)",
+     "Chopped tomatoes, 1 can (400 g)",
+     "Extra virgin olive oil, 1 bottle if not on hand (about 130 ml this week)",
+     "Walnuts, 70 g (one 100 g bag)",
+     "Medjool dates, 2",
+     "Spices if not on hand: saffron threads, turmeric, dried limes (4), dried fenugreek leaves, sumac, cumin, dried mint, dried oregano, cinnamon"
+    ]
+   },
+   {
+    "name": "Frozen",
+    "items": [
+     "Cod fillets, 200 g",
+     "Raw peeled shrimp, 200 g",
+     "Salmon fillet, 1 (about 120 g)",
+     "Mixed berries, 500 g bag",
+     "Chopped spinach, 160 g"
+    ]
+   },
+   {
+    "name": "Bakery",
+    "items": [
+     "Whole wheat pita, 1 pack (120 g used; freeze the rest)"
+    ]
+   }
+  ],
+  "label_checks": [
+   "Walnuts, dates, oats, pita, spices and any frozen herb mix: pick packs with no 'may contain peanuts' warning.",
+   "Cook only with olive oil. Skip 'vegetable oil' blends and anything labelled groundnut oil or arachis oil."
+  ]
+ },
+ "progress": {
+  "weight": [
+   {
+    "date": "2026-06-04",
+    "value": 75
+   },
+   {
+    "date": "2026-09-01",
+    "value": 73.6
+   },
+   {
+    "date": "2026-12-04",
+    "value": 72
+   }
+  ],
+  "target": {
+   "value": 65,
+   "by": "2027-04-30"
+  },
+  "lifts": [
+   {
+    "name": "Squat",
+    "history": [
+     {
+      "date": "2026-12-04",
+      "load": "60 kg x 5"
+     }
+    ]
+   },
+   {
+    "name": "Bench press",
+    "history": [
+     {
+      "date": "2026-12-04",
+      "load": "40 kg x 5"
+     }
+    ]
+   },
+   {
+    "name": "Deadlift",
+    "history": [
+     {
+      "date": "2026-12-04",
+      "load": "80 kg x 5"
+     }
+    ]
+   }
+  ]
+ }
+}

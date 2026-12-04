@@ -23,7 +23,8 @@ Pick two or three options that genuinely fit. Do not list the whole menu.
 
 | Deliverable | Offer |
 |---|---|
-| A weekly program (program-design) | Excel tracker (default), Google Sheet, Artifact page. Doc or PDF if they mention printing or a physician. |
+| A planned week (workout, meal prep, or both) | The week page (default; see the front door's **The week page**), which has Excel and PDF downloads built in. A Google Sheet when they work in Google. The `build_tracker.py` Excel tracker when there is no page. |
+| A weekly program on its own (program-design) | The week page with only the Training tab, or the Excel tracker. Doc or PDF if they mention printing or a physician. |
 | Weekly check-in call (weekly-checkin) | Chat summary (default), Slack message to their channel, tracker update for next week. |
 | Intake summary (client-intake) | Chat summary (default), Doc for their records or to bring to a doctor, Notion page if they keep a log there. |
 | Plateau diagnostic (plateau-detection) | Chat (default), Doc if they want to share with a coach, updated tracker if the fix changes the plan. |
