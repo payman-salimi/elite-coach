@@ -38,8 +38,8 @@ other subagents in Claude Code. It is the only part that launches agents.
 | 0. Plan | This doc and the decisions above | Done |
 | 1. Restructure | Rename to `coach-elite`, merge the nutrition skills, the front door, the orchestration contract, 8 agents, safety flags, the memory shape (stored as files for now), routing evals | Done (merged) |
 | 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Done (merged) |
-| 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1; ticks and weigh-ins saved there for check-ins | Done, waiting for review |
-| 4. Users | Invites, the admin role, the privacy rules | Planned |
+| 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1; ticks and weigh-ins saved there for check-ins | Done (merged) |
+| 4. Users | Invites, the admin role, the privacy rules | Done, waiting for review |
 | 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Planned |
 
 ## Phase 1 notes
@@ -87,8 +87,31 @@ other subagents in Claude Code. It is the only part that launches agents.
   (Phase 1), and the week is its own page (Phase 2).
 - **Finding the hub.** `hub_url` in the conversation, `coach-elite/hub.json`, or the user's
   artifact titled "Coach Hub".
-- **To check in Phase 4:** a person invited to someone else's hub needs Contributor access or
-  higher to write their own folder; Viewers can read but not save.
+- **Checked in Phase 4:** a person invited to someone else's hub needs Contributor access to
+  write their own folder; Viewers can read but not save.
+
+## Phase 4 notes
+
+- **Who can join.** Only people in the owner's claude.ai organization can save to a shared
+  artifact, and only at Contributor access. Someone from outside can open the hub but not save,
+  so Coach Elite gives them their own hub instead (decided 2026-12-04).
+- **One admin, no Editors.** The admin is the hub's owner. An Editor could publish a page that
+  reads every private folder, so Coach Elite never suggests Editor access.
+- **What the admin sees.** One `members/<id>` document per person: `joined_at` and `last_seen`
+  (at most one write a day). Names come from claude.ai at display time and are never stored. The
+  People tab is shown to the owner only (decided 2026-12-04).
+- **Rules.** `assets/hub-capabilities.json` is the hub's whole declaration: shared paths are
+  admin-write, each `data/users/<id>/` and `members/<id>` belongs to its person, and only the
+  admin reads `members/`. No rule is ever declared at `data` or `data/users`, which would open
+  the private folders.
+- **Invites are not stored.** Claude can't share an artifact. The admin adds people in the Share
+  menu; Coach Elite explains the steps and keeps no invite list.
+- **Checked on the real platform.** With these rules on the sample hub, a Contributor read and
+  queried their own folder and wrote their own `members/<id>`; writes to someone else's
+  `members/<id>` or a shared path were refused, and a Viewer could not save at all. The owner
+  read the People list, and names resolved.
+- **Honest limit.** The rules hold because the page keeps to them; a hub owner could publish
+  other code. `sharing.md` says so, and offers anyone who'd rather not share their own hub.
 
 ## Skills to add later
 

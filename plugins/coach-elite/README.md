@@ -82,6 +82,22 @@ It lives in your **Coach Hub**, one page on claude.ai:
 - Everything about you sits in your own private part of the hub. Nobody else who opens it can
   see it, the person who owns the hub included.
 
+## Sharing your hub
+
+You can share your Coach Hub with people in your claude.ai organization. Say "invite someone to
+my hub" and Coach Elite walks you through it:
+
+- You add them in the hub's Share menu with **Contributor** access. Never make anyone an Editor:
+  an Editor can change the page's code.
+- They install Coach Elite and say "plan my week". Their coaching goes in their own private part
+  of your hub.
+- As the hub's owner, you get a People tab with each person's name, the day they joined and the
+  last day they opened the hub. You never see their plans, weigh-ins or health details, and
+  Coach Elite won't tell you about them.
+- Someone outside your organization can't save to your hub, so Coach Elite gives them their own.
+- To remove someone, they say "forget me" if they want their details deleted, then you remove
+  them in the Share menu and from the People tab.
+
 Without the claude.ai artifact tools (for example Claude Code on a computer without its
 connectors), memory is saved in a `coach-elite/<name>/` folder in your working directory instead.
 
@@ -120,9 +136,10 @@ plugins/coach-elite/
 ├── skills/
 │   ├── coach/              # the front door
 │   │   ├── SKILL.md
-│   │   ├── references/     # orchestration contract, memory, safety flags, week data,
-│   │   │                   # widgets, first run, menu
-│   │   ├── assets/         # the week page and Coach Hub template, and an example week
+│   │   ├── references/     # orchestration contract, memory, sharing, safety flags,
+│   │   │                   # week data, widgets, first run, menu
+│   │   ├── assets/         # the week page and Coach Hub template, the hub's
+│   │   │                   # declaration, and an example week
 │   │   ├── scripts/        # build_week_page.py
 │   │   └── evals/          # routing evals
 │   └── <domain skills>/    # training and food skills, each with its own evals
