@@ -119,8 +119,8 @@ otherwise).
    same `week` and `training_days`.
 5. Assemble the week data (`references/week-data.md`): the planners' `data.training`,
    `data.meals` and `data.grocery`, plus `user`, `week`, `goal`, the safety note, and `progress`
-   from memory. Save it to `<user_folder>/plans/<week start>-week.json` (the working directory
-   when `remember` is false), run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <that file> --check`, and send
+   from memory. Save it as `<week start>-week.json`, in `<user_folder>/plans/` when memory is in
+   files and in the working directory otherwise, run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <that file> --check`, and send
    any problem back to the planner that owns it.
 6. Review with that file as `inputs.week_data`, then deliver both plans together as the week page (**The week page** below), and pin
    the check-in date.
@@ -131,7 +131,9 @@ build next week's meal prep to match?"
 ### Weekly check-in
 
 1. Collect the week's log: sessions done, weights and reps, how hard it felt, sleep, energy,
-   body weight trend, how the meals went. Use what memory and the tracker already hold.
+   body weight trend, how the meals went. Use what memory and the tracker already hold. With a
+   Coach Hub, read the week's ticks and weigh-ins first and pass them as `inputs.week_log`
+   (`references/memory.md`, "Week log for check-ins"); then ask only for what they cannot show.
 2. Launch `coach-checkin`.
 3. If its decision changes the plan, run **Plan the week** with its changes passed in as
    `adjustments`. **Plan the week** checks the `stop` gate first, so a new `stop` flag from the
@@ -171,24 +173,38 @@ Agents never ask the user anything. They return `questions` in their result pack
 
 Every new week is delivered as one page: the week board, then Training, Meals and prep, Grocery
 list, and Progress tabs, with Excel and PDF downloads built in. The builder is
-`${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py`.
+`${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py`. The week data is already saved
+and checked (step 5 of **Plan the week**); after review fixes, save it again and re-run `--check`.
 
-1. The week data is already saved and checked (step 5 of **Plan the week**). After review
-   fixes, save it again and re-run `--check`.
-2. Build the page: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <week.json> --out <same name>.html`.
-3. **With the Artifact tool:** publish that file with `capabilities: {downloads: true}` and the
-   icon `calendar` on first publish. Keep one page per user: store its link in preferences as
-   `week_page_url` and republish to it every week, so the link the user saved keeps working.
-   Read the existing page first when this conversation did not publish it.
-4. **Without the Artifact tool:** build with `--standalone` and tell the user to open the file
-   in a browser. Downloads work there too.
-5. In chat: one short summary (the week in two or three lines), the page link, a week strip
-   (`references/widgets.md`), and the next step.
+**With a Coach Hub** (`references/memory.md`), the hub is the page:
 
-The page has a stable title (`<name>'s week`). Its Excel file opens in Google Sheets when
-uploaded to Google Drive. When the user wants a real Google Sheet and a Google Drive or Sheets
-connector is available, create it from the same week data with the same tabs and columns as the
-page's Excel export, then confirm the folder before you create it.
+1. `python3 <builder> <week.json> --hub-doc <week.json>.doc.json`, then write that document to
+   `data/users/<id>/week-<start>` with `db_write`.
+2. Add a history entry (document `h-<today>-week`, `kind: history`, `type: week_plan`) with a
+   one-line summary.
+3. Give the user the hub link. It opens on the current week, with the week picker for older
+   ones. Ticks and weigh-ins they make there are saved to their private folder, and the next
+   check-in reads them.
+4. Republish the hub page itself (`--hub`, same artifact, declaration unchanged) only when the
+   plugin was updated and the page changed.
+
+**Without a hub:**
+
+- **With an artifact tool** (the user said no to remembering): build the week page
+  (`<builder> <week.json> --out <same name>.html`), publish it with
+  `capabilities: {downloads: true}` and the icon `calendar`. Ticks stay in that browser. Each
+  week is a new page with its own link: with nothing remembered, there is no earlier page to
+  update.
+- **Without one:** build with `--standalone` and tell the user to open the file in a browser.
+  Downloads work there too.
+
+**In chat:** one short summary (the week in two or three lines), the link, a week strip
+(`references/widgets.md`), and the next step.
+
+The Excel file opens in Google Sheets when uploaded to Google Drive. When the user wants a real
+Google Sheet and a Google Drive or Sheets connector is available, create it from the same week
+data with the same tabs and columns as the page's Excel export, then confirm the folder before
+you create it.
 
 ## Guardrails
 

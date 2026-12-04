@@ -56,8 +56,8 @@ disagree, the more conservative number wins.
 5. Write the week in the `program-design` session format, in plain English per
    `${CLAUDE_PLUGIN_ROOT}/references/plain-english.md`.
 6. Build the tracker with `S/program-design/scripts/build_tracker.py`. Save the program JSON and
-   the tracker under `<user_folder>/plans/` (or the working directory when
-   `remember` is false, per orchestration.md section 5) with the week start date in the file name. If
+   the tracker under `<user_folder>/plans/` (or the working directory when there is no
+   `user_folder`, per orchestration.md section 5) with the week start date in the file name. If
    Python or `openpyxl` is missing, skip the file and say so in `summary`.
 
 ## Output

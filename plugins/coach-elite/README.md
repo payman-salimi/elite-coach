@@ -69,16 +69,28 @@ Only the front door triggers on its own. The other skills are marked
 ## Memory
 
 Coach Elite remembers your profile, your history, your preferences and your standing decisions
-(like "no barbell squats for the left knee"), so you never repeat your intake. For now it is
-saved in a `coach-elite/<name>/` folder in your working directory, and only after you say yes.
-Health details are always shown to you before they are saved.
+(like "no barbell squats for the left knee"), so you never repeat your intake. Nothing is saved
+until you say yes, and health details are always shown to you before they are saved.
+
+It lives in your **Coach Hub**, one page on claude.ai:
+
+- It opens on this week's plan, with a week picker for earlier weeks.
+- Sets you tick, groceries you check off and the weight you log there are saved, and your next
+  check-in reads them, so you only answer what they can't show.
+- History and About you tabs show your plans, check-ins, standing choices and what Coach Elite
+  remembers.
+- Everything about you sits in your own private part of the hub. Nobody else who opens it can
+  see it, the person who owns the hub included.
+
+Without the claude.ai artifact tools (for example Claude Code on a computer without its
+connectors), memory is saved in a `coach-elite/<name>/` folder in your working directory instead.
 
 - `/coach-elite:coach profile` shows what it remembers.
 - `/coach-elite:coach forget` deletes it.
 
 ## Outputs
 
-Every new week comes as **one page**, "Your week":
+Every new week shows up in your Coach Hub (or, without one, as its own "Your week" page):
 
 - **The week board:** seven days with the session or rest day, the day's calories split into
   protein, carbs and fat, the prep days, and the check-in.
@@ -91,8 +103,8 @@ Every new week comes as **one page**, "Your week":
 
 The page has **Download Excel** and **Download PDF** buttons. The Excel file has one tab per
 training day (with columns to log every set), plus Cardio, Meals, Prep, Grocery and Progress log
-tabs, and it opens in Google Sheets when you upload it to Google Drive. Coach Elite republishes
-the same page every week, so one link always shows the current week.
+tabs, and it opens in Google Sheets when you upload it to Google Drive. Your hub link stays the
+same, and it always opens on the current week.
 
 The page is built by `skills/coach/scripts/build_week_page.py` from one week data file
 (`skills/coach/references/week-data.md`). Without the Artifact tool, it is saved as an HTML file
@@ -110,7 +122,7 @@ plugins/coach-elite/
 │   │   ├── SKILL.md
 │   │   ├── references/     # orchestration contract, memory, safety flags, week data,
 │   │   │                   # widgets, first run, menu
-│   │   ├── assets/         # the week page template and an example week
+│   │   ├── assets/         # the week page and Coach Hub template, and an example week
 │   │   ├── scripts/        # build_week_page.py
 │   │   └── evals/          # routing evals
 │   └── <domain skills>/    # training and food skills, each with its own evals

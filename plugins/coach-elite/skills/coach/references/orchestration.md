@@ -39,14 +39,16 @@ week:                          # the week being planned or reviewed
   end: 2026-12-13
 training_days: [Mon, Tue, Thu, Sat]
 remember: true                 # the user said yes to remembering (memory.md)
-user_folder: coach-elite/sam   # memory.md naming rule; only when remember is true
+user_folder: coach-elite/sam   # memory.md naming rule; only when remember is true and memory is in files
+hub_url: https://claude.ai/artifact/...   # the user's Coach Hub, when memory is there
 profile: { ... }               # the full profile from memory (memory.md, "Profile")
 preferences: { ... }           # units, cuisine, export format (memory.md, "Preferences")
 decisions: [ ... ]             # standing decisions from memory (memory.md, "Decisions")
 recent_history: [ ... ]        # last 4 weeks of plans and check-ins, newest first
 safety_flags: [ ... ]          # from safety-flags.md; empty when none
 adjustments: [ ... ]           # changes from a check-in, when this run follows one
-inputs: { ... }                # the ask itself: answers, the log, a video path, a plan to review
+inputs: { ... }                # the ask itself: answers, the log, a video path, a plan to review;
+                               # for a check-in with a hub, week_log (memory.md)
 ```
 
 Only pass what the agent needs. A form review needs the profile's injuries and the video, not
@@ -104,7 +106,7 @@ door.
 | Health details (injuries, conditions, pregnancy, medication) | Always shown back for a yes before they are saved, even when remembering is on. |
 | A `stop` safety item | Blocks delivery of the plan. Show the safety message and the holding plan instead. |
 | A `caution` safety item | Delivered with the plan, at the top, in plain words. |
-| Writing files (trackers, exports) | Allowed in the working directory without asking. With `remember: true` they go in `user_folder/plans/`; with `remember: false` they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/`. Anywhere else, ask first. |
+| Writing files (trackers, exports) | Allowed in the working directory without asking. With a `user_folder` they go in `user_folder/plans/`; otherwise (memory in the Coach Hub, or `remember: false`) they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/` except a hub user's `coach-elite/hub.json` (the hub link only, memory.md). Anywhere else, ask first. |
 
 ## 6. Close-out
 

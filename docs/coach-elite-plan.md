@@ -37,8 +37,8 @@ other subagents in Claude Code. It is the only part that launches agents.
 |---|---|---|
 | 0. Plan | This doc and the decisions above | Done |
 | 1. Restructure | Rename to `coach-elite`, merge the nutrition skills, the front door, the orchestration contract, 8 agents, safety flags, the memory shape (stored as files for now), routing evals | Done (merged) |
-| 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Done, waiting for review |
-| 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1 | Planned |
+| 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Done (merged) |
+| 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1; ticks and weigh-ins saved there for check-ins | Done, waiting for review |
 | 4. Users | Invites, the admin role, the privacy rules | Planned |
 | 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Planned |
 
@@ -66,8 +66,29 @@ other subagents in Claude Code. It is the only part that launches agents.
   training days) before any page is built.
 - One page per user, republished every week, so the user's link keeps working. Its link is
   stored in preferences as `week_page_url`.
-- Ticks (sets done, groceries bought) are kept in the browser for now. Phase 3 moves them to the
+- Ticks (sets done, groceries bought) were kept in the browser. Phase 3 moved them to the
   Coach Hub so check-ins can read them.
+
+## Phase 3 notes
+
+- **One page, two modes.** The Coach Hub is the week page built with `--hub`: it holds no data
+  and reads each person's weeks, ticks, weigh-ins and memory from the artifact's database. The
+  week page without a hub still works as before.
+- **Privacy by the platform.** Everything about a person is in `data/users/<id>/`, which the
+  platform keeps private from everyone else on the artifact, the owner included. The hub page
+  shows nobody's data but the viewer's. This is what lets Phase 4 share one hub with a group
+  while the admin never sees health details.
+- **Documents.** `profile`, `preferences`, `decisions`, `h-<date>-<name>` (history),
+  `week-<start>` (one planned week, about 30 KB of the 256 KB limit), `log-<start>` (ticks,
+  written by the page), `weigh-<date>` (weigh-ins). Limits: 25,000 documents and 100 MB a hub.
+- **Check-ins read the log.** The front door passes this week's ticks and weigh-ins to
+  `coach-checkin` as `inputs.week_log` and asks only for what they can't show.
+- **Fallbacks.** Without artifact database tools, memory stays in `coach-elite/<name>/` files
+  (Phase 1), and the week is its own page (Phase 2).
+- **Finding the hub.** `hub_url` in the conversation, `coach-elite/hub.json`, or the user's
+  artifact titled "Coach Hub".
+- **To check in Phase 4:** a person invited to someone else's hub needs Contributor access or
+  higher to write their own folder; Viewers can read but not save.
 
 ## Skills to add later
 
