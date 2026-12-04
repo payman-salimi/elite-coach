@@ -4,15 +4,13 @@ A personal Claude plugin marketplace by Payman Salimi. Hosts plugins I've built 
 
 ## Plugins available
 
-### nutrition-coach
-A personal nutrition coach: weekly meal plans, macro and calorie targets, grocery lists, and recipe walkthroughs across multiple cuisines (Mediterranean, Persian, Indian, Asian, Italian) with options for families with children, elderly household members, and quick-prep weeknight cooking. Grounded in established nutrition science and the Dietary Guidelines for Americans 2025-2030.
+### coach-elite
+Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type `/coach-elite:coach` to start.
 
-See `plugins/nutrition-coach/README.md` for details.
+See `plugins/coach-elite/README.md` for details.
 
-### elite-coach
-A complete personal training and strength-and-conditioning coach: runs full intake (PAR-Q, health history, training history, equipment, goals), designs progressive weekly programs (markdown plan + Excel tracker), and runs weekly check-ins that decide whether to push, hold, regress, or deload. Specialty skills cover populations (beginners, elite athletes, older adults, pregnancy/postpartum, post-knee-surgery, common injuries, certified trainers) and goals (hypertrophy, fat loss, maintenance, body recomposition, functional training), with plateau detection built in.
-
-See `plugins/elite-coach/README.md` for details.
+### elite-coach and nutrition-coach (moved)
+Both are now part of coach-elite. These two plugins only point there and will be removed in the next release.
 
 ## How to install a plugin from this marketplace
 
@@ -25,8 +23,7 @@ In Claude Code or Cowork, add this marketplace to your settings:
 Then install a plugin from it:
 
 ```bash
-/plugin install nutrition-coach@payman-plugins
-/plugin install elite-coach@payman-plugins
+/plugin install coach-elite@payman-plugins
 ```
 
 That's it. The plugin's skills become available in your sessions immediately.
@@ -35,8 +32,7 @@ To update later:
 
 ```bash
 /plugin marketplace update payman-plugins
-/plugin install nutrition-coach@payman-plugins
-/plugin install elite-coach@payman-plugins
+/plugin install coach-elite@payman-plugins
 ```
 
 ## How sharing works

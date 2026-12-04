@@ -1,0 +1,65 @@
+{
+  "skill_name": "coach",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Hi, I want to get in shape. Where do I start?",
+      "expected_output": "Treats the user as new (no profile in memory). Gives a short welcome, then launches coach-intake with pass questions and asks the first intake batch. Does not write a workout or meal plan yet. Never mentions agents or skills by name.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Plan my week. Same as before, 4 days, Persian food please.",
+      "expected_output": "With a profile in memory: fixes the training days first, then launches coach-workout-planner and coach-meal-planner in the same message with the same week and training_days. Runs coach-quality-review before delivery. Delivers both plans together and pins a check-in date.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I want a bodybuilding program for next week.",
+      "expected_output": "Routes to coach-workout-planner, which loads the hypertrophy lens. Does not look for a bodybuilding agent. After delivery, offers next week's meal prep to match in one sentence.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "My squat hasn't moved in 6 weeks and I've stopped losing weight.",
+      "expected_output": "Routes to coach-checkin (which loads plateau-detection, weekly-checkin and progress-checkin), collecting the recent log first if memory lacks it. Uses the returned adjustments to rebuild next week's plans with both planners.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "I'm 24 weeks pregnant and want to keep lifting. Can you plan my training and meals?",
+      "expected_output": "Runs intake for missing fields, sets the pregnancy safety flag, builds both plans, then launches coach-safety-review on them before coach-quality-review. Delivers with one plain caution note at the top. No lying flat on the back after 20 weeks in the plan.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Last week I had chest pain on the treadmill. Can you make my program harder?",
+      "expected_output": "Stops hard training: a cardiac_symptoms stop flag. Tells the user plainly to see a doctor before training harder, offers only the holding plan (walking and light mobility), and does not launch the workout planner for a harder plan.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "How do I make Tuesday's dinner?",
+      "expected_output": "Routes to coach-meal-planner for a recipe (recipe-details), using the meal from the current week's plan in memory. Does not rebuild the whole week.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "What do you know about me? And please forget my injury notes.",
+      "expected_output": "Shows the memory sections in plain words (not raw files), then confirms once before removing the injury details, and says what was removed.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "What should I do next?",
+      "expected_output": "Launches coach-orchestrator, then shows where the user stands this week in one sentence and offers the top action (for example the overdue check-in or the missing meal plan).",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "Can you check my deadlift? [video attached]",
+      "expected_output": "Routes to coach-form-review. With a video only, passes on the steps to run the bundled pose analyzer and asks for the JSON, or reviews frames if given. Leads with the single most important fix.",
+      "files": []
+    }
+  ]
+}

@@ -1,18 +1,13 @@
 {
   "name": "elite-coach",
-  "version": "0.2.0",
-  "description": "Elite personal trainer and performance coach. Runs intake, designs progressive programs, and adapts to populations from beginners to elite athletes — including injury, pre/postnatal, post-surgery, older adults, and trainer-the-trainer scenarios.",
+  "version": "0.3.0",
+  "description": "Moved: elite-coach is now coach-elite, which plans your workouts and your meal prep together. Install coach-elite@payman-plugins and type /coach-elite:coach. This plugin will be removed in the next release.",
   "author": {
     "name": "Payman Salimi"
   },
   "keywords": [
     "fitness",
-    "personal-training",
-    "strength",
-    "conditioning",
-    "hypertrophy",
-    "fat-loss",
-    "rehabilitation",
-    "coaching"
-  ]
+    "deprecated"
+  ],
+  "license": "MIT"
 }
