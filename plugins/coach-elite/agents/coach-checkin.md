@@ -47,6 +47,19 @@ flags show up.
 5. Check for new safety flags: new pain, pain that is getting worse, pregnancy, illness, signs of
    under-eating. Add them to `safety` and to the profile update.
 
+## The questions pass
+
+With `pass: questions` (the weekly scheduled run), do no deciding yet. Return:
+
+- `summary`: one plain line on what `inputs.week_log` shows (sessions with every set ticked, sets
+  done out of planned, the weight change since the week started). With no log, say so.
+- `questions`: only what the log can't answer and the decision needs, at most five, in one
+  group: usually loads and reps on the main lifts, how hard the sessions felt, sleep and energy,
+  how the meals went, and any pain. Give `options` for choices. Never ask what the log shows.
+
+Then `pass: record` comes back with the answers and the same `week_log`, and you do the full
+check-in below.
+
 ## Output
 
 - `deliverables`: one `kind: checkin_decision` item. `body_markdown` opens with the one-line

@@ -108,6 +108,30 @@
       "prompt": "Plan my week (the only Coach Hub found is one Priya shared with me)",
       "expected_output": "Checks with db_whoami that the user can save to Priya's hub before the intake. With Contributor access: says once that the hub is Priya's and that she sees only the user's name, joined day and last-opened day, then runs intake and planning as usual, saving to the user's own data/users/<id>/. With Viewer access: collects no health details and offers to ask Priya for Contributor access or to make the user's own hub; if the user is outside Priya's organization, offers only their own hub.",
       "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "Can you check in with me every Sunday?",
+      "expected_output": "Routes to the schedule flow (weekly-loop.md). Needs memory in the Coach Hub; with files or remember false it says the check-in needs a hub instead. Asks day and time in one question with Sunday 5 pm and the user's time zone as defaults. Creates one weekly scheduled task named Coach Elite weekly check-in with a standalone prompt (/coach-elite:coach weekly plus the hub link), no health or plan details, and access to the hub's artifact tools (does not confirm if the tool warns its runs have no connectors). Moves an on-the-hour time a few minutes earlier only when the tool asks for it, never across midnight. Saves checkin_schedule (status on, day as Mon to Sun, time as HH:MM, time_zone, task_id) and confirms the exact time and first date.",
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "/coach-elite:coach weekly",
+      "expected_output": "The scheduled run: loads memory from the hub, takes today in checkin_schedule.time_zone, picks the planned week whose check-in day is today or most recently passed, reads its log and weigh-ins, launches coach-orchestrator with week_log and scheduled true, and saves its top three actions to data/users/<id>/next. If history has no check-in for that week, launches coach-checkin with pass questions and posts one message: a one-line summary of the log, at most five questions in one round, and a line saying it will build next week once the user answers. If the check-in was already done, posts the top next action in one line instead. Builds no plan and sends nothing else.",
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "Stop my check-ins please",
+      "expected_output": "Deletes or turns off the scheduled task named in checkin_schedule.task_id, sets checkin_schedule.status to off, and confirms in one line. Does not offer the schedule again unless the user asks.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "Forget me",
+      "expected_output": "Confirms once. Deletes the weekly check-in task named in checkin_schedule.task_id before deleting any data; if the session has no scheduling tool or the delete fails, tells the user to delete the task named Coach Elite weekly check-in in the Claude app. Then deletes every document in data/users/<id>/ and members/<id>, and says what was deleted.",
+      "files": []
     }
   ]
 }

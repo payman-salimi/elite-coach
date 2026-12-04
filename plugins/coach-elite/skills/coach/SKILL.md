@@ -1,6 +1,6 @@
 ---
 name: coach
-description: "The front door to Coach Elite, a personal coach for training and food. It runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week, and reviews your lifting form from video. Use for \"/coach-elite:coach\" (with start, agents, next, week, workout, meals, check-in, form, profile, or forget) and for any training or nutrition ask: \"build my program\", \"give me a plan\", \"what should I do at the gym\", \"I want to start lifting\", \"plan my meals for next week\", \"meal prep\", \"grocery list\", \"calculate my macros\", \"how many calories should I eat\", \"review my week\", \"weekly check-in\", \"my squat is stuck\", \"I'm not losing weight\", \"check my deadlift form\", \"I'm pregnant and want to keep training\", \"I had knee surgery\", \"I'm 65 and want to get stronger\", \"lose fat\", \"build muscle\", \"recipe for Tuesday's dinner\", \"what should I do next\", \"invite my brother to my coach hub\", or \"who's using my hub\"."
+description: "The front door to Coach Elite, a personal coach for training and food. It runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week, and reviews your lifting form from video. Use for \"/coach-elite:coach\" (with start, agents, next, week, workout, meals, check-in, form, profile, or forget) and for any training or nutrition ask: \"build my program\", \"give me a plan\", \"what should I do at the gym\", \"I want to start lifting\", \"plan my meals for next week\", \"meal prep\", \"grocery list\", \"calculate my macros\", \"how many calories should I eat\", \"review my week\", \"weekly check-in\", \"my squat is stuck\", \"I'm not losing weight\", \"check my deadlift form\", \"I'm pregnant and want to keep training\", \"I had knee surgery\", \"I'm 65 and want to get stronger\", \"lose fat\", \"build muscle\", \"recipe for Tuesday's dinner\", \"what should I do next\", \"invite my brother to my coach hub\", \"who's using my hub\", \"check in with me every Sunday\", or \"stop my check-ins\"."
 ---
 
 # /coach-elite:coach: the front door
@@ -48,7 +48,7 @@ by what it asks for.
 |---|---|
 | none, `start`, `help`, `getting started` | New user (no profile in memory): run **first run** (`references/first-run.md`). Returning user: run `next`. |
 | `agents` (also `list agents`, `what can you do`) | Show the agents menu (`references/agents-menu.md`). |
-| `next` (also `what's next`, `what should I do`) | Launch `coach-orchestrator` and offer its top action. |
+| `next` (also `what's next`, `what should I do`) | Launch `coach-orchestrator` and offer its top action. With a hub, save its top three as Up next (`references/weekly-loop.md`, section 6). |
 | `week` (also `plan my week`, `plan next week`) | Run **Plan the week** below. |
 | `workout` (also `program`, `training plan`) | Launch `coach-workout-planner` only. |
 | `meals` (also `meal prep`, `meal plan`, `grocery list`, `macros`, `recipe`) | Launch `coach-meal-planner` only. |
@@ -56,6 +56,8 @@ by what it asks for.
 | `form` (also `check my form`, a video or pose JSON attached) | Launch `coach-form-review`. |
 | `profile` (also `what do you know about me`) | Show what memory holds, in plain words, grouped as in `references/memory.md`. Offer to change any of it. |
 | `forget` (also `delete my data`, `forget me`) | Confirm once, then clear memory as `references/memory.md` says. |
+| `schedule` (also `remind me`, `schedule my check-in`, `move my check-in`, `stop my check-ins`) | Set up, change or stop the weekly check-in (`references/weekly-loop.md`). |
+| `weekly` | The scheduled weekly run. Follow `references/weekly-loop.md`, section 3: read the week, ask once, stop. |
 | `people` (also `invite`, `add someone`, `share my hub`, `who's using my hub`, `remove someone`) | Follow `references/sharing.md`. Only the hub's owner manages people. |
 
 ## The agents
@@ -135,7 +137,8 @@ build next week's meal prep to match?"
    body weight trend, how the meals went. Use what memory and the tracker already hold. With a
    Coach Hub, read the week's ticks and weigh-ins first and pass them as `inputs.week_log`
    (`references/memory.md`, "Week log for check-ins"); then ask only for what they cannot show.
-2. Launch `coach-checkin`.
+2. Launch `coach-checkin`. When this follows the scheduled run, the user's reply holds the
+   answers to its questions: use `pass: record` (`references/weekly-loop.md`, section 4).
 3. If its decision changes the plan, run **Plan the week** with its changes passed in as
    `adjustments`. **Plan the week** checks the `stop` gate first, so a new `stop` flag from the
    check-in ends the flow with the safety message. A check-in always ends with next week's plans or a clear reason there are none.

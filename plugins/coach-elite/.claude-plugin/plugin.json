@@ -1,6 +1,6 @@
 {
   "name": "coach-elite",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type /coach-elite:coach to start.",
   "author": {
     "name": "Payman Salimi"

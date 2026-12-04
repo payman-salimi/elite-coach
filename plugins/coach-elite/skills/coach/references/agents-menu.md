@@ -16,6 +16,7 @@ Never show agent file names to the user. The left column is what the user reads.
 | Check your lifting form from a video | "Check my squat" (attach a video) |
 | Walk you through a recipe | "How do I make Tuesday's dinner?" |
 | Tell you what to do next | "What's next?" |
+| Check in with you every week, on a schedule | "Check in with me every Sunday" |
 | Show or delete what I remember | "What do you know about me?" or "Forget my data" |
 | Share your Coach Hub with people in your organization | "Invite someone to my hub" or "Who's using my hub?" |
 

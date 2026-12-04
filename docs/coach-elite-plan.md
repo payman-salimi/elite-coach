@@ -39,8 +39,8 @@ other subagents in Claude Code. It is the only part that launches agents.
 | 1. Restructure | Rename to `coach-elite`, merge the nutrition skills, the front door, the orchestration contract, 8 agents, safety flags, the memory shape (stored as files for now), routing evals | Done (merged) |
 | 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Done (merged) |
 | 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1; ticks and weigh-ins saved there for check-ins | Done (merged) |
-| 4. Users | Invites, the admin role, the privacy rules | Done, waiting for review |
-| 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Planned |
+| 4. Users | Invites, the admin role, the privacy rules | Done (merged) |
+| 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Done, waiting for review |
 
 ## Phase 1 notes
 
@@ -113,6 +113,22 @@ other subagents in Claude Code. It is the only part that launches agents.
   can't save to). The owner read the People list, and names resolved.
 - **Honest limit.** The rules hold because the page keeps to them; a hub owner could publish
   other code. `sharing.md` says so, and offers anyone who'd rather not share their own hub.
+
+## Phase 5 notes
+
+- **Prepare, then ask** (decided 2026-12-04). The scheduled run reads the week from the hub,
+  ranks next actions, and sends one message: a line on what the log shows and only the
+  questions it can't answer. It plans once the user replies, never on assumptions.
+- **Check-in only** (decided 2026-12-04). One scheduled run a week, on check-in day. No other
+  nudges.
+- **The schedule.** One task per user, named "Coach Elite weekly check-in", with a standalone
+  prompt (`/coach-elite:coach weekly` and the hub link) and no coaching details. Its settings
+  and id are in `preferences.checkin_schedule`, so the user can move or stop it in chat. A
+  schedule that ends with the session isn't offered.
+- **Up next.** The orchestrator's top three actions are saved to `data/users/<id>/next` and shown
+  under the week board, with the check-in time.
+- **New agent pass.** `coach-checkin` has a questions pass that returns a summary of the log and
+  at most five questions; its record pass does the full check-in.
 
 ## Skills to add later
 

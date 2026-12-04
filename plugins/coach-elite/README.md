@@ -66,6 +66,12 @@ Only the front door triggers on its own. The other skills are marked
 2. **Through the week:** train, cook, log.
 3. **Next Sunday:** check in again. The check-in's changes feed straight into the next plans.
 
+Say "check in with me every Sunday" and Coach Elite puts it on a schedule (scheduled tasks in the
+Claude app). On check-in day it reads what you ticked and weighed in your hub, sends you a
+one-line summary and only the few questions it can't answer, and builds next week once you
+reply. It never plans without your answers. Your hub shows an **Up next** box with what's due
+and when your check-in is. Say "move my check-in to Saturday" or "stop my check-ins" any time.
+
 ## Memory
 
 Coach Elite remembers your profile, your history, your preferences and your standing decisions
@@ -136,8 +142,8 @@ plugins/coach-elite/
 ├── skills/
 │   ├── coach/              # the front door
 │   │   ├── SKILL.md
-│   │   ├── references/     # orchestration contract, memory, sharing, safety flags,
-│   │   │                   # week data, widgets, first run, menu
+│   │   ├── references/     # orchestration contract, memory, sharing, weekly loop,
+│   │   │                   # safety flags, week data, widgets, first run, menu
 │   │   ├── assets/         # the week page and Coach Hub template, the hub's
 │   │   │                   # declaration, and an example week
 │   │   ├── scripts/        # build_week_page.py
