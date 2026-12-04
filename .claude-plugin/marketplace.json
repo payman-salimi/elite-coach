@@ -5,43 +5,39 @@
     "url": "https://github.com/payman-salimi"
   },
   "metadata": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "A personal collection of Claude plugins built by Payman Salimi."
   },
   "plugins": [
     {
-      "name": "nutrition-coach",
-      "source": "./plugins/nutrition-coach",
-      "description": "A personal nutrition coach: weekly meal plans, macro and calorie targets, grocery lists, and recipe walkthroughs across multiple cuisines (Mediterranean, Persian, Indian, Asian, Italian) with options for families with children, elderly household members, and quick-prep weeknight cooking.",
-      "version": "0.1.1",
+      "name": "coach-elite",
+      "source": "./plugins/coach-elite",
+      "description": "Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type /coach-elite:coach to start.",
+      "version": "0.3.0",
       "category": "Health & Wellness",
       "keywords": [
-        "nutrition",
-        "meal-planning",
-        "health",
         "fitness",
+        "personal-training",
+        "strength",
+        "meal-prep",
+        "nutrition",
         "macros",
-        "diet"
+        "weekly-plan",
+        "coaching"
       ],
       "author": {
         "name": "Payman Salimi"
       }
     },
     {
-      "name": "elite-coach",
-      "source": "./plugins/elite-coach",
-      "description": "A complete personal training and strength-and-conditioning coach: runs intake (PAR-Q, health history, training history, equipment, goals), designs progressive weekly programs with markdown plans and Excel trackers, runs weekly check-ins to push, hold, regress, or deload, and analyzes lifting form from video with a bundled MediaPipe pose analyzer. Specialty skills cover beginners, elite athletes, older adults, pregnancy/postpartum, post-knee-surgery, common injuries, certified trainers, hypertrophy, fat loss, maintenance, body recomposition, functional training, and plateau detection.",
+      "name": "nutrition-coach",
+      "source": "./plugins/nutrition-coach",
+      "description": "Moved into coach-elite. Install coach-elite instead; this plugin only points there and will be removed in the next release.",
       "version": "0.2.0",
       "category": "Health & Wellness",
       "keywords": [
-        "fitness",
-        "personal-training",
-        "strength",
-        "conditioning",
-        "hypertrophy",
-        "fat-loss",
-        "rehabilitation",
-        "coaching"
+        "nutrition",
+        "deprecated"
       ],
       "author": {
         "name": "Payman Salimi"

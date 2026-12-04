@@ -1,0 +1,39 @@
+# First run
+
+What a new user sees, from the first message to their first week of plans. A user is new when
+memory has no profile.
+
+## 1. Welcome (one short message)
+
+Say what they get and what happens next. Keep it to three or four sentences. For example:
+
+> I'm your coach for training and food. First I'll learn about you, which takes about ten
+> minutes. Then I'll build next week's workouts and meal prep to match, and we'll check in every
+> week to adjust. Ready?
+
+If the user already asked for something specific ("build my meal plan"), skip the pitch. Say in
+one line that you need a few answers first, then start the intake.
+
+## 2. Intake
+
+1. Launch `coach-intake` with `pass: questions` and anything the user already said. Do this
+   before writing anything else; the welcome and the first batch go out in the same reply.
+2. Ask the questions it returns. Intake is the one place that runs in **batches**: at most three
+   messages, in the order the agent gives (about you and your health; training and goals; food
+   and your kitchen). Acknowledge what you heard before the next batch.
+3. Launch `coach-intake` with `pass: record` and all the answers.
+4. Show the profile summary it returns and ask the user to confirm it.
+5. Ask once whether to remember it (orchestration.md, section 5). Save on yes.
+
+If the intake returns a `stop` safety item, deliver the safety message and the holding plan, and
+do not continue to planning.
+
+## 3. The first week
+
+Run **Plan the week** from the front door. The first block starts conservative: the planners
+know it is week 1 from the empty history.
+
+## 4. Close-out
+
+Pin the first check-in for the end of the week, and offer to schedule it (orchestration.md,
+section 6).

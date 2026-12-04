@@ -1,17 +1,14 @@
 {
   "name": "nutrition-coach",
-  "version": "0.1.1",
-  "description": "A personal nutrition coach that builds customized weekly meal plans, calculates macro targets, generates grocery lists, and adapts to multiple cuisines and household types. Grounded in established nutrition science and the Dietary Guidelines for Americans 2025-2030.",
+  "version": "0.2.0",
+  "description": "Moved: nutrition-coach is now part of coach-elite, which plans your meal prep and your workouts together. Install coach-elite@payman-plugins and type /coach-elite:coach. This plugin will be removed in the next release.",
   "author": {
     "name": "Payman Salimi"
   },
   "keywords": [
     "nutrition",
     "meal-planning",
-    "health",
-    "fitness",
-    "macros",
-    "diet",
-    "weekly-meal-plan"
-  ]
+    "deprecated"
+  ],
+  "license": "MIT"
 }
