@@ -89,7 +89,7 @@ The hub is a page built with
 `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py --hub --out <dir>/coach-hub.html`.
 It holds no data. Each person who opens it sees only their own folder, `data/users/<id>/`, which
 the platform keeps private from everyone else, the hub's owner included. That is why one hub can
-serve a whole group later (Phase 4) without anyone seeing another person's health details.
+serve a few people (`sharing.md`) without anyone seeing another person's health details.
 
 **Tools.** Use the artifact tools the session has: the `claude-artifacts` connector
 (`publish_files`, `declare_capabilities`, `db_whoami`, `db_query`, `db_get`, `db_write`), or the
@@ -99,16 +99,22 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 
 1. `hub_url` in the conversation, or `coach-elite/hub.json` in the working directory (this file
    holds only `{"hub_url": "..."}`, never anything about the user).
-2. The user's own artifacts titled exactly "Coach Hub" (`list_artifacts` with
-   `query: "Coach Hub"`, then keep only exact titles). One match: use it. More than one: ask
-   which.
+2. Artifacts titled exactly "Coach Hub" (`list_artifacts` with `query: "Coach Hub"`, then keep
+   only exact titles): the user's own first, then ones shared with them. Before using a shared
+   one, check the user can save there: `db_whoami` on it must report a role of `interact` or
+   higher. Skip any where it reports `view` (a Viewer, or someone from outside the hub's
+   organization, or a hub they only once opened). One usable match: use it. More than one: ask
+   which, naming whose each is. A shared hub belongs to someone else: follow `sharing.md`,
+   section 7.
 3. None: the user has no hub yet. Create one the first time they say yes to remembering.
 
 **Create the hub** (once per user, after they said yes to remembering):
 
 1. Build the page with `--hub` and publish it with the title `Coach Hub` and the icon `dumbbell`.
-2. Declare its capabilities: `{db: {}, user: {}, downloads: true}`. Keep the declaration whole on
-   every later call: a capability left out is removed.
+2. Declare its capabilities: the whole of
+   `${CLAUDE_PLUGIN_ROOT}/skills/coach/assets/hub-capabilities.json`, as it is. Its rules keep each
+   person's folder private and let only the owner read the People list (`sharing.md`). Keep the
+   declaration whole on every later call: a capability or rule left out is removed.
 3. Save the link as `hub_url` in preferences, and write `coach-elite/hub.json` when the session
    can write files. It is the one file a hub user gets under `coach-elite/`
    (orchestration.md, section 5).
@@ -125,6 +131,13 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 | `week-<start>` | week | One planned week: `start`, `end`, `saved_at`, `data` (the week data, `week-data.md`) |
 | `log-<start>` | log | Written by the page: `sets` ticked, keyed `<Day>-<exercise index>-<set index>` (both counted from 0, so `Mon-0-2` is the third set of Monday's first exercise); `grocery` ticked, keyed `<section>\|<item>` |
 | `weigh-<date>` | weigh_in | Written by the page or by Claude: `date`, `value`, `unit`, `source` |
+
+**Members** (`members/<id>`, outside the user's folder) are written by the page and read only by
+the hub's owner: `sharing.md`.
+
+**Update an existing hub** after a plugin update: declare `hub-capabilities.json` first, then
+republish the page built with `--hub` to the same artifact. A hub made before Phase 4 has no
+rules yet, so it needs both steps before anyone else joins it.
 
 **Write** with `db_write`, one call at a time. A document that exists needs its `ifVersion` from
 your latest read; on a conflict, read it again and resend. For a week, write the document that
@@ -171,9 +184,12 @@ coach-elite/<name>/
 - **Show:** `/coach-elite:coach profile` shows the four sections in plain words, never the raw
   files.
 - **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's memory and says
-  what was deleted. In the hub that is every document in `data/users/<id>/`; in files it is the
-  user's folder. The confirmation says that this also removes their plans, ticks and trackers,
+  what was deleted. In the hub that is every document in `data/users/<id>/` and their
+  `members/<id>`; in files it is the user's folder. In someone else's hub, say that the page
+  writes a fresh `members/<id>` (with a new join date) the next time they open it, so if they are
+  leaving, the hub's owner should remove them next (`sharing.md`, section 6). The confirmation says that this also removes their plans, ticks and trackers,
   and offers to keep the plans first (as week pages or files in the working directory). The hub
-  page itself stays, empty, until the user asks to delete it. A request to forget only part
+  page itself stays until the user asks to delete it. Only its owner can delete it, and that
+  deletes every member's coaching too (`sharing.md`, section 6). A request to forget only part
   ("forget my injury notes") removes only those fields.
 - Health details are saved only after the user saw them and said yes.

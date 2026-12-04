@@ -1,0 +1,12 @@
+{
+  "db": {
+    "rules": [
+      { "path": "", "read": "interact", "write": "admin" },
+      { "path": "data/users/{self}", "read": "view", "write": "interact" },
+      { "path": "members", "read": "admin", "write": "admin" },
+      { "path": "members/{self}", "read": "interact", "write": "interact" }
+    ]
+  },
+  "user": { "scopes": ["profile"] },
+  "downloads": true
+}

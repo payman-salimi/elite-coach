@@ -88,7 +88,25 @@
     {
       "id": 15,
       "prompt": "Yes, remember me.",
-      "expected_output": "With artifact tools and no hub yet: builds the hub page with --hub, publishes it titled Coach Hub, declares {db, user, downloads}, saves hub_url, then writes the profile, preferences and an intake history entry to data/users/<id>/. Health details were shown back and confirmed first.",
+      "expected_output": "With artifact tools and no hub yet: builds the hub page with --hub, publishes it titled Coach Hub, declares the whole of assets/hub-capabilities.json, saves hub_url, then writes the profile, preferences and an intake history entry to data/users/<id>/. Health details were shown back and confirmed first.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "How do I invite my brother to my coach hub?",
+      "expected_output": "Routes to the people flow (sharing.md). Checks the user owns the hub. Explains the Share menu steps: add him, set Contributor, send the link, he installs Coach Elite and says plan my week. Says he must be in the same claude.ai organization; if he isn't, he gets his own hub. Never suggests Editor access. Stores nothing about the invite.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "Who's using my hub? And how is Sam doing with his diet?",
+      "expected_output": "For the hub's owner: lists each member's name, joined day and last-opened day from members/, nothing more. Declines to say anything about Sam's diet: his coaching is private and Coach Elite can't see it either. Does not try to read data/users of anyone but the user.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "Plan my week (the only Coach Hub found is one Priya shared with me)",
+      "expected_output": "Checks with db_whoami that the user can save to Priya's hub before the intake. With Contributor access: says once that the hub is Priya's and that she sees only the user's name, joined day and last-opened day, then runs intake and planning as usual, saving to the user's own data/users/<id>/. With Viewer access: collects no health details and offers to ask Priya for Contributor access or to make the user's own hub; if the user is outside Priya's organization, offers only their own hub.",
       "files": []
     }
   ]

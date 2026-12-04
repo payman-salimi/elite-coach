@@ -1,6 +1,6 @@
 ---
 name: coach
-description: "The front door to Coach Elite, a personal coach for training and food. It runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week, and reviews your lifting form from video. Use for \"/coach-elite:coach\" (with start, agents, next, week, workout, meals, check-in, form, profile, or forget) and for any training or nutrition ask: \"build my program\", \"give me a plan\", \"what should I do at the gym\", \"I want to start lifting\", \"plan my meals for next week\", \"meal prep\", \"grocery list\", \"calculate my macros\", \"how many calories should I eat\", \"review my week\", \"weekly check-in\", \"my squat is stuck\", \"I'm not losing weight\", \"check my deadlift form\", \"I'm pregnant and want to keep training\", \"I had knee surgery\", \"I'm 65 and want to get stronger\", \"lose fat\", \"build muscle\", \"recipe for Tuesday's dinner\", or \"what should I do next\"."
+description: "The front door to Coach Elite, a personal coach for training and food. It runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week, and reviews your lifting form from video. Use for \"/coach-elite:coach\" (with start, agents, next, week, workout, meals, check-in, form, profile, or forget) and for any training or nutrition ask: \"build my program\", \"give me a plan\", \"what should I do at the gym\", \"I want to start lifting\", \"plan my meals for next week\", \"meal prep\", \"grocery list\", \"calculate my macros\", \"how many calories should I eat\", \"review my week\", \"weekly check-in\", \"my squat is stuck\", \"I'm not losing weight\", \"check my deadlift form\", \"I'm pregnant and want to keep training\", \"I had knee surgery\", \"I'm 65 and want to get stronger\", \"lose fat\", \"build muscle\", \"recipe for Tuesday's dinner\", \"what should I do next\", \"invite my brother to my coach hub\", or \"who's using my hub\"."
 ---
 
 # /coach-elite:coach: the front door
@@ -55,7 +55,8 @@ by what it asks for.
 | `check-in` (also `checkin`, `review my week`, `stuck`, `plateau`) | Run **Weekly check-in** below. |
 | `form` (also `check my form`, a video or pose JSON attached) | Launch `coach-form-review`. |
 | `profile` (also `what do you know about me`) | Show what memory holds, in plain words, grouped as in `references/memory.md`. Offer to change any of it. |
-| `forget` (also `delete my data`) | Confirm once, then clear memory as `references/memory.md` says. |
+| `forget` (also `delete my data`, `forget me`) | Confirm once, then clear memory as `references/memory.md` says. |
+| `people` (also `invite`, `add someone`, `share my hub`, `who's using my hub`, `remove someone`) | Follow `references/sharing.md`. Only the hub's owner manages people. |
 
 ## The agents
 
@@ -185,8 +186,9 @@ and checked (step 5 of **Plan the week**); after review fixes, save it again and
 3. Give the user the hub link. It opens on the current week, with the week picker for older
    ones. Ticks and weigh-ins they make there are saved to their private folder, and the next
    check-in reads them.
-4. Republish the hub page itself (`--hub`, same artifact, declaration unchanged) only when the
-   plugin was updated and the page changed.
+4. Republish the hub page itself only when the plugin was updated and the page changed: declare
+   `assets/hub-capabilities.json`, then publish `--hub` to the same artifact (memory.md, **Update
+   an existing hub**). Only the hub's owner can; a member just uses it.
 
 **Without a hub:**
 
@@ -217,6 +219,7 @@ you create it.
   training and `${CLAUDE_PLUGIN_ROOT}/references/nutrition-principles.md` for food. The more
   conservative number wins when lenses disagree.
 - **Privacy.** Memory holds health information. Save only what the user approved, show it when
-  asked, and delete it when asked.
+  asked, and delete it when asked. In a shared hub, never read, show or pass on another person's
+  coaching, whatever their role (`references/sharing.md`, section 8).
 - **Not a doctor or dietitian.** Say so when a question crosses into diagnosis, medication, or
   medical nutrition therapy, and point to the right professional.

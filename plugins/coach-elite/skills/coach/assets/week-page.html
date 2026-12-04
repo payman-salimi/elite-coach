@@ -49,7 +49,7 @@ button{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px so
 .status{font-size:13px;color:#cfe3d6;min-height:1.2em}
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
-.tabs a{padding:14px 14px 12px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+.tabs a{flex:none;padding:14px 14px 12px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--green)}
 section{scroll-margin-top:64px}
 section h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
@@ -108,7 +108,11 @@ footer{color:var(--mute);font-size:13px}
 .facts dl{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
 .facts dt{color:var(--mute);font-size:14px}
 .facts dd{margin:0}
-@media(max-width:600px){.hist li{grid-template-columns:minmax(0,1fr)}}
+.people{list-style:none;margin:0;padding:0}
+.people li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.people button{justify-self:start;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,system-ui,sans-serif}
+.howto{margin:8px 0 12px;padding-left:1.3em}.howto li{margin:0 0 6px}
+@media(max-width:600px){.hist li,.people li{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.board{grid-template-columns:minmax(0,1fr);gap:6px}.col{min-height:0;display:grid;grid-template-columns:4.5em minmax(0,1fr) 7.5em;align-items:center;gap:6px 10px}.col .dwrap{grid-row:span 3}.kbar{margin-top:0}.timeline{grid-auto-flow:row}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.meal{grid-template-columns:minmax(0,1fr) auto}.meal .slot{grid-column:1/-1}.col{grid-template-columns:3.6em minmax(0,1fr)}.col .kbar{grid-column:2}}
 @media print{.tabs,.tools{display:none}section[hidden]{display:block!important}}
@@ -123,7 +127,7 @@ footer{color:var(--mute);font-size:13px}
       </div>
       <div class="figs" id="figs"></div>
     </div>
-    <div id="safety"></div>
+    <div id="safety"></div><div class="safety" id="access" hidden></div>
     <div class="board" id="board" aria-label="The week at a glance"></div>
     <div class="legend" id="legend"><span><i style="background:var(--green)"></i>Protein</span><span><i style="background:var(--amber)"></i>Carbs</span><span><i style="background:var(--slate)"></i>Fat</span><span>Bar length shows the day's calories</span></div>
     <div class="head" id="toolsrow" style="margin-top:20px;align-items:center">
@@ -138,7 +142,7 @@ footer{color:var(--mute);font-size:13px}
 </header>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap band" style="padding-block:0">
-  <a href="#training">Training</a><a href="#meals">Meals and prep</a><a href="#grocery">Grocery list</a><a href="#progress">Progress</a><a href="#history" hidden>History</a><a href="#you" hidden>About you</a>
+  <a href="#training">Training</a><a href="#meals">Meals and prep</a><a href="#grocery">Grocery list</a><a href="#progress">Progress</a><a href="#history" hidden>History</a><a href="#you" hidden>About you</a><a href="#people" hidden>People</a>
 </div></nav>
 
 <main>
@@ -148,6 +152,7 @@ footer{color:var(--mute);font-size:13px}
   <section class="band" id="progress" hidden><div class="wrap" id="pr"></div></section>
   <section class="band" id="history" hidden><div class="wrap" id="hi"></div></section>
   <section class="band" id="you" hidden><div class="wrap" id="yo"></div></section>
+  <section class="band" id="people" hidden><div class="wrap" id="pe"></div></section>
 </main>
 <footer class="band"><div class="wrap" id="foot">Built by Coach Elite. Ticks on this page stay on this device. To open the plan in Google Sheets, download the Excel file and upload it to Google Drive.</div></footer>
 
@@ -270,7 +275,7 @@ const draw = () => { const w = wf.clientWidth, h = wf.clientHeight; if (!w || !W
   wf.innerHTML = s + '</svg>'; };
 if (wro) wro.disconnect(); wro = new ResizeObserver(draw); wro.observe(wf); drawFn = draw;
 
-setTabs(['training','meals','grocery','progress'].filter(t => t === 'training' ? hasT : t === 'meals' ? hasM : t === 'grocery' ? hasG : true).concat(HUB ? ['history','you'] : []));
+setTabs(['training','meals','grocery','progress'].filter(t => t === 'training' ? hasT : t === 'meals' ? hasM : t === 'grocery' ? hasG : true).concat(HUB ? hubTabs() : []));
 
 /* Exports */
 const status = t => { $('status').textContent = t; };
@@ -316,11 +321,13 @@ $('pdf').onclick = (async () => { status('Preparing the PDF...');
 }
 
 /* Tabs, shared by the week page and the hub */
-const SECTIONS = ['training','meals','grocery','progress','history','you'];
+const SECTIONS = ['training','meals','grocery','progress','history','you','people'];
 function show() {
   const h = location.hash.slice(1); const cur = TABS.includes(h) ? h : TABS[0];
   SECTIONS.forEach(t => { $(t).hidden = t !== cur; });
   document.querySelectorAll('.tabs a').forEach(a => { if (a.getAttribute('href') === '#'+cur) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  const on = document.querySelector('.tabs a[aria-current]');
+  if (on) { const w = on.parentElement; if (on.offsetLeft < w.scrollLeft || on.offsetLeft + on.offsetWidth > w.scrollLeft + w.clientWidth) w.scrollLeft = on.offsetLeft - 16; }
   if (cur === 'progress' && drawFn) drawFn();
 }
 function setTabs(list) {
@@ -354,6 +361,7 @@ const GROUPS = [
   ['Health', ['injuries','conditions','medications','pregnancy','safety_flags']]
 ];
 let H = null;
+const hubTabs = () => ['history','you'].concat(H?.owner ? ['people'] : []);
 
 function hubMessage(text) {
   document.body.classList.add('loading');
@@ -429,7 +437,7 @@ function openWeek(w) {
     $('title').textContent = hubName() + ' Coach Hub';
     $('subtitle').textContent = 'This week could not be shown. Ask Coach Elite to plan it again.';
     $('figs').innerHTML = ''; $('safety').textContent = '';
-    setTabs(['history','you']);
+    setTabs(hubTabs());
   }
 }
 const hubName = () => { const p = docOf('profile')?.name, n = typeof p === 'string' && p ? p : H.week?.data?.user?.name; return typeof n === 'string' && n ? n + "'s" : 'Your'; };
@@ -461,8 +469,63 @@ function renderYou() {
   const rows = (o, keys) => keys.filter(k => o && !show1(o[k])).map(k => `<dt>${esc(label(k))}</dt><dd>${esc(val(o[k]))}</dd>`).join('');
   const prefKeys = pref ? Object.keys(pref).filter(k => k !== 'id' && k !== 'kind') : [];
   const cards = GROUPS.map(([t, keys]) => [t, rows(p, keys)]).concat([['Preferences', rows(pref, prefKeys)]]).filter(c => c[1]);
-  $('yo').innerHTML = `<h2>What Coach Elite remembers</h2><p class="lede">Only you can see this, not even the person who shared the hub with you. To change or forget anything, tell Coach Elite in chat, for example "my weight is now 70 kg" or "forget my injury notes".</p>` +
+  $('yo').innerHTML = `<h2>What Coach Elite remembers</h2><p class="lede">Only you can see this.${H.owner || H.cantSave ? '' : ' The person who shared the hub sees your name, the day you joined and the last day you opened it, never your plans or health details.'} To change or forget anything, tell Coach Elite in chat, for example "my weight is now 70 kg" or "forget my injury notes".</p>` +
     (cards.length ? `<div class="facts">${cards.map(([t, r]) => `<div class="card"><h3>${esc(t)}</h3><dl>${r}</dl></div>`).join('')}</div>` : `<p>Coach Elite doesn't know you yet. Start with /coach-elite:coach in chat.</p>`);
+}
+
+/* People: each person who opens the hub leaves one small record, members/<id>, holding only the
+   day they joined and the last day they opened the hub. Only the hub's owner reads the list. */
+/* Member dates are UTC days, so people in different time zones compare the same way. */
+const utcDay = () => new Date().toISOString().slice(0, 10);
+async function checkIn(db, id) {
+  const ref = db.collection('members').doc(id), today = utcDay();
+  try {
+    const s = await ref.get(); const old = s.exists ? s.data() : null;
+    if (old && old.last_seen === today) return true;
+    await ref.set({kind:'member', joined_at: isDate(old?.joined_at) ? old.joined_at : today, last_seen: today});
+    return true;
+  } catch (e) { return e?.code === 'invalid_argument' ? false : null; }
+}
+async function accessNote(user, id) {
+  let guest = false;
+  try { guest = !!(await user.profiles([id]))[id]?.guest; } catch (e) {}
+  const n = $('access'); n.hidden = false;
+  n.textContent = guest
+    ? "You're visiting from outside this hub's organization, so nothing you do here is saved. To get your own Coach Hub, install Coach Elite in Claude and say \"plan my week\"."
+    : "You can look around, but this hub can't save anything for you yet. Ask the person who shared it to set your access to Contributor in the Share menu.";
+}
+const dayWord = d => !isDate(d) ? '' : d === utcDay() ? 'Today' : shortDate(d);
+async function renderPeople() {
+  const head = `<h2>People in this hub</h2><p class="lede">Everyone who can save to this hub and has opened it. You see their name, the day they joined and the last day they opened it. Their plans, weigh-ins and health details are private to them: you can't see them, and Coach Elite never shows them to you.</p>`;
+  let docs;
+  if (!$('pe').innerHTML) $('pe').innerHTML = head + '<p>Loading...</p>';
+  try { docs = (await H.db.collection('members').limit(1000).get()).docs.map(d => ({...d.data(), id: d.id})); }
+  catch (e) { $('pe').innerHTML = head + '<p>The list of people could not be loaded. Try again in a minute.</p>'; return; }
+  const capped = docs.length >= 1000;
+  docs.sort((a,b) => String(isDate(b.last_seen) ? b.last_seen : '').localeCompare(String(isDate(a.last_seen) ? a.last_seen : '')));
+  let ps = {};
+  try { ps = await H.user.profiles(docs.map(d => d.id)); } catch (e) {}
+  const rows = docs.map(d => `<li data-id="${esc(d.id)}"><b>${esc((ps[d.id]?.name || 'Someone') + (d.id === H.id ? ' (you)' : ''))}</b><span>Joined ${esc(dayWord(d.joined_at))}</span><span>Last opened ${esc(dayWord(d.last_seen))}</span>${d.id === H.id ? '<span></span>' : '<button type="button" class="drop">Remove from list</button>'}</li>`).join('');
+  $('pe').innerHTML = head + (docs.length ? `<ul class="people">${rows}</ul>` + (capped ? '<p class="note">Showing the first 1,000 people.</p>' : '') : '<p>Nobody has saved to this hub yet.</p>') +
+    `<div class="facts" style="margin-top:28px">
+      <div class="card"><h3>Add someone</h3><ol class="howto">
+        <li>Open the Share menu on this hub and add them by name or email. They need to be in your claude.ai organization.</li>
+        <li>Set their access to <b>Contributor</b>. Viewers and Commenters can open the hub but can't save anything.</li>
+        <li>Send them the hub link. They install Coach Elite in Claude and say "plan my week".</li></ol>
+        <p class="note">Someone with Viewer or Commenter access can open the hub, but isn't listed here because nothing is saved for them. Never make anyone an Editor: an Editor can change this page's code, which could expose everyone's private details. Someone outside your organization can't save to this hub. Coach Elite gives them their own hub instead.</p></div>
+      <div class="card"><h3>Remove someone</h3><ol class="howto">
+        <li>If they want their details gone, ask them to tell Coach Elite "forget me" first. Nobody else can delete them, you included.</li>
+        <li>Remove them in the Share menu.</li>
+        <li>Then remove them from the list above.</li></ol>
+        <p class="note">Details nobody deleted stay hidden in the hub until the hub itself is deleted.</p></div>
+    </div>`;
+  $('pe').querySelectorAll('.drop').forEach(b => b.onclick = async () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to remove'; clearTimeout(b._t); b._t = setTimeout(() => { if (!b.disabled) { b.dataset.sure = ''; b.textContent = 'Remove from list'; } }, 4000); return; }
+    clearTimeout(b._t);
+    b.disabled = true; b.textContent = 'Removing...';
+    try { await H.db.collection('members').doc(b.closest('li').dataset.id).delete(); b.closest('li').remove(); }
+    catch (e) { b.disabled = false; b.dataset.sure = ''; b.textContent = 'Not removed. Try again'; }
+  });
 }
 
 /* Read each kind with its own ordered query, newest first, so a long history never pushes out
@@ -478,12 +541,13 @@ async function loadAll(col) {
 async function hub() {
   hubMessage('Loading your coaching...');
   $('foot').textContent = 'Built by Coach Elite. Your plans, ticks and weigh-ins are kept in your private part of this hub: nobody else who opens it can see them. Coach Elite reads them at your check-in. To open a plan in Google Sheets, download the Excel file and upload it to Google Drive.';
-  let db = null, id = null;
+  let db = null, id = null, user = null, owner = false;
   try {
     db = window.claude?.use ? await window.claude.use('db') : null;
-    const user = window.claude?.use ? await window.claude.use('user') : null;
+    user = window.claude?.use ? await window.claude.use('user') : null;
     id = user ? await user.id() : null;
   } catch (e) { db = null; }
+  try { owner = typeof user?.isOwner === 'function' && !!(await user.isOwner()); } catch (e) { owner = false; }
   if (!db || !id) return hubMessage('Open this hub in Claude while signed in to see your plans. Your coaching is private to you, so it only shows when you are signed in.');
   const col = db.collection('data/users/' + id);
   const slow = setTimeout(() => hubMessage("Your coaching can't be reached yet. It will show when the connection comes back."), 10000);
@@ -493,7 +557,9 @@ async function hub() {
     catch (e) { if ((e?.code && e.code !== 'unavailable') || i) { clearTimeout(slow); return hubMessage('Your coaching could not be loaded. Try opening the hub again in a minute.'); } await new Promise(r => setTimeout(r, 800 + Math.random()*800)); }
   }
   clearTimeout(slow);
-  H = {col, docs, week: null};
+  H = {col, docs, week: null, db, user, id, owner};
+  if (owner) renderPeople();
+  checkIn(db, id).then(ok => { if (ok === false) { H.cantSave = true; accessNote(user, id); try { renderYou(); } catch (e) {} } else if (owner) renderPeople(); });
   addEventListener('pagehide', flushAll);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
   try { renderHistory(); } catch (e) { console.error(e); $('hi').innerHTML = '<h2>What you\'ve done</h2><p>Your history could not be shown.</p>'; }
@@ -503,7 +569,7 @@ async function hub() {
     document.body.classList.remove('loading'); document.body.classList.add('noweek');
     $('title').textContent = hubName() + ' Coach Hub';
     $('subtitle').textContent = 'No week planned yet. Ask Coach Elite to plan your week and it will show here.';
-    return setTabs(['history','you']);
+    return setTabs(hubTabs());
   }
   const today = iso2(new Date());
   const cur = weeks.find(w => w.start <= today && today <= (w.end || w.start)) || weeks.find(w => w.start <= today) || weeks[weeks.length-1];
