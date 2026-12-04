@@ -55,6 +55,7 @@ By the end of each week the user has:
 | 5 | No workout plan for the next week | Build it | `coach-workout-planner` |
 | 6 | No meal plan for the next week | Build it | `coach-meal-planner` |
 | 7 | The training block ends next week, a deload is due, or `goal.event` is within 3 weeks with no peak or taper planned | Plan the next block, the deload, or the peak and taper | `coach-workout-planner` |
+| 7b | `goal.event.date` has passed | Plan the next phase (the reverse diet after a show, a return block after a meet or race) and propose an updated goal | `coach-workout-planner` and `coach-meal-planner` |
 | 8 | Macros were set more than 4 weeks ago, or the weight trend stalled for 3 check-ins | Review the targets | `coach-meal-planner` |
 | 9 | A form review was asked for in a check-in note and has not happened | Offer the form review | `coach-form-review` |
 | 10 | `preferences.checkin_schedule` is missing, memory is in the Coach Hub, and at least one week was planned | Offer to schedule the weekly check-in | none (the front door) |

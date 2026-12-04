@@ -1,6 +1,6 @@
 ---
 name: endurance-hybrid
-description: Programming specialty for running or cycling alongside lifting. Use this whenever the client says "hybrid", "hybrid athlete", "run and lift", "I'm training for a 5k/10k/half/marathon", "gran fondo", "century ride", "triathlon", "I want to run and keep my strength", "build my mileage", "race plan", "taper", or has a race date on the calendar. Layered on top of program-design, this skill manages the interference between cardio and lifting, builds mileage safely, plans event prep back from the race date, picks strength work that helps runners and riders, sets the taper, and gives fueling basics in a "For the meal planner" section. Short, hard conditioning without a race goal is hiit-conditioning instead. Triathlon is covered only lightly; refer serious triathletes to a specialist coach.
+description: Programming specialty for running or cycling alongside lifting. Use this whenever the client says "hybrid", "hybrid athlete", "run and lift", "I'm training for a 5k/10k/half/marathon", "gran fondo", "century ride", "triathlon", "I want to run and keep my strength", "build my mileage", "race plan", "taper", or has a race date on the calendar. Layered on top of program-design, this skill manages the interference between cardio and lifting, builds mileage safely, plans event prep back from the race date, picks strength work that helps runners and riders, sets the taper, and gives fuelling basics in a "For the meal planner" section. Short, hard conditioning without a race goal is hiit-conditioning instead. Triathlon is covered only lightly; refer serious triathletes to a specialist coach.
 disable-model-invocation: true
 ---
 
@@ -62,7 +62,7 @@ The default resistance to cardio split for endurance sport is 30 / 70, per `trai
 
 - **Add about 10% a week** to total running time or distance. Riders can climb a little faster because cycling has no impact.
 - **Cutback week every 3rd or 4th week**: drop volume by about 20–30%. Line it up with the lifting deload.
-- **Long run**: no more than about 30% of weekly running volume.
+- **Long run**: on 3 to 4 runs a week, up to about 40–45% of weekly running volume, and no longer than about 2.5 hours (a ride can go longer). With 5 or more runs a week, keep it to about 30%. Add no more than about 1.5–2 km a week to it.
 - **Only one thing goes up at a time.** Do not add distance and speed work in the same week.
 
 ## Event prep back from the race date
@@ -140,7 +140,7 @@ Calf raises matter more than most runners think. The calf and Achilles take seve
 
 ## For the meal planner
 
-Protein comes from `training-standards.md`: 1.4–1.8 g/kg for general health, 1.6–2.2 if the client is also building muscle. Fluids follow `nutrition-principles.md`: baseline plus about 500–750 mL per hour of hard training, adjusted for heat and thirst.
+Protein comes from `training-standards.md`: 1.4–1.8 g/kg for general health, 1.6–2.2 if the client is also building muscle. Fluids follow `nutrition-principles.md`: baseline plus about 500–750 ml per hour of hard training, adjusted for heat and thirst.
 
 | Day type | Carbs (g per kg per day) |
 |---|---|

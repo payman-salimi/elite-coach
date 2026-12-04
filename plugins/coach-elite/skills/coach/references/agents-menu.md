@@ -22,6 +22,8 @@ Never show agent file names to the user. The left column is what the user reads.
 
 Specialist knowledge I bring in when it fits you: beginners, elite athletes, people 60 and older,
 pregnancy and postpartum, knee surgery recovery, back, knee and shoulder pain, trainers who coach
-others, muscle gain, fat loss, recomposition, maintenance, functional training, and Mediterranean,
+others, muscle gain, fat loss, recomposition, maintenance, functional training, HIIT and conditioning,
+physique show prep, powerlifting, running or cycling alongside lifting, home and
+minimal-equipment training, and Mediterranean,
 Persian, Indian, Asian and Italian cooking, quick weeknight meals, and families with children or
 older adults.

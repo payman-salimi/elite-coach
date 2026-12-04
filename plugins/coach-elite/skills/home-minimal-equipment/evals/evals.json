@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "I live in a small apartment and only have a pair of adjustable dumbbells that go up to 25 kg. I want to build muscle. 4 days a week. My downstairs neighbour complains about noise.",
-      "expected_output": "Builds a 4-day upper/lower dumbbell week with sets, reps, RPE and rest, uses methods that make light loads hard (higher reps to near failure, tempo, pauses, 1.5 reps, single-leg work) especially for legs, keeps hypertrophy volume at 12 to 20 hard sets per muscle, includes pulling work, avoids jumping and dropping weights, and explains how to progress across a block with a deload.",
+      "expected_output": "Builds a 4-day upper/lower dumbbell week with sets, reps, RPE and rest, uses methods that make light loads hard (higher reps to near failure, tempo, pauses, 1.5 reps, single-leg work) especially for legs, keeps volume at about 10 to 16 hard sets per muscle, as the lens's 4-day sample does, includes pulling work, avoids jumping and dropping weights, and explains how to progress across a block with a deload.",
       "files": []
     },
     {

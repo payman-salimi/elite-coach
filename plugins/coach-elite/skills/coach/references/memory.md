@@ -35,6 +35,8 @@ goal: {type: fat_loss, target: "65 kg", by: 2027-04-01}
 #   event: {kind: powerlifting_meet, date: 2027-03-13, detail: "83 kg class, 24 h weigh-in"}
 #   kind: physique_show | powerlifting_meet | race | other; detail: division, weight class,
 #   distance or the user's own words
+#   once the date has passed: add a history note (type: note) with the result, and replace
+#   goal (and event) with the next goal the user agrees to
 activity: desk job, 7k steps
 diet_pattern: none             # none | vegetarian | vegan | halal | kosher | pescatarian
 allergies: [peanuts]

@@ -31,7 +31,7 @@ training:                      # from coach-workout-planner (data.training)
       warmup: ["Easy rower | 5 min"]
       exercises:
         - {name: Bench press, sets: 3, reps: "6-8", rpe: "7", rest: "2-3 min", weight: "35 kg", notes: "..."}
-      cardio: ["Zone 2 bike | 15 min"]
+      cardio: ["Zone 2 bike | 15 min"]      # a run or ride day has its run here and no exercises
       cooldown: ["Doorway chest stretch | 2 x 30 s"]
       note: "Coach's note for the day, or empty"
   cardio: [{day: Mon, type: "Zone 2 bike", duration: "15 min", target: "..."}]   # day may also be "Every day"
@@ -47,6 +47,9 @@ meals:                         # from coach-meal-planner (data.meals)
     - day: Mon
       date: 2026-12-07
       type: training            # training | rest; must match training.training_days
+      targets: {label: "Long run day", kcal: 2100, protein_g: 145, carbs_g: 290, fat_g: 50}
+                                # optional: this day's own targets (a long run, a refeed, a carb-up);
+                                # without it the day uses meals.targets for its type
       meals:
         - {slot: breakfast, recipe: oats_t, name: "Overnight oats ...", kcal: 473, protein_g: 32, carbs_g: 53, fat_g: 14}
       totals: {kcal: 1739, protein_g: 147, carbs_g: 186, fat_g: 45}
@@ -73,6 +76,11 @@ progress:                      # from memory (front door)
   shows what it has.
 - Each day's `totals` must equal the sum of its meals. The builder checks this, and checks that
   food training days match the training days in both directions.
+- A session day is any day with a session: lifting, or a run or ride on its own (a `training.days`
+  entry with its `cardio` and no `exercises`). Every session day is in `training_days` and is a
+  `training` day for food.
+- A day that needs its own food targets (a long run, a refeed, a peak-week carb-up) carries
+  `targets` with a short `label`. Its totals are held to those targets instead of the type's.
 - Each `day` must match its `date`, appear once, and fall inside the week. Numbers are plain
   numbers, never text like "about 400".
 - `prep` dates may fall before `week.start` (Sunday prep for a Monday week). The page shows that

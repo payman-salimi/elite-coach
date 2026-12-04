@@ -70,7 +70,7 @@ Work backward from meet day.
 | 21–15 | Heavy singles at about 90–95%, low back-off volume |
 | 14–10 | **Last heavy singles**: about the opener to the planned second attempt. Last heavy deadlift sits nearest 14 days out. |
 | 9–5 | Volume drops by about 40–60%. Doubles and triples at 75–85%. Practise the commands. |
-| 4–2 | One short, light session: openers or a bit lighter for a single, or 60–70% for a few reps. |
+| 4–2 | One short, light session: a single well below the opener (about 80%), or 60–70% for a few reps. |
 | 1 | Rest, or a short walk and mobility. |
 
 The aim is to arrive rested and confident. Nothing gained in the last 10 days makes you stronger. Plenty done in those days can make you tired.

@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "I want to run my first half marathon on May 3 and keep lifting 3 days a week. I currently run about 15 km a week. Can you build my plan?",
-      "expected_output": "Plans back from the race date with a 12 to 16 week build, raises running volume about 10% a week with cutback weeks every 3rd or 4th week, keeps about 80% of running easy, lays out a 3 lift + 3 run week that keeps heavy legs away from the day before the long run, picks runner-friendly strength work (single-leg, calf and Achilles, hips), sets a 7 to 10 day taper, and gives fueling basics for long runs.",
+      "expected_output": "Plans back from the race date with a 12 to 16 week build, raises running volume about 10% a week with cutback weeks every 3rd or 4th week, keeps about 80% of running easy, lays out a 3 lift + 3 run week that keeps heavy legs away from the day before the long run, picks runner-friendly strength work (single-leg, calf and Achilles, hips), sets a 7 to 10 day taper, and gives fuelling basics for long runs.",
       "files": []
     },
     {

@@ -1,6 +1,6 @@
 ---
 name: hiit-conditioning
-description: Programming specialty for interval training and conditioning. Use this whenever the client asks for HIIT, intervals, conditioning, a metcon, finishers, "get fitter", "improve my cardio", "build my engine", "get my wind back", "VO2max", Tabata, EMOM, sprints, or plays a sport that needs repeat sprints (hockey, soccer, basketball, rugby, racquet sports). Layered on top of program-design, this skill picks the interval format, work-to-rest ratio, and machine, and places 1 to 2 sessions around lifting days without hurting leg days. If the goal is a race or long-distance event, endurance-hybrid takes the lead and uses this skill only for its interval days. Beginners, older adults, and anyone with a cardiac flag start with steady tempo work and defer to their safety lens.
+description: Programming specialty for interval training and conditioning. Use this whenever the client asks for HIIT, intervals, conditioning, a metcon, finishers, "get fitter", "improve my cardio", "build my engine", "get my wind back", "VO2max", Tabata, EMOM, sprints, or plays a sport that needs repeat sprints (hockey, soccer, basketball, rugby, racquet sports). Layered on top of program-design, this skill picks the interval format, work-to-rest ratio, and machine, and places 1 to 2 sessions around lifting days without hurting leg days. If the goal is a race or long-distance event, endurance-hybrid takes the lead and uses this skill only for its interval days. Beginners and older adults start with steady tempo work. A cardiac or PAR-Q stop flag without clearance means no intervals and no tempo work: walking and light mobility only.
 disable-model-invocation: true
 ---
 
@@ -19,13 +19,14 @@ Intervals push the heart hard on purpose. Check these first, in this order.
 - **Heart rate medication** (`heart_rate_medication` note): use the talk test and RPE, never heart rate zones.
 - **Pregnant or postpartum**: `prenatal-postpartum` sets the ceiling. Talk test intensity, no max efforts.
 - **Injured or post-surgery**: `injury-prep` and `post-knee-surgery` choose the machine. Running and jumping usually wait. The bike or arm bike often works.
+- **Games count.** A hard sport game or practice (hockey, soccer, basketball) counts toward the 2 hard sessions a week. Two games plus two interval sessions is too much.
 - **Beginners** (under about 3 months of regular cardio) start with tempo work, not max intervals. See the ladder below.
 
 When this lens and a safety lens disagree on a number, the more conservative number wins.
 
 ## Effort zones used here
 
-Zones 2, 4 and 5 match `references/training-standards.md`. Zone 3 is added here for tempo work.
+All zones match `references/training-standards.md`.
 
 | Zone | Feel | Approx. % max HR | Use in this lens |
 |---|---|---|---|

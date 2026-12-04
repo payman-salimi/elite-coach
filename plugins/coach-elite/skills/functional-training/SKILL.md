@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Functional Training
 
+> Interval and glycolytic sessions here count toward the 2 hard sessions a week in `hiit-conditioning` and the training standards.
+
 The term "functional training" gets abused. It can mean anything from "BOSU ball single-leg squats with curls" to "kettlebell circuits" to "actual programming for real-world capability." This skill takes the third definition.
 
 **Functional means: trains the body to do things outside the gym better.** Not "looks athletic on Instagram." That requires:

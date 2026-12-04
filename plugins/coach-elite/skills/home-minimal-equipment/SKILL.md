@@ -15,7 +15,7 @@ The catch: with light loads, a set only works if it gets close to failure. Twelv
 - **A `stop` flag means no hard training.** Walking and light mobility only until cleared.
 - **The client's other lenses still apply.** `injury-prep`, `post-knee-surgery`, `older-adults`, `prenatal-postpartum` and `beginner-foundations` set the limits; this lens only changes the equipment. The more conservative number wins.
 - **Jumping and floor work**: older adults, pregnant clients, and anyone with pelvic floor symptoms skip jumps and check with their lens before Nordics or long planks.
-- **Check the gear.** Door pull-up bars need a solid frame. Band door anchors go on the hinge side of a door that closes away from you. Replace bands with nicks or tears.
+- **Check the gear.** Door pull-up bars need a solid frame. Put a band door anchor on the hinge side of a door that opens away from you, so pulling shuts it against the frame. Close it fully, and lock it if you can. Replace bands with nicks or tears.
 
 ## Make light loads hard enough
 

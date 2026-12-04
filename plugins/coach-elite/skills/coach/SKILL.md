@@ -86,7 +86,9 @@ planner loads every lens that applies and resolves the conflicts as it writes.
    field it lacks, run intake first (only the missing fields). Intake questions always come from
    `coach-intake` (`pass: questions`); never write them yourself, even for a short ask. The agent
    merges the training and food questions and sets the safety flags, which you cannot do reliably
-   from here.
+   from here. A show, meet or race with a date that memory lacks is a missing field: run
+   `coach-intake` with `pass: record` for `goal.event` (and the goal it implies), show the user
+   the change, and save it before the planners run.
 3. **Ask once.** Gather what is still missing in one round (**Questions** below).
 4. **Launch.** Build the launch block (`references/orchestration.md`, section 2) and launch the
    agent with the Agent tool. Before launching any planner, apply the `stop` gate in **Plan the
@@ -117,7 +119,8 @@ otherwise).
    the holding plan instead, and end there.
 3. **Fix the training days first**, from the profile (days available, preferred days, rest days).
    Both planners need them: the workout planner to place sessions, the meal planner to put more
-   carbs on training days and set the prep day.
+   carbs on training days and set the prep day. A run or ride on a day without lifting is a
+   training day too.
 4. Launch `coach-workout-planner` and `coach-meal-planner` **in the same message**, both with the
    same `week` and `training_days`.
 5. Assemble the week data (`references/week-data.md`): the planners' `data.training`,

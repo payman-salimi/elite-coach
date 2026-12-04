@@ -113,11 +113,13 @@ Most of the look is made in the 16 weeks before. Peak week cannot fix a prep tha
 - Chest-supported row | 3 x 10 | RPE 8 | 2 min
 - Lateral raise | 4 x 15 | RPE 9 | 60 s
 - Rear delt fly | 3 x 15 | RPE 8 | 60 s
+- Cable crunch | 3 x 12 | RPE 8 | 60 s
 
 **Tue, Lower**
 - Hack squat | 3 x 8 | RPE 8 | 2–3 min
 - Romanian deadlift | 3 x 8 | RPE 7–8 | 2 min
 - Leg curl | 3 x 12 | RPE 8 | 90 s
+- Bulgarian split squat | 3 x 10 each | RPE 8 | 90 s
 - Standing calf raise | 3 x 12 | RPE 8 | 60 s
 
 **Wed, Zone 2 + posing**
@@ -127,14 +129,21 @@ Most of the look is made in the 16 weeks before. Peak week cannot fix a prep tha
 **Thu, Upper (chest and arms)**
 - Incline DB press | 3 x 8 | RPE 8 | 2–3 min
 - Weighted pull-up | 3 x 6–8 | RPE 8 | 2–3 min
+- Machine chest press | 3 x 10 | RPE 8 | 2 min
 - Cable fly | 3 x 12 | RPE 8 | 90 s
-- Cable curl and pushdown | 3 x 12 each | RPE 8–9 | 60 s
+- Cable curl and pushdown | 4 x 12 each | RPE 8–9 | 60 s
+- Hanging leg raise | 3 x 12 | RPE 8 | 60 s
 
 **Fri, Full body (weak points) + refeed**
 - Machine shoulder press | 3 x 10 | RPE 8 | 2 min
+- Push-up or dip | 3 x 12 | RPE 8 | 90 s
 - Leg press | 3 x 12 | RPE 8 | 2 min
+- Seated leg curl | 3 x 12 | RPE 8 | 90 s
 - Cable row | 3 x 12 | RPE 8 | 90 s
 - Lateral raise | 3 x 15 | RPE 9 | 60 s
+- Incline DB curl and overhead extension | 3 x 12 each | RPE 8–9 | 60 s
+
+Weekly hard sets: chest 12, back 15 or more, shoulders 10 or more, quads 12, hamstrings 12, glutes 9 plus compounds, arms 13 each, abs 9.
 
 **Sat, Zone 2 + posing.** **Sun, Rest** (steps only).
 

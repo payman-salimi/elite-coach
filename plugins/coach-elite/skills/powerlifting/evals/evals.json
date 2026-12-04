@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "First powerlifting meet in 12 weeks. Best lifts: squat 150 kg, bench 100 kg, deadlift 190 kg. I train 4 days a week. Plan my lead-up and tell me what to open with.",
-      "expected_output": "Lays out accumulation, intensification and realization blocks back from the meet date with deloads, prescribes by RPE and %1RM, trains to competition standards (depth, paused bench, lockout) and says to check the federation's rules, places the last heavy singles about 10 to 14 days out with a taper after, and suggests conservative openers around 90% (about 135 / 90 / 170 kg) with second and third attempts and a plan for going 9 for 9 at a first meet.",
+      "expected_output": "Lays out accumulation, intensification and realization blocks back from the meet date with deloads, prescribes by RPE and %1RM, trains to competition standards (depth, paused bench, lockout) and says to check the federation's rules, places the last heavy singles about 10 to 14 days out with a taper after, and since it is a first meet, suggests openers a little lighter than the usual 90% with second and third attempts to match, and a plan for going 9 for 9.",
       "files": []
     },
     {
@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "I want to do powerlifting because I want bigger arms and a wider back for the beach. Can you set me up?",
-      "expected_output": "Recognizes the actual goal is muscle size and appearance, not a squat, bench and deadlift total, and routes to the hypertrophy lens as the lead instead of a powerlifting peak, while noting strength work can still be part of a hypertrophy plan.",
+      "expected_output": "Recognises the actual goal is muscle size and appearance, not a squat, bench and deadlift total, and routes to the hypertrophy lens as the lead instead of a powerlifting peak, while noting strength work can still be part of a hypertrophy plan.",
       "files": []
     }
   ]
