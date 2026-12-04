@@ -48,7 +48,8 @@ recent_history: [ ... ]        # last 4 weeks of plans and check-ins, newest fir
 safety_flags: [ ... ]          # from safety-flags.md; empty when none
 adjustments: [ ... ]           # changes from a check-in, when this run follows one
 inputs: { ... }                # the ask itself: answers, the log, a video path, a plan to review;
-                               # for a check-in with a hub, week_log (memory.md)
+                               # for a check-in with a hub, week_log (memory.md);
+                               # scheduled: true on the weekly run (weekly-loop.md)
 ```
 
 Only pass what the agent needs. A form review needs the profile's injuries and the video, not
@@ -115,7 +116,8 @@ Every run ends with the next step pinned. In order of preference:
 1. The missing plan: "Want me to build next week's meal prep to match?"
 2. The next check-in, with a date: "Let's check in on Sunday, December 13."
 3. An offer to put the check-in on a schedule, once per user, when the session can create
-   scheduled tasks. Store the answer as a preference and never offer again after a no.
+   scheduled tasks that outlast it (`weekly-loop.md`, section 1). Store the answer in
+   `checkin_schedule` and never offer again after a no.
 
 Then log the run in history (`memory.md`).
 

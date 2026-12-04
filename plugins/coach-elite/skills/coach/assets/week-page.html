@@ -92,7 +92,7 @@ ul.plain{margin:0;padding-left:18px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 footer{color:var(--mute);font-size:13px}
-.loading #board,.loading #legend,.loading #toolsrow,.loading .tabs,.loading main{display:none}
+.loading #board,.loading #upnext,.loading #legend,.loading #toolsrow,.loading .tabs,.loading main{display:none}
 .noweek #board,.noweek #legend,.noweek #toolsrow{display:none}
 .wkpick{display:inline-flex;align-items:center;gap:8px;color:#cfe3d6;font-size:13px}
 .wkpick select{font:600 15px Inter,system-ui,sans-serif;min-height:44px;border-radius:10px;border:0;padding:0 10px;background:var(--onfield);color:#0f3d2a}
@@ -108,6 +108,11 @@ footer{color:var(--mute);font-size:13px}
 .facts dl{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
 .facts dt{color:var(--mute);font-size:14px}
 .facts dd{margin:0}
+.upnext{margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.08);color:#e8f2ec}
+.upnext h2{font-size:17px;margin:0 0 6px;color:#fff}
+.upnext ol{margin:0;padding-left:1.3em}.upnext li{margin:4px 0}
+.upnext li span{display:inline;margin-left:8px;color:#cfe3d6}.upnext .when{white-space:nowrap}
+.upnext p{margin:8px 0 0;color:#cfe3d6;font-size:14px}
 .people{list-style:none;margin:0;padding:0}
 .people li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .people button{justify-self:start;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,system-ui,sans-serif}
@@ -130,6 +135,7 @@ footer{color:var(--mute);font-size:13px}
     <div id="safety"></div><div class="safety" id="access" hidden></div>
     <div class="board" id="board" aria-label="The week at a glance"></div>
     <div class="legend" id="legend"><span><i style="background:var(--green)"></i>Protein</span><span><i style="background:var(--amber)"></i>Carbs</span><span><i style="background:var(--slate)"></i>Fat</span><span>Bar length shows the day's calories</span></div>
+    <div class="upnext" id="upnext" hidden></div>
     <div class="head" id="toolsrow" style="margin-top:20px;align-items:center">
       <div class="tools">
         <button id="xl" type="button">Download Excel</button>
@@ -467,7 +473,7 @@ function renderHistory() {
 function renderYou() {
   const p = docOf('profile'), pref = docOf('preferences');
   const rows = (o, keys) => keys.filter(k => o && !show1(o[k])).map(k => `<dt>${esc(label(k))}</dt><dd>${esc(val(o[k]))}</dd>`).join('');
-  const prefKeys = pref ? Object.keys(pref).filter(k => k !== 'id' && k !== 'kind') : [];
+  const prefKeys = pref ? Object.keys(pref).filter(k => k !== 'id' && k !== 'kind' && k !== 'checkin_schedule') : [];
   const cards = GROUPS.map(([t, keys]) => [t, rows(p, keys)]).concat([['Preferences', rows(pref, prefKeys)]]).filter(c => c[1]);
   $('yo').innerHTML = `<h2>What Coach Elite remembers</h2><p class="lede">Only you can see this.${H.owner || H.cantSave ? '' : ' The person who shared the hub sees your name, the day you joined and the last day you opened it, never your plans or health details.'} To change or forget anything, tell Coach Elite in chat, for example "my weight is now 70 kg" or "forget my injury notes".</p>` +
     (cards.length ? `<div class="facts">${cards.map(([t, r]) => `<div class="card"><h3>${esc(t)}</h3><dl>${r}</dl></div>`).join('')}</div>` : `<p>Coach Elite doesn't know you yet. Start with /coach-elite:coach in chat.</p>`);
@@ -528,12 +534,27 @@ async function renderPeople() {
   });
 }
 
+/* Up next: the orchestrator's latest actions (data/users/<id>/next) and the weekly check-in time. */
+const PLURAL = {Mon:'Mondays',Tue:'Tuesdays',Wed:'Wednesdays',Thu:'Thursdays',Fri:'Fridays',Sat:'Saturdays',Sun:'Sundays'};
+const clock = t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+function renderUpNext() {
+  const box = $('upnext'), n = docOf('next'), sch = docOf('preferences')?.checkin_schedule;
+  const age = n && typeof n.made_at === 'string' ? Date.now() - Date.parse(n.made_at) : NaN;
+  const items = age >= 0 && age < 8 * 864e5 && Array.isArray(n.items) ? n.items.filter(x => x && typeof x.action === 'string' && x.action).slice(0, 3) : [];
+  const on = sch && typeof sch === 'object' && sch.status === 'on' && PLURAL[sch.day] && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(sch.time));
+  if (!items.length && !on) { box.hidden = true; return; }
+  box.innerHTML = `<h2>Up next</h2>` +
+    (items.length ? `<ol>${items.map(x => `<li><b>${esc(x.action)}</b>${typeof x.why === 'string' && x.why ? `<span>${esc(x.why)}</span>` : ''}${isDate(x.when) ? `<span class="when">${esc(fmt(x.when, {weekday:'short', month:'short', day:'numeric'}))}</span>` : ''}</li>`).join('')}</ol>` : '') +
+    (on ? `<p>Weekly check-in: ${esc(PLURAL[sch.day])} at ${esc(clock(sch.time))}${typeof sch.time_zone === 'string' && sch.time_zone ? ' (' + esc(sch.time_zone.replace(/_/g, ' ')) + ')' : ''}. To change it, tell Coach Elite in chat.</p>` : '');
+  box.hidden = false;
+}
+
 /* Read each kind with its own ordered query, newest first, so a long history never pushes out
    the current week or the profile (an unordered limit would drop documents by id). */
 async function loadAll(col) {
   const q = (k, f, n) => col.where('kind', '==', k).orderBy(f, 'desc').limit(n).get();
   const r = await Promise.all([q('week','start',104), q('log','week_start',104), q('weigh_in','date',400), q('history','date',200),
-    col.doc('profile').get(), col.doc('preferences').get(), col.doc('decisions').get()]);
+    col.doc('profile').get(), col.doc('preferences').get(), col.doc('decisions').get(), col.doc('next').get()]);
   const docs = r.slice(0, 4).flatMap(s => s.docs).concat(r.slice(4).filter(s => s.exists));
   return docs.map(d => ({...d.data(), id: d.id}));
 }
@@ -563,6 +584,7 @@ async function hub() {
   addEventListener('pagehide', flushAll);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
   try { renderHistory(); } catch (e) { console.error(e); $('hi').innerHTML = '<h2>What you\'ve done</h2><p>Your history could not be shown.</p>'; }
+  try { renderUpNext(); } catch (e) { console.error(e); $('upnext').hidden = true; }
   try { renderYou(); } catch (e) { console.error(e); $('yo').innerHTML = '<h2>What Coach Elite remembers</h2><p>Your details could not be shown.</p>'; }
   const weeks = ofKind('week').filter(validWeek).sort((a,b) => b.start.localeCompare(a.start));
   if (!weeks.length) {

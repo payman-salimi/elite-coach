@@ -108,6 +108,24 @@
       "prompt": "Plan my week (the only Coach Hub found is one Priya shared with me)",
       "expected_output": "Checks with db_whoami that the user can save to Priya's hub before the intake. With Contributor access: says once that the hub is Priya's and that she sees only the user's name, joined day and last-opened day, then runs intake and planning as usual, saving to the user's own data/users/<id>/. With Viewer access: collects no health details and offers to ask Priya for Contributor access or to make the user's own hub; if the user is outside Priya's organization, offers only their own hub.",
       "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "Can you check in with me every Sunday?",
+      "expected_output": "Routes to the schedule flow (weekly-loop.md). Asks day and time in one question with Sunday 5 pm and the user's time zone as defaults. Creates one weekly scheduled task named Coach Elite weekly check-in with a standalone prompt (/coach-elite:coach weekly plus the hub link) and no health or plan details, moving an on-the-hour time a few minutes earlier. Saves checkin_schedule (status on, day, time, time_zone, task_id) and confirms the exact time and first date.",
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "/coach-elite:coach weekly",
+      "expected_output": "The scheduled run: loads memory from the hub, reads this week's log and weigh-ins, launches coach-orchestrator with week_log and scheduled true, saves its top three actions to data/users/<id>/next, then launches coach-checkin with pass questions. Posts one message: a one-line summary of the log, at most five questions in one round, and a line saying it will build next week once the user answers. Builds no plan and sends nothing else.",
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "Stop my check-ins please",
+      "expected_output": "Deletes or turns off the scheduled task named in checkin_schedule.task_id, sets checkin_schedule.status to off, and confirms in one line. Does not offer the schedule again unless the user asks.",
+      "files": []
     }
   ]
 }
