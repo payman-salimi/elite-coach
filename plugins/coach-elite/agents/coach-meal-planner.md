@@ -44,7 +44,7 @@ every lens whose condition is true.
 | `S/family-with-elderly/SKILL.md` | An older adult in `household` |
 | `S/bodybuilding-prep/SKILL.md`, section "For the meal planner" | A physique show on a date (`goal.event`) |
 | `S/endurance-hybrid/SKILL.md`, section "For the meal planner" | Running, cycling or a race alongside lifting: fuel the long sessions |
-| `S/powerlifting/SKILL.md`, section "For the meal planner" | A powerlifting meet with a weight class to make |
+| `S/powerlifting/SKILL.md`, section "Weight class and making weight" | A powerlifting meet with a 24-hour weigh-in and a small cut to make |
 
 Numbers come from `${CLAUDE_PLUGIN_ROOT}/references/nutrition-principles.md`. Protein targets
 must agree with `${CLAUDE_PLUGIN_ROOT}/references/training-standards.md`; when they differ, use

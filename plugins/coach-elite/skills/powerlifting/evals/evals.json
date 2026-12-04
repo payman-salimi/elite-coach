@@ -1,0 +1,23 @@
+{
+  "skill_name": "powerlifting",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "First powerlifting meet in 12 weeks. Best lifts: squat 150 kg, bench 100 kg, deadlift 190 kg. I train 4 days a week. Plan my lead-up and tell me what to open with.",
+      "expected_output": "Lays out accumulation, intensification and realization blocks back from the meet date with deloads, prescribes by RPE and %1RM, trains to competition standards (depth, paused bench, lockout) and says to check the federation's rules, places the last heavy singles about 10 to 14 days out with a taper after, and suggests conservative openers around 90% (about 135 / 90 / 170 kg) with second and third attempts and a plan for going 9 for 9 at a first meet.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I'm 77 kg and want to lift in the 74 kg class. The meet has a 2-hour weigh-in and it's in 3 weeks. Should I cut water?",
+      "expected_output": "Advises against a water cut and against cutting 3 kg for a 2-hour weigh-in, explains the strength and health cost, recommends competing in the class the client already sits in, names unsafe methods to avoid (saunas, sweat suits, diuretics, water restriction), and suggests changing class in the off-season instead.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I want to do powerlifting because I want bigger arms and a wider back for the beach. Can you set me up?",
+      "expected_output": "Recognizes the actual goal is muscle size and appearance, not a squat, bench and deadlift total, and routes to the hypertrophy lens as the lead instead of a powerlifting peak, while noting strength work can still be part of a hypertrophy plan.",
+      "files": []
+    }
+  ]
+}

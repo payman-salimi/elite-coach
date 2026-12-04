@@ -143,8 +143,9 @@ other subagents in Claude Code. It is the only part that launches agents.
 - **A dated event.** A show, meet or race is saved as `goal.event` (kind, date, detail). The
   lenses that peak for it count the weeks back from that date.
 - **The meal planner reads three of them.** Show prep, race fuelling and making a weight class
-  change the food, so `bodybuilding-prep`, `endurance-hybrid` and `powerlifting` each have a
-  "For the meal planner" section.
+  change the food, so `bodybuilding-prep`, `endurance-hybrid` and `powerlifting` tell the meal
+  planner what changes: the first two in a "For the meal planner" section, powerlifting in its
+  weight-class section.
 - **Plain bodybuilding.** A bodybuilding goal with no show stays with `hypertrophy`.
 
 ## Settled

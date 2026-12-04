@@ -59,3 +59,8 @@ Use whatever is actually available in the session, in this order:
 | body-recomp | Two-line chart: waist trend down, lift trend up, scale flat |
 | maintenance | Before/after volume comparison showing what stays and what drops |
 | functional-training | Seven movement patterns mapped to the week's sessions |
+| hiit-conditioning | Weekly calendar grid with interval sessions marked against the leg days |
+| bodybuilding-prep | Prep timeline back from the show date with current week, diet breaks and peak week marked |
+| powerlifting | Block timeline back from the meet date with last heavy singles and the opener plan marked |
+| endurance-hybrid | Timeline back from the race date with build weeks, cutback weeks and taper, current week marked |
+| home-minimal-equipment | Progression ladder per movement pattern with the client's current step marked |
