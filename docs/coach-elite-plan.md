@@ -40,7 +40,8 @@ other subagents in Claude Code. It is the only part that launches agents.
 | 2. Weekly plan page | One "Your week" artifact page (Training, Meals and prep, Grocery list, Progress) with exports to Excel, PDF and Google Sheets; the widget library; the copy pass on the page | Done (merged) |
 | 3. Memory | Coach Hub artifact as the memory store, behind the same shape as Phase 1; ticks and weigh-ins saved there for check-ins | Done (merged) |
 | 4. Users | Invites, the admin role, the privacy rules | Done (merged) |
-| 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Done, waiting for review |
+| 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Done (merged) |
+| 6. More specialties | Five new lenses: `hiit-conditioning`, `bodybuilding-prep`, `powerlifting`, `endurance-hybrid`, `home-minimal-equipment`; a dated event on the goal | Done, waiting for review |
 
 ## Phase 1 notes
 
@@ -130,15 +131,21 @@ other subagents in Claude Code. It is the only part that launches agents.
 - **New agent pass.** `coach-checkin` has a questions pass that returns a summary of the log and
   at most five questions; its record pass does the full check-in.
 
-## Skills to add later
+## Phase 6 notes
 
-| New skill | Covers |
-|---|---|
-| `hiit-conditioning` | Interval formats, work-to-rest ratios, fitting them around lifting days |
-| `bodybuilding-prep` | Contest prep, peak week, posing practice |
-| `powerlifting` | Training for a total, peaking for a meet |
-| `endurance-hybrid` | Running or cycling alongside lifting |
-| `home-minimal-equipment` | Dumbbells-only and bodyweight programs |
+- **Five new lenses**, picked from the old "skills to add later" list (decided 2026-12-04). Each
+  is a skill the planners read by path, with its own evals. No new agents.
+  - `hiit-conditioning`: interval formats and fitting them around lifting.
+  - `bodybuilding-prep`: physique show prep, peak week, posing.
+  - `powerlifting`: training for a total and peaking for a meet.
+  - `endurance-hybrid`: running or cycling alongside lifting.
+  - `home-minimal-equipment`: dumbbell, band and bodyweight programs.
+- **A dated event.** A show, meet or race is saved as `goal.event` (kind, date, detail). The
+  lenses that peak for it count the weeks back from that date.
+- **The meal planner reads three of them.** Show prep, race fuelling and making a weight class
+  change the food, so `bodybuilding-prep`, `endurance-hybrid` and `powerlifting` each have a
+  "For the meal planner" section.
+- **Plain bodybuilding.** A bodybuilding goal with no show stays with `hypertrophy`.
 
 ## Settled
 

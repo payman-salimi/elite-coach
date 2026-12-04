@@ -1,6 +1,6 @@
 ---
 name: program-design
-description: Master programming skill. Takes a completed intake plus the relevant specialty lenses and produces a concrete, periodized weekly program (split, exercises, sets/reps/RPE, rest, cardio prescription, deload schedule) as both a markdown plan and an Excel tracker. Use this whenever a client asks for actual programming ("build my program", "give me a plan", "design my week", "what should I do at the gym", "make my training plan", "new block", "rebuild my plan"), even if they only describe a goal and expect you to fill in the workouts. Run client-intake first if profile data is missing. Layer in every specialty skill that fits the client (injury-prep, hypertrophy, fat-loss, beginner-foundations, prenatal-postpartum, post-knee-surgery, older-adults, elite-athlete, body-recomp, maintenance, functional-training, coach-development) rather than writing generic programming.
+description: Master programming skill. Takes a completed intake plus the relevant specialty lenses and produces a concrete, periodized weekly program (split, exercises, sets/reps/RPE, rest, cardio prescription, deload schedule) as both a markdown plan and an Excel tracker. Use this whenever a client asks for actual programming ("build my program", "give me a plan", "design my week", "what should I do at the gym", "make my training plan", "new block", "rebuild my plan"), even if they only describe a goal and expect you to fill in the workouts. Run client-intake first if profile data is missing. Layer in every specialty skill that fits the client (injury-prep, hypertrophy, fat-loss, beginner-foundations, prenatal-postpartum, post-knee-surgery, older-adults, elite-athlete, body-recomp, maintenance, functional-training, coach-development, hiit-conditioning, bodybuilding-prep, powerlifting, endurance-hybrid, home-minimal-equipment) rather than writing generic programming.
 disable-model-invocation: true
 ---
 
@@ -33,6 +33,11 @@ The specialty skills are not standalone. They're modifiers on top of this engine
 | Goal: maintenance | `maintenance` |
 | Goal: simultaneous gain + lose | `body-recomp` |
 | Goal: functional / movement only | `functional-training` |
+| Wants intervals, HIIT or conditioning | `hiit-conditioning` |
+| A physique show on a date | `bodybuilding-prep` |
+| Goal: a bigger total, or a powerlifting meet | `powerlifting` |
+| Running, cycling or a race alongside lifting | `endurance-hybrid` |
+| Training at home, with bands, dumbbells only, or bodyweight | `home-minimal-equipment` |
 | Stalled progress diagnosed | `plateau-detection` |
 | Client sends lifting video or asks about technique | `form-correction` |
 

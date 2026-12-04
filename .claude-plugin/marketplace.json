@@ -5,15 +5,15 @@
     "url": "https://github.com/payman-salimi"
   },
   "metadata": {
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "A personal collection of Claude plugins built by Payman Salimi."
   },
   "plugins": [
     {
       "name": "coach-elite",
       "source": "./plugins/coach-elite",
-      "description": "Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type /coach-elite:coach to start.",
-      "version": "0.6.0",
+      "description": "Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, HIIT and conditioning, physique show prep, powerlifting, running or cycling alongside lifting, home and minimal-equipment training, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type /coach-elite:coach to start.",
+      "version": "0.7.0",
       "category": "Health & Wellness",
       "keywords": [
         "fitness",

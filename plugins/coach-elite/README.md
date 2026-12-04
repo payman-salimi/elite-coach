@@ -51,7 +51,8 @@ writes.
 
 - **Training lenses:** `beginner-foundations`, `elite-athlete`, `older-adults`,
   `prenatal-postpartum`, `post-knee-surgery`, `injury-prep`, `coach-development`, `hypertrophy`,
-  `fat-loss`, `maintenance`, `body-recomp`, `functional-training`.
+  `fat-loss`, `maintenance`, `body-recomp`, `functional-training`, `hiit-conditioning`,
+  `bodybuilding-prep`, `powerlifting`, `endurance-hybrid`, `home-minimal-equipment`.
 - **Food lenses:** `mediterranean-cuisine`, `persian-cuisine`, `indian-cuisine`,
   `asian-cuisine`, `italian-cuisine`, `quick-prep-meals`, `family-with-children`,
   `family-with-elderly`.

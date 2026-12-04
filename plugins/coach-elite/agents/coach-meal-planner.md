@@ -42,6 +42,9 @@ every lens whose condition is true.
 | `S/quick-prep-meals/SKILL.md` | Weekday cooking time of 30 minutes or less |
 | `S/family-with-children/SKILL.md` | A child in `household` |
 | `S/family-with-elderly/SKILL.md` | An older adult in `household` |
+| `S/bodybuilding-prep/SKILL.md`, section "For the meal planner" | A physique show on a date (`goal.event`) |
+| `S/endurance-hybrid/SKILL.md`, section "For the meal planner" | Running, cycling or a race alongside lifting: fuel the long sessions |
+| `S/powerlifting/SKILL.md`, section "For the meal planner" | A powerlifting meet with a weight class to make |
 
 Numbers come from `${CLAUDE_PLUGIN_ROOT}/references/nutrition-principles.md`. Protein targets
 must agree with `${CLAUDE_PLUGIN_ROOT}/references/training-standards.md`; when they differ, use

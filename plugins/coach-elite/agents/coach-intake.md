@@ -39,7 +39,8 @@ Also read `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/memory.md` (the profile
    "Rules"), ask a short confirmation instead ("Still 72 kg?").
 3. Group what is left into at most three batches, in this order:
    1. About you and your health (identity, PAR-Q, conditions, medication, injuries, pregnancy)
-   2. Training and goals (history, working weights, equipment, days, session length, goal and date)
+   2. Training and goals (history, working weights, equipment, days, session length, goal and
+      date, and any show, meet or race with its date and detail)
    3. Food and your kitchen (diet pattern, allergies, dislikes, cuisines, household, cooking time,
       prep day, budget)
 4. If the user only asked for one plan, still ask the other side's essentials, but keep them to a

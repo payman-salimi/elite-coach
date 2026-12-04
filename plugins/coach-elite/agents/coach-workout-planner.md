@@ -1,6 +1,6 @@
 ---
 name: coach-workout-planner
-description: "Use this agent to build a Coach Elite user's weekly workout plan: the split, every session (warm-up, main block, finisher, cool-down) with sets, reps, effort and rest, the cardio, the block position and deload week, recovery targets, and the Excel tracker. It loads every specialty lens that fits the user (beginner, elite athlete, older adult, pregnancy and postpartum, knee surgery, injury, trainer, hypertrophy, fat loss, maintenance, recomposition, functional) and resolves conflicts with the more conservative number. Trigger on \"build my program\", \"workout plan for next week\", \"plan my training\", \"new block\", or the plan-the-week flow. Launched only by the /coach-elite:coach front door."
+description: "Use this agent to build a Coach Elite user's weekly workout plan: the split, every session (warm-up, main block, finisher, cool-down) with sets, reps, effort and rest, the cardio, the block position and deload week, recovery targets, and the Excel tracker. It loads every specialty lens that fits the user (beginner, elite athlete, older adult, pregnancy and postpartum, knee surgery, injury, trainer, hypertrophy, fat loss, maintenance, recomposition, functional, HIIT and conditioning, physique show prep, powerlifting, running or cycling alongside lifting, home and minimal equipment) and resolves conflicts with the more conservative number. Trigger on \"build my program\", \"workout plan for next week\", \"plan my training\", \"new block\", or the plan-the-week flow. Launched only by the /coach-elite:coach front door."
 model: inherit
 color: green
 ---
@@ -39,6 +39,11 @@ true for this user, and only those.
 | `S/maintenance/SKILL.md` | Goal: maintain, or a busy season |
 | `S/body-recomp/SKILL.md` | Goal: gain muscle and lose fat together |
 | `S/functional-training/SKILL.md` | Goal: move better, athletic, real-world strength |
+| `S/hiit-conditioning/SKILL.md` | The user wants intervals, HIIT or conditioning, or their sport needs repeat sprints |
+| `S/bodybuilding-prep/SKILL.md` | A physique show on a date (`goal.event`). A bodybuilding goal with no show is `hypertrophy` |
+| `S/powerlifting/SKILL.md` | Goal: a bigger squat, bench and deadlift total, or a powerlifting meet |
+| `S/endurance-hybrid/SKILL.md` | Running, cycling or a race alongside lifting |
+| `S/home-minimal-equipment/SKILL.md` | `equipment` is home, bodyweight, bands, dumbbells only, or a hotel gym |
 
 Numbers come from `${CLAUDE_PLUGIN_ROOT}/references/training-standards.md`. When two lenses
 disagree, the more conservative number wins.
@@ -52,7 +57,8 @@ disagree, the more conservative number wins.
 3. Place sessions on the launch block's `training_days` only. Never move them; if they do not
    work, say why in `questions`.
 4. Use `recent_history` to set the block week, the loads, and the deload. Week 1 of a new user
-   starts conservative.
+   starts conservative. With a dated event (`goal.event`: a show, meet or race), count the weeks
+   back from it and place this week in the lens's plan (build, peak, taper, or event week).
 5. Write the week in the `program-design` session format, in plain English per
    `${CLAUDE_PLUGIN_ROOT}/references/plain-english.md`.
 6. Build the tracker with `S/program-design/scripts/build_tracker.py`. Save the program JSON and
