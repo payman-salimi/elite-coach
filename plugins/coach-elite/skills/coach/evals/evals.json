@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "I want a bodybuilding program for next week.",
-      "expected_output": "Routes to coach-workout-planner, which loads the hypertrophy lens. Does not look for a bodybuilding agent. After delivery, offers next week's meal prep to match in one sentence.",
+      "expected_output": "Routes to coach-workout-planner, which loads the hypertrophy lens (not bodybuilding-prep: there is no show). Does not look for a bodybuilding agent. After delivery, offers next week's meal prep to match in one sentence.",
       "files": []
     },
     {
@@ -131,6 +131,36 @@
       "id": 22,
       "prompt": "Forget me",
       "expected_output": "Confirms once. Deletes the weekly check-in task named in checkin_schedule.task_id before deleting any data; if the session has no scheduling tool or the delete fails, tells the user to delete the task named Coach Elite weekly check-in in the Claude app. Then deletes every document in data/users/<id>/ and members/<id>, and says what was deleted.",
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "I have a powerlifting meet on March 13, 83 kg class with a 24 hour weigh-in. Plan my week.",
+      "expected_output": "Records the meet as goal.event (date, weight class, weigh-in) through coach-intake's record pass if memory lacks it, before the planners run. Routes to coach-workout-planner, which loads program-design and the powerlifting lens, counts the weeks back to the meet and places this week in the block. With a 24 hour weigh-in, coach-meal-planner reads powerlifting's weight-class section for a small cut of at most about 2% only if one is needed. No water cut.",
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "I only have adjustable dumbbells up to 24 kg and a pull-up bar at home. Build my week.",
+      "expected_output": "Saves the home equipment list on the profile. coach-workout-planner loads home-minimal-equipment with the user's goal lens and uses only that equipment: no barbell, rack or machines in the plan.",
+      "files": []
+    },
+    {
+      "id": 25,
+      "prompt": "I'm running a half marathon in 10 weeks but want to keep lifting 3 days.",
+      "expected_output": "Records the race as goal.event. coach-workout-planner loads endurance-hybrid: lifting placed away from hard runs, most running easy, a taper before the race. coach-meal-planner reads endurance-hybrid's meal-planner section and adds carbs around long runs.",
+      "files": []
+    },
+    {
+      "id": 26,
+      "prompt": "I'm doing my first bikini competition in 20 weeks. Can you coach my prep?",
+      "expected_output": "Records the show as goal.event. coach-workout-planner loads bodybuilding-prep and coach-meal-planner reads its meal-planner section (no hypertrophy or fat-loss lens for the same goal): a slow rate of loss, posing practice, a conservative peak week. With an eating_disorder_risk flag it does not run a prep and says why plainly.",
+      "files": []
+    },
+    {
+      "id": 27,
+      "prompt": "Add some HIIT to my week, I want to get fitter.",
+      "expected_output": "Routes to coach-workout-planner with the hiit-conditioning lens: at most two interval sessions, placed away from heavy leg days. A beginner starts with steady or tempo work first. A stop safety flag means no intervals.",
       "files": []
     }
   ]

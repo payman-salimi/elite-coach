@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Hypertrophy
 
+> With a physique show on a date, `bodybuilding-prep` leads instead of this lens.
+
 Muscle growth has three drivers: **mechanical tension**, **metabolic stress**, and **muscle damage**, in roughly that order of importance. Mechanical tension is by far the largest. Train to maximize it without burying the client in fatigue.
 
 ## The volume answer

@@ -87,6 +87,7 @@ These are coaching anchors, not a nutrition prescription. The meal planner sets 
 | Zone | Feel | Approx. % max HR | Use |
 |---|---|---|---|
 | Zone 2 | Conversational; full sentences | 60–70% | Aerobic base, recovery, health. Low recovery cost. |
+| Zone 3 | Tempo; a few words at a time | 70–80% | Tempo runs and rides, a beginner's step toward intervals. Used sparingly in polarized training |
 | Zone 4 | Hard; short phrases only | 80–90% | Intervals, 4–6 min work / 2–3 min easy |
 | Zone 5 | Maximal; cannot talk | 90%+ | Short intervals, sparingly |
 

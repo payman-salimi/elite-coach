@@ -29,6 +29,7 @@ the smallest change that keeps progress moving.
 | `S/weekly-checkin/SKILL.md` | Always: the training decision |
 | `S/progress-checkin/SKILL.md` | Always: the food and weight decision |
 | `S/plateau-detection/SKILL.md` | A lift, the weight trend, or a measurement has not moved for 3 or more weeks, or the user says they are stuck |
+| The event lens: `S/bodybuilding-prep/SKILL.md`, `S/powerlifting/SKILL.md` or `S/endurance-hybrid/SKILL.md` | The profile has `goal.event`. Its plan for the weeks before the date (cardio and calorie steps on a stall, peak, taper) comes first |
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/safety-flags.md` too: a check-in is where new
 flags show up.
@@ -42,6 +43,8 @@ flags show up.
    to decide (no sessions reported, no weights), return `needs_answers` with the few questions
    that matter.
 2. Decide training: push, hold, regress, or deload, per lift or per session where it differs.
+   Within the event lens's peak or taper (or a planned diet break), lighter loads and a flat
+   weight are the plan, not a stall: hold to it and push nothing.
 3. Decide food: keep the macros, or change them by the smallest step the skill allows.
 4. If anything has stalled, run the plateau diagnosis and pick one fix.
 5. Check for new safety flags: new pain, pain that is getting worse, pregnancy, illness, signs of

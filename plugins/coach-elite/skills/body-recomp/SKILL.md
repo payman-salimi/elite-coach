@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Body Recomposition
 
+> With a physique show on a date, `bodybuilding-prep` leads instead of this lens.
+
 The honest truth: **simultaneous muscle gain and fat loss is hard at most experience levels.** It works dramatically for some populations and slowly for others. Set expectations correctly before programming.
 
 ## Who can recomp, and how fast

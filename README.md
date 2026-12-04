@@ -5,7 +5,7 @@ A personal Claude plugin marketplace by Payman Salimi. Hosts plugins I've built 
 ## Plugins available
 
 ### coach-elite
-Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type `/coach-elite:coach` to start.
+Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan with a grocery list, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, HIIT and conditioning, physique show prep, powerlifting, running or cycling alongside lifting, home and minimal-equipment training, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type `/coach-elite:coach` to start.
 
 See `plugins/coach-elite/README.md` for details.
 

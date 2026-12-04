@@ -73,6 +73,8 @@ Examples of how to translate:
 - "Get toned" → "Cut body fat from ~22% to ~15% while holding strength on big lifts"
 - "Build muscle" → "Gain 6–8 lbs lean mass in 16 weeks while keeping bench/squat moving up"
 
+If the goal has a date that can't move (a physique show, a powerlifting meet, a race), record it as the goal's event: what it is, the date, and the detail that shapes the plan (division, weight class and weigh-in timing, distance). These lenses plan backwards from it: `bodybuilding-prep`, `powerlifting`, `endurance-hybrid`.
+
 If they have multiple goals, ask which is the priority, and if they say "both equally" and the goals are gain muscle + lose fat, layer `body-recomp` which handles that conflict honestly.
 
 ### 6. Equipment & access
@@ -82,6 +84,7 @@ This dictates exercise selection, period.
 - Full commercial gym? Home gym? Garage with barbell? Dumbbells only? Bodyweight + bands?
 - Specifically ask: barbell + plates? Squat rack? Pull-up bar? Bench? Cable machine? Dumbbell range?
 - Cardio access: treadmill, bike, rower, outdoor running, none?
+- At home, list what they actually have, with weights ("adjustable dumbbells to 24 kg, two bands, a door pull-up bar"). `home-minimal-equipment` builds from that list.
 
 ### 7. Time & schedule
 

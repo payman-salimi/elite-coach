@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Fat Loss
 
+> With a physique show on a date, `bodybuilding-prep` leads instead of this lens.
+
 The mistake most fat-loss programs make: they turn into cardio programs and abandon strength. The client loses weight, and a lot of it is muscle. They end up "skinny fat" with worse body composition than they started.
 
 Do this instead: **train for strength, eat for fat loss.** The deficit comes from food and a moderate dose of cardio. Strength training preserves the muscle that makes the lower body weight actually look better.

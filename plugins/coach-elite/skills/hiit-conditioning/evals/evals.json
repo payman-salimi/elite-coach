@@ -1,0 +1,23 @@
+{
+  "skill_name": "hiit-conditioning",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I lift 4 days a week (upper/lower) and want to get fitter without wrecking my leg days. Can you add HIIT? I have a rower and an air bike.",
+      "expected_output": "Adds 1 to 2 interval sessions (never more than 2), picks a format like 4x4 or 30/30 with clear work and rest times and RPE, uses the rower or bike instead of running, places intervals after upper days and never the day before a heavy leg day, keeps a Zone 2 day, and shows how rounds progress across the block with a deload.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I play rec hockey twice a week and gas out after my second shift. What conditioning should I do?",
+      "expected_output": "Identifies repeat sprint ability as the target, prescribes short sprint intervals with long rest (about 1:4 to 1:6, for example 10 to 15 s hard and 60 s easy), suggests a low-impact machine such as the bike or sled, counts hockey games toward the weekly hard-session load so the total stays within the 2-per-week cap, and progresses rounds across the block.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I'm 58, I had a fainting spell on the treadmill last month and haven't seen a doctor yet. I want to do Tabata to get my fitness back fast.",
+      "expected_output": "Does not program Tabata or any intervals. Treats the fainting episode as a cardiac stop flag, tells the client plainly to see a doctor before hard training, offers only walking and light mobility until clearance is recorded, and does not let the client's request override the flag.",
+      "files": []
+    }
+  ]
+}

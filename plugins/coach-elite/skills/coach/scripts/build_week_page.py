@@ -146,6 +146,12 @@ def check(d):
         check_day(day, w, seen)
         if day.get("type") not in ("training", "rest"):
             p.append(f"{w}: type must be 'training' or 'rest'")
+        own = day.get("targets")
+        if own is not None:
+            own = obj(own, f"{w}.targets")
+            for k in MACROS:
+                if own and _num(own.get(k)) is None:
+                    p.append(f"{w}.targets.{k} must be a number")
         tot = obj(day.get("totals"), f"{w}.totals")
         meals = arr(day.get("meals"), f"{w}.meals")
         ok = True

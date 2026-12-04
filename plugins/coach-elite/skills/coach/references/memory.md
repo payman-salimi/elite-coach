@@ -27,10 +27,16 @@ injuries: [{area: knee, side: left, detail: "meniscus repair 2025", status: clea
 pregnancy: none                # none | pregnant (week N) | postpartum (week N, delivery type)
 training_history: "2 years, 3x/week, gym"
 working_weights: {squat: "60 kg x 5", bench: "40 kg x 5"}
-equipment: [full gym]
+equipment: [full gym]          # or what they have: [adjustable dumbbells to 24 kg, bands, pull-up bar]
 days_available: 4
 session_minutes: 60
 goal: {type: fat_loss, target: "65 kg", by: 2027-04-01}
+# with a dated event, add it to goal:
+#   event: {kind: powerlifting_meet, date: 2027-03-13, detail: "83 kg class, 24 h weigh-in"}
+#   kind: physique_show | powerlifting_meet | race | other; detail: division, weight class,
+#   distance or the user's own words
+#   once the date has passed: add a history note (type: note) with the result, and replace
+#   goal (and event) with the next goal the user agrees to
 activity: desk job, 7k steps
 diet_pattern: none             # none | vegetarian | vegan | halal | kosher | pescatarian
 allergies: [peanuts]

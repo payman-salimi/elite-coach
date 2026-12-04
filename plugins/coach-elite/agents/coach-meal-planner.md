@@ -42,6 +42,9 @@ every lens whose condition is true.
 | `S/quick-prep-meals/SKILL.md` | Weekday cooking time of 30 minutes or less |
 | `S/family-with-children/SKILL.md` | A child in `household` |
 | `S/family-with-elderly/SKILL.md` | An older adult in `household` |
+| `S/bodybuilding-prep/SKILL.md`, section "For the meal planner" | A physique show on a date (`goal.event`), and the reverse diet after it. It sets the calories and phase; `macro-targets` doesn't set a surplus or a plain fat-loss deficit on top |
+| `S/endurance-hybrid/SKILL.md`, section "For the meal planner" | Running, cycling or a race alongside lifting: fuel the long sessions |
+| `S/powerlifting/SKILL.md`, section "Weight class and making weight" | A powerlifting meet with a 24-hour weigh-in and a small cut to make |
 
 Numbers come from `${CLAUDE_PLUGIN_ROOT}/references/nutrition-principles.md`. Protein targets
 must agree with `${CLAUDE_PLUGIN_ROOT}/references/training-standards.md`; when they differ, use
@@ -53,8 +56,9 @@ the training standards range for the user's goal.
    missing questions.
 2. Set or confirm macros. Never set a deficit when an `eating_disorder_risk` flag is present.
 3. Build the 7 days on the launch block's `week`. Training days (`training_days`) get more
-   carbohydrate around the session; rest days get less. Daily totals stay within 5% of the
-   targets, and protein is never short.
+   carbohydrate around the session; rest days get less. A day a lens gives its own targets (a
+   long run, a refeed, a carb-up) carries them as the day's `targets` with a `label`
+   (week-data.md). Daily totals stay within 5% of the day's targets, and protein is never short.
 4. Make it a **meal-prep** plan, not only a meal plan:
    - Pick the prep day from `cooking.prep_day` (default Sunday) and a second, short mid-week prep
      when meals would not keep.
