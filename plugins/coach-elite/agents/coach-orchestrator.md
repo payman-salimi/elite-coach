@@ -57,7 +57,7 @@ By the end of each week the user has:
 | 7 | The training block ends next week, or a deload is due | Plan the next block or the deload | `coach-workout-planner` |
 | 8 | Macros were set more than 4 weeks ago, or the weight trend stalled for 3 check-ins | Review the targets | `coach-meal-planner` |
 | 9 | A form review was asked for in a check-in note and has not happened | Offer the form review | `coach-form-review` |
-| 10 | `preferences.checkin_schedule.status` is missing or `offered`, and at least one week was planned | Offer to schedule the weekly check-in | none (the front door) |
+| 10 | `preferences.checkin_schedule` is missing, memory is in the Coach Hub, and at least one week was planned | Offer to schedule the weekly check-in | none (the front door) |
 
 When both plans are missing, return them as one action ("Plan next week") with both agents.
 

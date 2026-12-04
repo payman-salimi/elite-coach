@@ -108,7 +108,7 @@ footer{color:var(--mute);font-size:13px}
 .facts dl{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
 .facts dt{color:var(--mute);font-size:14px}
 .facts dd{margin:0}
-.upnext{margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.08);color:#e8f2ec}
+.upnext{margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.08);color:#e8f2ec;overflow-wrap:anywhere}
 .upnext h2{font-size:17px;margin:0 0 6px;color:#fff}
 .upnext ol{margin:0;padding-left:1.3em}.upnext li{margin:4px 0}
 .upnext li span{display:inline;margin-left:8px;color:#cfe3d6}.upnext .when{white-space:nowrap}
@@ -537,15 +537,21 @@ async function renderPeople() {
 /* Up next: the orchestrator's latest actions (data/users/<id>/next) and the weekly check-in time. */
 const PLURAL = {Mon:'Mondays',Tue:'Tuesdays',Wed:'Wednesdays',Thu:'Thursdays',Fri:'Fridays',Sat:'Saturdays',Sun:'Sundays'};
 const clock = t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+/* Accept "Sun", "sun", "Sunday"; and "16:52" or "7:05". */
+const dayKey = d => typeof d === 'string' ? Object.keys(PLURAL).find(k => k.toLowerCase() === d.trim().slice(0, 3).toLowerCase()) : undefined;
+const hhmm = t => { const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(t ?? '').trim()); return m ? m[1].padStart(2, '0') + ':' + m[2] : null; };
+const city = z => z.split('/').pop().replace(/_/g, ' ');
 function renderUpNext() {
   const box = $('upnext'), n = docOf('next'), sch = docOf('preferences')?.checkin_schedule;
   const age = n && typeof n.made_at === 'string' ? Date.now() - Date.parse(n.made_at) : NaN;
-  const items = age >= 0 && age < 8 * 864e5 && Array.isArray(n.items) ? n.items.filter(x => x && typeof x.action === 'string' && x.action).slice(0, 3) : [];
-  const on = sch && typeof sch === 'object' && sch.status === 'on' && PLURAL[sch.day] && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(sch.time));
+  /* Allow up to a day of clock difference: a made_at slightly ahead of this device still shows. */
+  const items = age > -864e5 && age < 8 * 864e5 && Array.isArray(n.items) ? n.items.filter(x => x && typeof x.action === 'string' && x.action).slice(0, 3) : [];
+  const day = sch && typeof sch === 'object' ? dayKey(sch.day) : undefined, time = day ? hhmm(sch.time) : null;
+  const on = sch?.status === 'on' && !!day && !!time;
   if (!items.length && !on) { box.hidden = true; return; }
   box.innerHTML = `<h2>Up next</h2>` +
     (items.length ? `<ol>${items.map(x => `<li><b>${esc(x.action)}</b>${typeof x.why === 'string' && x.why ? `<span>${esc(x.why)}</span>` : ''}${isDate(x.when) ? `<span class="when">${esc(fmt(x.when, {weekday:'short', month:'short', day:'numeric'}))}</span>` : ''}</li>`).join('')}</ol>` : '') +
-    (on ? `<p>Weekly check-in: ${esc(PLURAL[sch.day])} at ${esc(clock(sch.time))}${typeof sch.time_zone === 'string' && sch.time_zone ? ' (' + esc(sch.time_zone.replace(/_/g, ' ')) + ')' : ''}. To change it, tell Coach Elite in chat.</p>` : '');
+    (on ? `<p>Weekly check-in: ${esc(PLURAL[day])} at ${esc(clock(time))}${typeof sch.time_zone === 'string' && sch.time_zone.trim() ? ' (' + esc(city(sch.time_zone.trim())) + ' time)' : ''}. To change it, tell Coach Elite in chat.</p>` : '');
   box.hidden = false;
 }
 

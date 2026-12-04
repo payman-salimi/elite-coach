@@ -115,11 +115,12 @@ Every run ends with the next step pinned. In order of preference:
 
 1. The missing plan: "Want me to build next week's meal prep to match?"
 2. The next check-in, with a date: "Let's check in on Sunday, December 13."
-3. An offer to put the check-in on a schedule, once per user, when the session can create
-   scheduled tasks that outlast it (`weekly-loop.md`, section 1). Store the answer in
-   `checkin_schedule` and never offer again after a no.
+3. An offer to put the check-in on a schedule, once per user, when memory is in the Coach Hub
+   and the session can create scheduled tasks that outlast it (`weekly-loop.md`, section 1).
+   Save `checkin_schedule` as soon as it is offered, so it is never offered twice.
 
-Then log the run in history (`memory.md`).
+Then log the run in history (`memory.md`). With a hub, if this run finished an action in Up next
+(a check-in, a plan), write `next` again with what's left (`weekly-loop.md`, section 6).
 
 ## 7. The block every agent carries
 

@@ -60,7 +60,8 @@ conversation.
 ### Preferences
 
 How the user likes to work: units, remember (yes or no), export format, `checkin_schedule`
-(the weekly check-in: status, day, time, time zone and the scheduled task's id, `weekly-loop.md`),
+(the weekly check-in: status, `day` as `Mon` to `Sun`, `time` as 24-hour `HH:MM`, an IANA time
+zone and the scheduled task's id, `weekly-loop.md`),
 plan start day, tone notes, and `hub_url` (their Coach Hub, kept
 for reference; the hub is found as **Find the hub** says, not from here).
 
@@ -187,8 +188,10 @@ coach-elite/<name>/
   files.
 - **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's memory and says
   what was deleted. In the hub that is every document in `data/users/<id>/` and their
-  `members/<id>`; in files it is the user's folder. A weekly check-in task is deleted too
-  (`weekly-loop.md`, section 5). In someone else's hub, say that the page
+  `members/<id>`; in files it is the user's folder. Delete a weekly check-in task first, while
+  `checkin_schedule.task_id` still exists (`weekly-loop.md`, section 5). If this session has no
+  scheduling tool or the delete fails, tell the user the task's name ("Coach Elite weekly
+  check-in") and to delete it in the Claude app, then go on. In someone else's hub, say that the page
   writes a fresh `members/<id>` (with a new join date) the next time they open it, so if they are
   leaving, the hub's owner should remove them next (`sharing.md`, section 6). The confirmation says that this also removes their plans, ticks and trackers,
   and offers to keep the plans first (as week pages or files in the working directory). The hub
