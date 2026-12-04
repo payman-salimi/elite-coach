@@ -79,8 +79,7 @@ other subagents in Claude Code. It is the only part that launches agents.
 | `endurance-hybrid` | Running or cycling alongside lifting |
 | `home-minimal-equipment` | Dumbbells-only and bodyweight programs |
 
-## Open questions
+## Settled
 
-- The root README says to add the marketplace with `payman-salimi/claude-plugins`, but this repo
-  is `payman-salimi/elite-coach`. Which one is right?
-- Should the repo be renamed to match the plugin (`coach-elite`)?
+- The marketplace is added with `payman-salimi/elite-coach`. The repo keeps the name
+  `elite-coach`; the plugin inside it is `coach-elite`.
