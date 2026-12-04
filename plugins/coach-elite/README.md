@@ -78,10 +78,26 @@ Health details are always shown to you before they are saved.
 
 ## Outputs
 
-Every plan comes in chat first, in plain English, with a visual when it helps. The workout plan
-also comes as an Excel tracker built by `skills/program-design/scripts/build_tracker.py`
-(requires `openpyxl`). Other formats (Google Sheet, Artifact page, Doc, PDF) are offered when the
-session has the tools for them.
+Every new week comes as **one page**, "Your week":
+
+- **The week board:** seven days with the session or rest day, the day's calories split into
+  protein, carbs and fat, the prep days, and the check-in.
+- **Training:** every session with sets, reps, effort, rest and weights, with boxes to tick
+  each set.
+- **Meals and prep:** each day's meals against the targets, the prep-day steps with times, and
+  how long each dish keeps.
+- **Grocery list:** grouped by store section, with boxes to tick as you shop.
+- **Progress:** your weight trend against the goal, and your main lifts.
+
+The page has **Download Excel** and **Download PDF** buttons. The Excel file has one tab per
+training day (with columns to log every set), plus Cardio, Meals, Prep, Grocery and Progress log
+tabs, and it opens in Google Sheets when you upload it to Google Drive. Coach Elite republishes
+the same page every week, so one link always shows the current week.
+
+The page is built by `skills/coach/scripts/build_week_page.py` from one week data file
+(`skills/coach/references/week-data.md`). Without the Artifact tool, it is saved as an HTML file
+you open in a browser. In chat, Coach Elite adds one small visual when it helps, such as a week
+strip, a macro split or a check-in decision (`skills/coach/references/widgets.md`).
 
 ## Layout
 
@@ -92,7 +108,10 @@ plugins/coach-elite/
 ├── skills/
 │   ├── coach/              # the front door
 │   │   ├── SKILL.md
-│   │   ├── references/     # orchestration contract, memory, safety flags, first run, menu
+│   │   ├── references/     # orchestration contract, memory, safety flags, week data,
+│   │   │                   # widgets, first run, menu
+│   │   ├── assets/         # the week page template and an example week
+│   │   ├── scripts/        # build_week_page.py
 │   │   └── evals/          # routing evals
 │   └── <domain skills>/    # training and food skills, each with its own evals
 └── references/             # training-standards, nutrition-principles, plain-english,

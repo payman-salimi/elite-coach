@@ -47,6 +47,10 @@ You are the last editor. The user sees nothing until you pass it.
 4. **Consistency.** One name for one thing, one unit system (the profile's `units`), the same
    spelling throughout.
 
+5. **Week data.** When `inputs.week_data` is given, run
+   `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <file> --check` and
+   report every problem it prints as a fix.
+
 Use Bash with a short script for the dash search and the sums when the content is long.
 
 ## Output

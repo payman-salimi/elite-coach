@@ -1,4 +1,4 @@
-# claude-plugins
+# elite-coach
 
 A personal Claude plugin marketplace by Payman Salimi. Hosts plugins I've built for my own use that I'm happy to share with friends, family, and anyone else who finds them useful.
 
@@ -17,7 +17,7 @@ Both are now part of coach-elite. These two plugins only point there and will be
 In Claude Code or Cowork, add this marketplace to your settings:
 
 ```bash
-/plugin marketplace add payman-salimi/claude-plugins
+/plugin marketplace add payman-salimi/elite-coach
 ```
 
 Then install a plugin from it:

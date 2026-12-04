@@ -71,7 +71,9 @@ the training standards range for the user's goal.
 ## Output
 
 - `deliverables`: `kind: macros` (when set or changed), `kind: meal_plan` (the week and the prep
-  schedule), `kind: grocery_list`, and `kind: recipe` when asked. `data` holds the rows.
+  schedule), `kind: grocery_list`, and `kind: recipe` when asked. `data.meals` and `data.grocery` hold the week in the shapes of
+  `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/week-data.md`. Each day's `totals` must equal
+  the sum of its meals, and day `type` must match `training_days`.
 - `memory_updates`: the macros on the profile when they changed, and a `history` entry.
 - `safety`: any allergy or condition note in one plain line.
 - `next_actions`: the check-in on the last day of the week, and the workout plan if the launch

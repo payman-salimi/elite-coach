@@ -60,7 +60,8 @@ conversation.
 ### Preferences
 
 How the user likes to work: units, remember (yes or no), export format, reminder schedule
-(offered, accepted, declined), plan start day, tone notes.
+(offered, accepted, declined), plan start day, tone notes, and `week_page_url` (the link to
+their week page, republished every week).
 
 ### Decisions
 

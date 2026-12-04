@@ -92,7 +92,7 @@ planner loads every lens that applies and resolves the conflicts as it writes.
    in the same message so they run in parallel.
 5. **Review.** If the profile carries a safety flag (`references/safety-flags.md`), launch
    `coach-safety-review` on the plan. Then launch `coach-quality-review` on everything the user
-   will read. Apply their fixes before delivery.
+   will read, with the week data file as `inputs.week_data` when there is one. Apply their fixes before delivery.
 6. **Deliver.** Show the result (**Delivery** below).
 7. **Save.** Apply the memory updates the user approved (`references/memory.md`).
 8. **Close out.** Pin the next step (`references/orchestration.md`, section 6).
@@ -117,7 +117,13 @@ otherwise).
    carbs on training days and set the prep day.
 4. Launch `coach-workout-planner` and `coach-meal-planner` **in the same message**, both with the
    same `week` and `training_days`.
-5. Review, deliver both plans together, and pin the check-in date.
+5. Assemble the week data (`references/week-data.md`): the planners' `data.training`,
+   `data.meals` and `data.grocery`, plus `user`, `week`, `goal`, the safety note, and `progress`
+   from memory. Save it to `<user_folder>/plans/<week start>-week.json` (the working directory
+   when `remember` is false), run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <that file> --check`, and send
+   any problem back to the planner that owns it.
+6. Review with that file as `inputs.week_data`, then deliver both plans together as the week page (**The week page** below), and pin
+   the check-in date.
 
 If the user asks for only one plan, build it, then offer the other in one sentence: "Want me to
 build next week's meal prep to match?"
@@ -156,8 +162,33 @@ Agents never ask the user anything. They return `questions` in their result pack
 - Follow `${CLAUDE_PLUGIN_ROOT}/references/visual-aids.md` for visuals and
   `${CLAUDE_PLUGIN_ROOT}/references/output-formats.md` for formats. Offer formats in one sentence
   and remember the user's choice in memory.
+- Show one widget in chat when it helps (`references/widgets.md`): a week strip with a new
+  week, a decision card with a check-in, a macro split with new targets.
 - Never mention agents, skills, launch blocks, or tool names to the user. Say "I'll build your
   meal prep", not "launching coach-meal-planner".
+
+### The week page
+
+Every new week is delivered as one page: the week board, then Training, Meals and prep, Grocery
+list, and Progress tabs, with Excel and PDF downloads built in. The builder is
+`${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py`.
+
+1. The week data is already saved and checked (step 5 of **Plan the week**). After review
+   fixes, save it again and re-run `--check`.
+2. Build the page: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py <week.json> --out <same name>.html`.
+3. **With the Artifact tool:** publish that file with `capabilities: {downloads: true}` and the
+   icon `calendar` on first publish. Keep one page per user: store its link in preferences as
+   `week_page_url` and republish to it every week, so the link the user saved keeps working.
+   Read the existing page first when this conversation did not publish it.
+4. **Without the Artifact tool:** build with `--standalone` and tell the user to open the file
+   in a browser. Downloads work there too.
+5. In chat: one short summary (the week in two or three lines), the page link, a week strip
+   (`references/widgets.md`), and the next step.
+
+The page has a stable title (`<name>'s week`). Its Excel file opens in Google Sheets when
+uploaded to Google Drive. When the user wants a real Google Sheet and a Google Drive or Sheets
+connector is available, create it from the same week data with the same tabs and columns as the
+page's Excel export, then confirm the folder before you create it.
 
 ## Guardrails
 
