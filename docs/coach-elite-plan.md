@@ -108,8 +108,9 @@ other subagents in Claude Code. It is the only part that launches agents.
   menu; Coach Elite explains the steps and keeps no invite list.
 - **Checked on the real platform.** With these rules on the sample hub, a Contributor read and
   queried their own folder and wrote their own `members/<id>`; writes to someone else's
-  `members/<id>` or a shared path were refused, and a Viewer could not save at all. The owner
-  read the People list, and names resolved.
+  `members/<id>` or a shared path were refused, and a Viewer could read their own folder but
+  not save (`db_whoami` reports their role as `view`, which is how Coach Elite skips hubs it
+  can't save to). The owner read the People list, and names resolved.
 - **Honest limit.** The rules hold because the page keeps to them; a hub owner could publish
   other code. `sharing.md` says so, and offers anyone who'd rather not share their own hub.
 

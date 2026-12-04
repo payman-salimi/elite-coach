@@ -469,14 +469,16 @@ function renderYou() {
   const rows = (o, keys) => keys.filter(k => o && !show1(o[k])).map(k => `<dt>${esc(label(k))}</dt><dd>${esc(val(o[k]))}</dd>`).join('');
   const prefKeys = pref ? Object.keys(pref).filter(k => k !== 'id' && k !== 'kind') : [];
   const cards = GROUPS.map(([t, keys]) => [t, rows(p, keys)]).concat([['Preferences', rows(pref, prefKeys)]]).filter(c => c[1]);
-  $('yo').innerHTML = `<h2>What Coach Elite remembers</h2><p class="lede">Only you can see this.${H.owner ? '' : ' The person who shared the hub sees your name, the day you joined and the last day you opened it, never your plans or health details.'} To change or forget anything, tell Coach Elite in chat, for example "my weight is now 70 kg" or "forget my injury notes".</p>` +
+  $('yo').innerHTML = `<h2>What Coach Elite remembers</h2><p class="lede">Only you can see this.${H.owner || H.cantSave ? '' : ' The person who shared the hub sees your name, the day you joined and the last day you opened it, never your plans or health details.'} To change or forget anything, tell Coach Elite in chat, for example "my weight is now 70 kg" or "forget my injury notes".</p>` +
     (cards.length ? `<div class="facts">${cards.map(([t, r]) => `<div class="card"><h3>${esc(t)}</h3><dl>${r}</dl></div>`).join('')}</div>` : `<p>Coach Elite doesn't know you yet. Start with /coach-elite:coach in chat.</p>`);
 }
 
 /* People: each person who opens the hub leaves one small record, members/<id>, holding only the
    day they joined and the last day they opened the hub. Only the hub's owner reads the list. */
+/* Member dates are UTC days, so people in different time zones compare the same way. */
+const utcDay = () => new Date().toISOString().slice(0, 10);
 async function checkIn(db, id) {
-  const ref = db.collection('members').doc(id), today = iso2(new Date());
+  const ref = db.collection('members').doc(id), today = utcDay();
   try {
     const s = await ref.get(); const old = s.exists ? s.data() : null;
     if (old && old.last_seen === today) return true;
@@ -492,22 +494,25 @@ async function accessNote(user, id) {
     ? "You're visiting from outside this hub's organization, so nothing you do here is saved. To get your own Coach Hub, install Coach Elite in Claude and say \"plan my week\"."
     : "You can look around, but this hub can't save anything for you yet. Ask the person who shared it to set your access to Contributor in the Share menu.";
 }
-const dayWord = d => !isDate(d) ? '' : d === iso2(new Date()) ? 'Today' : shortDate(d);
+const dayWord = d => !isDate(d) ? '' : d === utcDay() ? 'Today' : shortDate(d);
 async function renderPeople() {
-  const head = `<h2>People in this hub</h2><p class="lede">Everyone who has opened this hub. You see their name, the day they joined and the last day they opened it. Their plans, weigh-ins and health details are private to them: you can't see them, and Coach Elite never shows them to you.</p>`;
+  const head = `<h2>People in this hub</h2><p class="lede">Everyone who can save to this hub and has opened it. You see their name, the day they joined and the last day they opened it. Their plans, weigh-ins and health details are private to them: you can't see them, and Coach Elite never shows them to you.</p>`;
   let docs;
-  try { docs = (await H.db.collection('members').orderBy('last_seen', 'desc').limit(500).get()).docs.map(d => ({...d.data(), id: d.id})); }
+  if (!$('pe').innerHTML) $('pe').innerHTML = head + '<p>Loading...</p>';
+  try { docs = (await H.db.collection('members').limit(1000).get()).docs.map(d => ({...d.data(), id: d.id})); }
   catch (e) { $('pe').innerHTML = head + '<p>The list of people could not be loaded. Try again in a minute.</p>'; return; }
+  const capped = docs.length >= 1000;
+  docs.sort((a,b) => String(isDate(b.last_seen) ? b.last_seen : '').localeCompare(String(isDate(a.last_seen) ? a.last_seen : '')));
   let ps = {};
   try { ps = await H.user.profiles(docs.map(d => d.id)); } catch (e) {}
   const rows = docs.map(d => `<li data-id="${esc(d.id)}"><b>${esc((ps[d.id]?.name || 'Someone') + (d.id === H.id ? ' (you)' : ''))}</b><span>Joined ${esc(dayWord(d.joined_at))}</span><span>Last opened ${esc(dayWord(d.last_seen))}</span>${d.id === H.id ? '<span></span>' : '<button type="button" class="drop">Remove from list</button>'}</li>`).join('');
-  $('pe').innerHTML = head + (docs.length ? `<ul class="people">${rows}</ul>` : '<p>Nobody has opened this hub yet.</p>') +
+  $('pe').innerHTML = head + (docs.length ? `<ul class="people">${rows}</ul>` + (capped ? '<p class="note">Showing the first 1,000 people.</p>' : '') : '<p>Nobody has saved to this hub yet.</p>') +
     `<div class="facts" style="margin-top:28px">
       <div class="card"><h3>Add someone</h3><ol class="howto">
         <li>Open the Share menu on this hub and add them by name or email. They need to be in your claude.ai organization.</li>
         <li>Set their access to <b>Contributor</b>. Viewers and Commenters can open the hub but can't save anything.</li>
         <li>Send them the hub link. They install Coach Elite in Claude and say "plan my week".</li></ol>
-        <p class="note">Never make anyone an Editor: an Editor can change this page's code, which could expose everyone's private details. Someone outside your organization can't save to this hub. Coach Elite gives them their own hub instead.</p></div>
+        <p class="note">Someone with Viewer or Commenter access can open the hub, but isn't listed here because nothing is saved for them. Never make anyone an Editor: an Editor can change this page's code, which could expose everyone's private details. Someone outside your organization can't save to this hub. Coach Elite gives them their own hub instead.</p></div>
       <div class="card"><h3>Remove someone</h3><ol class="howto">
         <li>If they want their details gone, ask them to tell Coach Elite "forget me" first. Nobody else can delete them, you included.</li>
         <li>Remove them in the Share menu.</li>
@@ -515,7 +520,8 @@ async function renderPeople() {
         <p class="note">Details nobody deleted stay hidden in the hub until the hub itself is deleted.</p></div>
     </div>`;
   $('pe').querySelectorAll('.drop').forEach(b => b.onclick = async () => {
-    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to remove'; return; }
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to remove'; clearTimeout(b._t); b._t = setTimeout(() => { if (!b.disabled) { b.dataset.sure = ''; b.textContent = 'Remove from list'; } }, 4000); return; }
+    clearTimeout(b._t);
     b.disabled = true; b.textContent = 'Removing...';
     try { await H.db.collection('members').doc(b.closest('li').dataset.id).delete(); b.closest('li').remove(); }
     catch (e) { b.disabled = false; b.dataset.sure = ''; b.textContent = 'Not removed. Try again'; }
@@ -552,7 +558,8 @@ async function hub() {
   }
   clearTimeout(slow);
   H = {col, docs, week: null, db, user, id, owner};
-  checkIn(db, id).then(ok => { if (ok === false) accessNote(user, id); if (owner) renderPeople(); });
+  if (owner) renderPeople();
+  checkIn(db, id).then(ok => { if (ok === false) { H.cantSave = true; accessNote(user, id); try { renderYou(); } catch (e) {} } else if (owner) renderPeople(); });
   addEventListener('pagehide', flushAll);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
   try { renderHistory(); } catch (e) { console.error(e); $('hi').innerHTML = '<h2>What you\'ve done</h2><p>Your history could not be shown.</p>'; }

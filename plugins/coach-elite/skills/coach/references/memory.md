@@ -100,9 +100,12 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 1. `hub_url` in the conversation, or `coach-elite/hub.json` in the working directory (this file
    holds only `{"hub_url": "..."}`, never anything about the user).
 2. Artifacts titled exactly "Coach Hub" (`list_artifacts` with `query: "Coach Hub"`, then keep
-   only exact titles): the user's own first, then ones shared with them. One match: use it. More
-   than one: ask which, naming whose each is. A shared hub belongs to someone else: follow
-   `sharing.md`, section 7.
+   only exact titles): the user's own first, then ones shared with them. Before using a shared
+   one, check the user can save there: `db_whoami` on it must report a role of `interact` or
+   higher. Skip any where it reports `view` (a Viewer, or someone from outside the hub's
+   organization, or a hub they only once opened). One usable match: use it. More than one: ask
+   which, naming whose each is. A shared hub belongs to someone else: follow `sharing.md`,
+   section 7.
 3. None: the user has no hub yet. Create one the first time they say yes to remembering.
 
 **Create the hub** (once per user, after they said yes to remembering):
@@ -182,7 +185,9 @@ coach-elite/<name>/
   files.
 - **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's memory and says
   what was deleted. In the hub that is every document in `data/users/<id>/` and their
-  `members/<id>`; in files it is the user's folder. The confirmation says that this also removes their plans, ticks and trackers,
+  `members/<id>`; in files it is the user's folder. In someone else's hub, say that the page
+  writes a fresh `members/<id>` (with a new join date) the next time they open it, so if they are
+  leaving, the hub's owner should remove them next (`sharing.md`, section 6). The confirmation says that this also removes their plans, ticks and trackers,
   and offers to keep the plans first (as week pages or files in the working directory). The hub
   page itself stays until the user asks to delete it. Only its owner can delete it, and that
   deletes every member's coaching too (`sharing.md`, section 6). A request to forget only part

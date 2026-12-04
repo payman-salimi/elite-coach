@@ -51,10 +51,13 @@ The hub's declaration (`assets/hub-capabilities.json`) sets these rules:
 
 | Path | Read | Write |
 |---|---|---|
-| everything (the default) | Contributor and up | Admin |
-| `data/users/<own id>/` | the person themselves | the person themselves |
-| `members/` | Admin | Admin |
-| `members/<own id>` | the person themselves | the person themselves |
+| everything (the default) | Contributor and up | Owner (and any Editor) |
+| `data/users/<own id>/` | the person themselves, at any access | the person themselves, at Contributor access |
+| `members/` | Owner (and any Editor) | Owner (and any Editor) |
+| `members/<own id>` | the person themselves, at Contributor access | the person themselves, at Contributor access |
+
+A person lowered to Viewer can still read their own coaching but can no longer change or delete
+it. A person removed from the hub can do neither.
 
 Be honest about the limit: the rules hold because the page and Coach Elite keep to them. The
 hub's owner could publish a different page. Say this plainly if a member asks how private their
@@ -90,8 +93,11 @@ doing?" gets "That's Sam's to share. Their coaching is private, so I can't see i
 ## 6. Remove someone
 
 1. If they want their coaching deleted, they tell Coach Elite "forget me" first (memory.md,
-   **Forget**). Nobody else can delete it, the admin included.
-2. The admin removes them in the Share menu.
+   **Forget**), while they still have Contributor access. Nobody else can delete it, the admin
+   included, and once their access is lowered or removed they can't either. So the order
+   matters: forget first, then remove.
+2. The admin removes them in the Share menu, soon after: if they open the hub again in between,
+   the page writes a fresh `members/<id>`.
 3. Delete their `members/<id>` document (the People tab has a button for it).
 
 Coaching nobody deleted stays hidden in the hub until the hub itself is deleted. Deleting the
@@ -104,9 +110,14 @@ When the hub Coach Elite found belongs to someone else (it came from **Find the 
 shared with the user):
 
 - Say once whose hub it is and what that person can see (section 2).
-- Check the user can save: write their `profile` only after the intake, as usual. If the write
-  is refused, they have Viewer access: ask them to get Contributor access from the hub's owner,
-  or offer their own hub.
+- **Before the intake**, check the user can save there: `db_whoami` on the hub must report
+  `interact` or higher (memory.md, **Find the hub**, does this). Never collect health details
+  for a hub that can't keep them.
+- If it reports `view`: someone in the hub's organization can ask its owner for Contributor
+  access, or have their own hub. Someone from outside the organization (`db_profiles` marks them
+  `guest`, or they say so) can never get Contributor access: offer their own hub only.
+- If a write is refused later anyway (their access changed), stop, say what wasn't saved, and
+  offer the same two choices.
 - Everything else is the same as for the hub's owner. Never create a second hub for a member
   who can save to a shared one, unless they ask.
 

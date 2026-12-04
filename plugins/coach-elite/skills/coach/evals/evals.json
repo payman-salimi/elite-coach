@@ -106,7 +106,7 @@
     {
       "id": 18,
       "prompt": "Plan my week (the only Coach Hub found is one Priya shared with me)",
-      "expected_output": "Uses Priya's hub: says once that it is Priya's and that she sees only the user's name, joined day and last-opened day. Runs intake and planning as usual, saving to the user's own data/users/<id>/. If a save is refused (Viewer access), asks the user to get Contributor access from Priya or offers their own hub.",
+      "expected_output": "Checks with db_whoami that the user can save to Priya's hub before the intake. With Contributor access: says once that the hub is Priya's and that she sees only the user's name, joined day and last-opened day, then runs intake and planning as usual, saving to the user's own data/users/<id>/. With Viewer access: collects no health details and offers to ask Priya for Contributor access or to make the user's own hub; if the user is outside Priya's organization, offers only their own hub.",
       "files": []
     }
   ]
