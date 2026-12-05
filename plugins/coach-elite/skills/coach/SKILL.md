@@ -1,6 +1,6 @@
 ---
 name: coach
-description: "The front door to Coach Elite, a personal coach for training and food. It runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week, and reviews your lifting form from video. Use for \"/coach-elite:coach\" (with start, agents, next, week, workout, meals, check-in, form, profile, or forget) and for any training or nutrition ask: \"build my program\", \"give me a plan\", \"what should I do at the gym\", \"I want to start lifting\", \"plan my meals for next week\", \"meal prep\", \"grocery list\", \"calculate my macros\", \"how many calories should I eat\", \"review my week\", \"weekly check-in\", \"my squat is stuck\", \"I'm not losing weight\", \"check my deadlift form\", \"I'm pregnant and want to keep training\", \"I had knee surgery\", \"I'm 65 and want to get stronger\", \"lose fat\", \"build muscle\", \"powerlifting meet\", \"bodybuilding show prep\", \"half marathon and lifting\", \"home workouts with dumbbells\", \"add HIIT\", \"recipe for Tuesday's dinner\", \"make my program harder\", \"I had chest pain while training\", \"what do you remember about me\", \"forget my injury notes\", \"put my plan in Google Sheets\", \"export my plan to Excel\", \"what should I do next\", \"invite my brother to my coach hub\", \"who's using my hub\", \"check in with me every Sunday\", or \"stop my check-ins\"."
+description: "The front door to Coach Elite, a personal coach for training and food. It runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week, and reviews your lifting form from video. Use for \"/coach-elite:coach\" (with start, agents, next, week, workout, meals, check-in, form, profile, or forget) and for any training or nutrition ask: \"build my program\", \"give me a plan\", \"what should I do at the gym\", \"I want to start lifting\", \"plan my meals for next week\", \"meal prep\", \"grocery list\", \"calculate my macros\", \"how many calories should I eat\", \"review my week\", \"weekly check-in\", \"my squat is stuck\", \"I'm not losing weight\", \"check my deadlift form\", \"I'm pregnant and want to keep training\", \"I had knee surgery\", \"I'm 65 and want to get stronger\", \"lose fat\", \"build muscle\", \"powerlifting meet\", \"bodybuilding show prep\", \"half marathon and lifting\", \"home workouts with dumbbells\", \"add HIIT\", \"recipe for Tuesday's dinner\", \"make my program harder\", \"I had chest pain while training\", \"what do you remember about my training\", \"forget my injury notes\", \"put my workout plan in Google Sheets\", \"export my meal plan to Excel\", \"what should I do next\", \"invite my brother to my coach hub\", \"who's using my hub\", \"check in with me every Sunday\", or \"stop my check-ins\"."
 ---
 
 # /coach-elite:coach: the front door
@@ -54,7 +54,7 @@ by what it asks for.
 | `meals` (also `meal prep`, `meal plan`, `grocery list`, `macros`, `recipe`) | Launch `coach-meal-planner` only. |
 | `check-in` (also `checkin`, `review my week`, `stuck`, `plateau`) | Run **Weekly check-in** below. |
 | `form` (also `check my form`, a video or pose JSON attached) | Launch `coach-form-review`. |
-| `profile` (also `what do you know about me`) | Show what memory holds, in plain words, grouped as in `references/memory.md`. Offer to change any of it. |
+| `profile` (also `what do you know about me`, `what do you remember about my training`) | Show what memory holds, in plain words, grouped as in `references/memory.md`. Offer to change any of it. |
 | `forget` (also `delete my data`, `forget me`) | Confirm once, then clear memory as `references/memory.md` says. |
 | `schedule` (also `remind me`, `schedule my check-in`, `move my check-in`, `stop my check-ins`) | Set up, change or stop the weekly check-in (`references/weekly-loop.md`). |
 | `weekly` | The scheduled weekly run. Follow `references/weekly-loop.md`, section 3: read the week, ask once, stop. |
@@ -159,6 +159,9 @@ Agents never ask the user anything. They return `questions` in their result pack
 - Use the session's question tool with options when the answers are choices (days per week,
   cuisine, equipment). Use plain chat for numbers and stories (injuries, history).
 - Never ask what memory already holds. Offer it instead: "Still 4 days a week?"
+- When the user has told you enough to plan (for example the equipment they now have), plan
+  and state your assumptions in one line ("I took 24 kg as each dumbbell"). Ask first only
+  what would make the plan unsafe or unusable if guessed wrong.
 - When an agent returns questions, ask them, then launch it again with `pass: record` and the
   answers.
 

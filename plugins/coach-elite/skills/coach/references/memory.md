@@ -65,7 +65,8 @@ conversation.
 
 ### Preferences
 
-How the user likes to work: units, remember (yes or no), export format, `checkin_schedule`
+How the user likes to work: units, remember (yes or no), export format, `training_days` (the
+days they train, such as `[Mon, Tue, Thu, Sat]`, from the intake or the last plan), `checkin_schedule`
 (the weekly check-in: status, `day` as `Mon` to `Sun`, `time` as 24-hour `HH:MM`, an IANA time
 zone and the scheduled task's id, `weekly-loop.md`),
 plan start day, tone notes, and `hub_url` (their Coach Hub, kept

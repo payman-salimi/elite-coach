@@ -25,9 +25,9 @@ The first full release. Coach Elite is one coach for training and food that runs
   loss, recomposition, maintenance, functional training, HIIT and conditioning, physique show
   prep, powerlifting, running or cycling alongside lifting, home and minimal equipment, and
   Mediterranean, Persian, Indian, Asian and Italian cooking, quick meals and family households.
-- **Safety first.** A health screen at intake. Any stop flag (chest pain, a positive screen
-  without clearance, under 18) means no hard training, only a holding plan, until a doctor
-  clears it.
+- **Safety first.** A health screen at intake. Chest pain or a positive screen without
+  clearance means no hard training, only a holding plan, until a doctor clears it. Coach Elite
+  is for adults: someone under 18 is pointed to a qualified coach or their family doctor.
 
 ### Changed since the earlier plugins
 
