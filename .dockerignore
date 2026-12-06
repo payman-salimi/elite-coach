@@ -1,0 +1,8 @@
+.git
+**/node_modules
+server/dist
+server/guides.json
+plugins/*/evals
+plugins/*/skills/*/evals
+**/*.pdf
+**/__pycache__

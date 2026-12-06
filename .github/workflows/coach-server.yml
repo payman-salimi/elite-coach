@@ -1,0 +1,103 @@
+name: Coach server
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - "plugins/coach-elite/**"
+      - ".github/workflows/coach-server.yml"
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - "plugins/coach-elite/**"
+      - ".github/workflows/coach-server.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: coach-server-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  REGION: us-central1
+  SERVICE: elite-coach-mcp
+  PUBLIC_URL: https://coach.chezwoody.com
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Database rules
+        run: npm run test:db
+
+  # Deploys only from main, and only once the GitHub repository variables from
+  # server/DEPLOY.md are set. Uses Workload Identity Federation: no key files.
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and push the image
+        env:
+          IMAGE: ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/elite-coach/${{ env.SERVICE }}:${{ github.sha }}
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f server/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+      - name: Deploy to Cloud Run
+        env:
+          IMAGE: ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/elite-coach/${{ env.SERVICE }}:${{ github.sha }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --project "${{ vars.GCP_PROJECT_ID }}" \
+            --region "$REGION" \
+            --image "$IMAGE" \
+            --service-account "${{ vars.GCP_RUNTIME_SA }}" \
+            --allow-unauthenticated \
+            --min-instances 0 --max-instances 3 \
+            --cpu 1 --memory 512Mi --concurrency 40 \
+            --set-env-vars "SUPABASE_URL=$SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY,PUBLIC_URL=$PUBLIC_URL,SUPABASE_ASYMMETRIC_ONLY=${{ vars.SUPABASE_ASYMMETRIC_ONLY || 'false' }}" \
+            --quiet
+      - name: Deploy coach.chezwoody.com (Firebase Hosting)
+        working-directory: server/hosting
+        run: npx --yes firebase-tools@15.38.1 deploy --only hosting:coach --project "${{ vars.GCP_PROJECT_ID }}" --non-interactive
+      - name: Check it answers
+        env:
+          DOMAIN_LIVE: ${{ vars.COACH_DOMAIN_LIVE }}
+        run: |
+          sleep 5
+          RUN_URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --format 'value(status.url)')
+          curl -fsS "$RUN_URL/healthz"
+          # Once coach.chezwoody.com is attached (repository variable COACH_DOMAIN_LIVE=true),
+          # check the public address too: the Hosting rewrites, the domain and the metadata.
+          if [ "$DOMAIN_LIVE" = "true" ]; then
+            curl -fsS "$PUBLIC_URL/healthz"
+            curl -fsS "$PUBLIC_URL/.well-known/oauth-protected-resource/mcp" | grep -q '"resource":"https://coach.chezwoody.com/mcp"'
+          fi

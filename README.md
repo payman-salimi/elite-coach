@@ -47,6 +47,12 @@ To update later:
 /plugin install coach-elite@payman-plugins
 ```
 
+## Elite Coach as a Claude connector (in progress)
+
+`server/` holds Elite Coach as a remote MCP server for `coach.chezwoody.com/mcp`, so it can be
+added in Claude as a connector, without installing the plugin. It isn't online yet; see
+`server/README.md` and `docs/chezwoody-platform-plan.md`.
+
 ## How sharing works
 
 Each plugin in this marketplace contains the methodology only — no personal data, no meal plans, no health information. When you install a plugin, you run it against your own session, with your own data. Nothing about my use of these plugins is in the repo, and nothing about your use of them goes back to me.

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elite Coach for Claude</title>
+<meta name="description" content="A personal coach for training and food that works inside Claude: a weekly workout plan, a weekly meal-prep plan and a check-in every week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday; IDEA a coach's week board; PICTURE the seven-day strip;
+   COLOUR chalk white, iron ink, track orange; TYPE Bricolage Grotesque + Inter;
+   LAYOUT title and strip on top, then how to add it, then the small print */
+:root{--bg:#fbfaf7;--ink:#17191c;--soft:#5b6068;--line:#e4e1da;--card:#fff;--accent:#e4572e;--lift:#1f6f5c;--food:#c98a12;--rest:#8a8f98;
+  color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#f1efe9;--soft:#a8adb5;--line:#2a2e34;--card:#1a1d21;--rest:#6d727a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;
+  padding:max(4vw,24px) max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
+main{max-width:1040px;margin:0 auto}
+.eyebrow{font-weight:600;color:var(--accent);letter-spacing:.02em;margin:0 0 8px}
+h1{font:800 clamp(34px,6vw,56px)/1.05 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;max-width:16ch}
+h2{font:600 24px/1.2 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+.lead{font-size:18px;color:var(--soft);max-width:60ch;margin:0 0 28px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 40px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;min-width:0}
+.day b{display:block;font:600 13px Inter,sans-serif;color:var(--soft);margin-bottom:10px}
+.tag{display:block;font-size:13px;line-height:1.3;padding:6px 8px;border-radius:7px;margin-top:6px;color:#fff;overflow-wrap:anywhere}
+.lift{background:var(--lift)}.food{background:var(--food)}.rest{background:var(--rest)}.check{background:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+ol{margin:0;padding-left:22px}li{margin:0 0 10px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--accent) 12%,transparent);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin-bottom:8px}
+.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);margin-top:40px;padding-top:18px}
+a{color:var(--accent)}
+@media (max-width:720px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Elite Coach · a Chezwoody product</p>
+  <h1>Your coach for training and food, inside Claude</h1>
+  <p class="lead">Elite Coach learns your goals once. Then every week you get a workout plan, a meal-prep plan with a grocery list, and a check-in that decides whether to push, hold or ease off.</p>
+
+  <div class="week" aria-label="An example week">
+    <div class="day"><b>Mon</b><span class="tag lift">Upper body</span><span class="tag food">Higher carbs</span></div>
+    <div class="day"><b>Tue</b><span class="tag lift">Lower body</span><span class="tag food">Higher carbs</span></div>
+    <div class="day"><b>Wed</b><span class="tag rest">Walk 30 min</span></div>
+    <div class="day"><b>Thu</b><span class="tag lift">Upper body</span><span class="tag food">Higher carbs</span></div>
+    <div class="day"><b>Fri</b><span class="tag lift">Lower body</span></div>
+    <div class="day"><b>Sat</b><span class="tag rest">Rest</span></div>
+    <div class="day"><b>Sun</b><span class="tag food">Prep day</span><span class="tag check">Check-in</span></div>
+  </div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Add it to Claude</h2>
+      <ol>
+        <li>In Claude, open <b>Settings</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
+        <li>Name it <b>Elite Coach</b> and paste <code>https://coach.chezwoody.com/mcp</code> as the server URL.</li>
+        <li>Press <b>Connect</b> and sign in with your Chezwoody account, then allow access.</li>
+        <li>Start a chat and say <b>"Coach me"</b>.</li>
+      </ol>
+      <p style="margin:14px 0 0;color:var(--soft);font-size:14px">Elite Coach is invite only for now. Use the email address your invite was sent to.</p>
+    </section>
+    <section>
+      <h2>What it does</h2>
+      <ul class="plain">
+        <li>Plans each week around your days, equipment and goal.</li>
+        <li>Matches your food to your training, with prep steps and a grocery list.</li>
+        <li>Covers beginners, older adults, pregnancy and postpartum, knee surgery, powerlifting, show prep, running with lifting, and home training.</li>
+        <li>Remembers your plan from week to week, and forgets it when you ask.</li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="note">Your coaching notes are tied to your account. Other people using Elite Coach can't see them, and the admin view shows only names and dates. Elite Coach is not a doctor or dietitian and does not give medical advice. If you have chest pain, faint, or feel unwell while training, stop and get medical help. <a href="https://chezwoody.com/privacy">Privacy</a> · <a href="https://chezwoody.com/terms">Terms</a></p>
+</main>
+</body>
+</html>
