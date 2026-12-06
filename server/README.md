@@ -17,8 +17,9 @@ behind it is in [`docs/chezwoody-platform-plan.md`](../docs/chezwoody-platform-p
   Coach Hub (`plugins/coach-elite/skills/coach/references/memory.md`). The database rules in
   `supabase/coach_schema.sql` keep each person to their own rows.
 - **Sign-in.** Claude gets a Supabase access token through Supabase's OAuth server. The server
-  verifies it on every request, then reads and writes as that person with the publishable key
-  and their token, so the database rules apply. It holds no service key.
+  verifies it on every request (cached for up to five minutes), then reads and writes as that
+  person with the publishable key and their token, so the database rules apply. It holds no
+  service key.
 - **Stateless HTTP.** Each `POST /mcp` gets a fresh MCP server and answers in plain JSON, which
   Firebase Hosting can forward. `GET /mcp` answers 405.
 
@@ -31,11 +32,14 @@ behind it is in [`docs/chezwoody-platform-plan.md`](../docs/chezwoody-platform-p
 | `get_week` | One planned week and its ticks | read only |
 | `list_history` | History entries, filtered by type | read only |
 | `save_profile`, `save_preferences` | Merge or replace; a field sent as null is removed | write |
-| `add_decision`, `add_history` | Append | write |
+| `add_decision`, `add_history` | Append; need the person's local date | write |
 | `remove_decision` | Remove one decision by its text | delete |
 | `save_week` | Checks the week (same rules as `build_week_page.py --check`), then saves | write |
-| `log_weigh_in`, `log_sets`, `set_next` | Weigh-ins, ticked sets and groceries, Up next | write |
-| `forget` | Delete everything or one part, with `confirm: true` | delete |
+| `log_weigh_in`, `log_sets`, `set_next` | Weigh-ins (local date), ticked sets and groceries, Up next | write |
+| `forget` | Delete everything (with the members row) or one part, with `confirm: true`; works even after access is taken away | delete |
+
+The members list (name, joined, last day used) is updated by the HTTP layer at most once an
+hour per person, so the reading tools change nothing.
 
 ## Develop
 
@@ -48,8 +52,9 @@ npm run typecheck
 npm run build && npm start   # needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, PUBLIC_URL
 ```
 
-`npm test` compares `src/weekcheck.ts` with `check()` in
-`plugins/coach-elite/skills/coach/scripts/build_week_page.py`, so it needs `python3`. Change both
-together.
+`npm test` and `npm run dev` read the plugin folder directly, so plugin edits show at once;
+the built image reads `guides.json`. `npm test` also compares `src/weekcheck.ts` with
+`check()` in `plugins/coach-elite/skills/coach/scripts/build_week_page.py`, so it needs
+`python3`. Change both together.
 
 The Docker image builds from the repo root: `docker build -f server/Dockerfile .`

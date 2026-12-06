@@ -45,8 +45,11 @@ def _num(v):
 
 
 def _date(v):
+    """A date written exactly as YYYY-MM-DD, or None."""
+    if not isinstance(v, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+        return None
     try:
-        return dt.date.fromisoformat(str(v))
+        return dt.date.fromisoformat(v)
     except ValueError:
         return None
 

@@ -43,6 +43,12 @@ so could any other app a person approves. Before the OAuth server is turned on:
    so OAuth tokens can't reach finance data or receipts. One FamilyHub migration, with tests.
 2. The coach tables do the opposite: they accept the person's own rows from any token, because
    the consent page is what stands between a client and the coach data.
+3. So the consent page must be honest about who is asking. Dynamic registration lets anyone
+   register a client with any name, so the page shows the client's name **and the host it
+   will send the person back to**, says plainly that it can read and change their coaching
+   notes, and warns when that host isn't Claude's (`claude.ai` or `claude.com`). Never a fixed
+   "Allow Claude?" screen.
+4. "Confirm email" stays on in Supabase: the invite list trusts confirmed emails only.
 
 ## Coach data
 
@@ -58,6 +64,8 @@ FamilyHub's migrations so that repo stays the one owner of the database's histor
 - `coach.members`: name, joined day, last day used. Only admins read it, matching the Phase 4
   rule that the admin never sees anyone's health details.
 - Access mode is a row in `coach.settings`: `invite` (start) or `open` (for a public listing).
+- `coach.forget()` erases a person's rows (and, for everything, their members row) even after
+  they lose access.
 
 The schema must be added to Supabase's exposed API schemas.
 

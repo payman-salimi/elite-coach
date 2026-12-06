@@ -67,41 +67,60 @@ function firstSentence(s: string, max = 200): string {
   return one.length > max ? one.slice(0, max - 1).trimEnd() + "…" : one;
 }
 
+export interface RewriteOptions {
+  /** The skill the text belongs to, for its own references/ folder. */
+  ownSkill?: string | null;
+  /** Agent briefs write S/<skill>/... for the skills folder. */
+  isAgent?: boolean;
+  /** Every topic id, to resolve short names such as `memory.md`. */
+  known?: Set<string>;
+}
+
 /**
  * Plugin paths inside the text become topic ids, so a guide can point to another guide:
- * `${CLAUDE_PLUGIN_ROOT}/skills/hypertrophy/SKILL.md` -> `guide "hypertrophy"`, and, inside a
- * skill, `references/memory.md` -> `guide "coach/memory"`; in an agent brief,
- * `S/hypertrophy/SKILL.md` -> `guide "hypertrophy"`.
+ * `${CLAUDE_PLUGIN_ROOT}/skills/hypertrophy/SKILL.md` -> `guide "hypertrophy"`; in an agent
+ * brief, `S/hypertrophy/SKILL.md` -> `guide "hypertrophy"`; and short or relative names
+ * (`references/memory.md`, `../../references/plain-english.md`, `memory.md`) resolve to the
+ * skill's own reference first, then the shared one, then the coach's, then any single match.
  */
-export function rewritePaths(
-  text: string,
-  ownSkill: string | null,
-  isAgent = false,
-  exists: (topic: string) => boolean = () => true,
-): string {
-  let out = text;
+export function rewritePaths(text: string, opts: RewriteOptions = {}): string {
+  const { ownSkill = null, isAgent = false } = opts;
+  const known = opts.known ?? new Set<string>();
+  const byName = new Map<string, string[]>();
+  for (const t of known) {
+    const name = t.split("/").at(-1)!;
+    byName.set(name, [...(byName.get(name) ?? []), t]);
+  }
+  const resolveName = (name: string): string | null => {
+    const prefer = [ownSkill && `${ownSkill}/${name}`, `references/${name}`, `coach/${name}`];
+    for (const t of prefer) if (t && known.has(t)) return t;
+    const all = byName.get(name) ?? [];
+    return all.length === 1 ? all[0] : null;
+  };
+
+  let out = text.replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+\.(?:md|json))/g, (whole, rel: string) => {
+    const t = topicFor(rel);
+    return t ? `guide "${t}"` : whole;
+  });
   if (isAgent) {
-    // Agent briefs say "`S` is `${CLAUDE_PLUGIN_ROOT}/skills`" and then use S/<skill>/....
     out = out.replace(/(^|[\s(`'"|])S\/([\w./-]+\.md)\b/g, (whole, pre: string, rel: string) => {
       const t = topicFor(`skills/${rel}`);
       return t ? `${pre}guide "${t}"` : whole;
     });
   }
-  out = out.replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+\.(?:md|json))/g, (whole, rel: string) => {
-    const t = topicFor(rel);
-    return t ? `guide "${t}"` : whole;
+  return out.replace(/(^|[^\w/.-])((?:\.\.\/)*(?:[\w-]+\/)*[\w-]+)\.md\b/g, (whole, pre: string, path: string) => {
+    const p = path.replace(/^(\.\.\/)+/, "");
+    let t: string | null = null;
+    if (p.startsWith("skills/")) t = topicFor(`${p}.md`);
+    else if (p === "SKILL") t = null;
+    else if (p.startsWith("references/")) {
+      const rest = p.slice("references/".length);
+      if (ownSkill && known.has(`${ownSkill}/${rest}`)) t = `${ownSkill}/${rest}`;
+      else if (known.has(`references/${rest}`)) t = `references/${rest}`;
+      else if (!rest.includes("/")) t = resolveName(rest);
+    } else if (!p.includes("/")) t = resolveName(p);
+    return t && known.has(t) ? `${pre}guide "${t}"` : whole;
   });
-  if (ownSkill) {
-    // A skill's own references/ folder first, then the plugin's shared references/.
-    out = out.replace(/(^|[\s(`'"])references\/([\w./-]+)\.md\b/g, (whole, pre: string, file: string) => {
-      const own = `${ownSkill}/${file}`;
-      const shared = `references/${file}`;
-      if (exists(own)) return `${pre}guide "${own}"`;
-      if (exists(shared)) return `${pre}guide "${shared}"`;
-      return whole;
-    });
-  }
-  return out;
 }
 
 export function loadGuidesFromPlugin(pluginRoot: string): Guides {
@@ -137,7 +156,7 @@ export function loadGuidesFromPlugin(pluginRoot: string): Guides {
       title = "Example week data";
       summary = "A complete, valid week in the shape save_week takes.";
     }
-    guides.set(topic, { topic, title, summary, text: rewritePaths(body, ownSkill, parts[0] === "agents", (t) => known.has(t)) });
+    guides.set(topic, { topic, title, summary, text: rewritePaths(body, { ownSkill, isAgent: parts[0] === "agents", known }) });
   }
   return guides;
 }
@@ -152,16 +171,17 @@ export function guidesFromJson(json: string): Guides {
 }
 
 /**
- * The bundled guides.json next to the built server, or, in development and tests, the
- * plugin folder in this repo.
+ * The plugin folder in this repo when it is there, or the bundled guides.json in the image.
  */
 export function loadGuides(): Guides {
   const here = dirname(fileURLToPath(import.meta.url));
-  const bundled = [join(here, "guides.json"), join(here, "..", "guides.json")].find(existsSync);
-  if (bundled) return guidesFromJson(readFileSync(bundled, "utf8"));
+  // In this repo (development, tests) the plugin folder is the source, so edits show at once.
   const plugin = join(here, "..", "..", "plugins", "coach-elite");
-  if (!existsSync(plugin)) throw new Error(`No guides.json and no plugin folder at ${plugin}`);
-  return loadGuidesFromPlugin(plugin);
+  if (existsSync(plugin)) return loadGuidesFromPlugin(plugin);
+  // In the deployed image there is only the bundle.
+  const bundled = [join(here, "guides.json"), join(here, "..", "guides.json")].find(existsSync);
+  if (!bundled) throw new Error(`No plugin folder at ${plugin} and no guides.json`);
+  return guidesFromJson(readFileSync(bundled, "utf8"));
 }
 
 export const PAGE_CHARS = 40_000;

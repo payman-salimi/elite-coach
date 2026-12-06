@@ -18,6 +18,7 @@ const isoDate = z
   .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s), {
     message: "Not a real date",
   });
+const localDate = isoDate.describe("The person's local date, YYYY-MM-DD (not UTC)");
 const HISTORY_TYPES = ["week_plan", "workout_plan", "meal_plan", "checkin", "form_review", "intake", "note"] as const;
 const MAX_WEEK_BYTES = 250_000;
 const MAX_SECTION_BYTES = 64_000;
@@ -30,8 +31,6 @@ const DELETE = { readOnlyHint: false, destructiveHint: true, idempotentHint: tru
 export interface ToolContext {
   store: Store;
   guides: Guides;
-  /** Today's date as YYYY-MM-DD, for defaults. */
-  today?: () => string;
 }
 
 function ok(value: unknown): CallToolResult {
@@ -61,15 +60,8 @@ function slug(s: string, max = 24): string {
   );
 }
 
-function sortHistory(docs: Doc[]): Doc[] {
-  return docs
-    .filter((d) => d.kind === "history")
-    .sort((a, b) => String(a.data.date ?? "").localeCompare(String(b.data.date ?? "")) || a.id.localeCompare(b.id));
-}
-
 export function buildServer(ctx: ToolContext): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION }, { instructions: INSTRUCTIONS });
-  const today = ctx.today ?? (() => new Date().toISOString().slice(0, 10));
   let access: Promise<boolean> | null = null;
 
   /** Runs a memory tool: checks access once per request and turns store errors into plain text. */
@@ -79,6 +71,18 @@ export function buildServer(ctx: ToolContext): McpServer {
       try {
         access ??= ctx.store.hasAccess();
         if (!(await access)) return problem(NO_ACCESS);
+        return await fn(args);
+      } catch (e) {
+        if (e instanceof StoreError) return problem(e.message);
+        throw e;
+      }
+    };
+
+  /** Like memory, without the access check: forgetting works even after access is taken away. */
+  const always =
+    <A,>(fn: (args: A) => Promise<CallToolResult>) =>
+    async (args: A): Promise<CallToolResult> => {
+      try {
         return await fn(args);
       } catch (e) {
         if (e instanceof StoreError) return problem(e.message);
@@ -129,28 +133,25 @@ export function buildServer(ctx: ToolContext): McpServer {
       annotations: { title: "Read what the coach remembers", ...READ },
     },
     memory(async ({ history_limit }: { history_limit?: number }) => {
-      const docs = await ctx.store.list();
-      const one = (id: string) => docs.find((d) => d.id === id)?.data ?? null;
+      const [singles, history, weeks, weighIns] = await Promise.all([
+        ctx.store.getMany(["profile", "preferences", "decisions", "next"]),
+        ctx.store.history({ limit: history_limit ?? 20 }),
+        ctx.store.weeks(),
+        ctx.store.weighIns(12),
+      ]);
+      const one = (id: string) => singles.find((d) => d.id === id)?.data ?? null;
       const profile = one("profile");
-      await ctx.store.touchMember(typeof profile?.name === "string" ? profile.name : null);
-      const history = sortHistory(docs);
-      const weeks = docs.filter((d) => d.kind === "week").sort((a, b) => a.id.localeCompare(b.id));
       const latest = weeks.at(-1);
-      const weighIns = docs
-        .filter((d) => d.kind === "weigh_in")
-        .map((d) => d.data)
-        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
-        .slice(-12);
       return ok({
         new_person: !profile,
         profile,
         preferences: one("preferences"),
         decisions: (one("decisions")?.items as unknown[]) ?? [],
-        history: history.slice(-(history_limit ?? 20)).map((d) => ({ id: d.id, ...d.data })),
-        history_total: history.length,
-        latest_week: latest ? { start: latest.data.start, end: latest.data.end, saved_at: latest.data.saved_at } : null,
-        weeks_saved: weeks.map((w) => w.data.start),
-        weigh_ins: weighIns,
+        history: history.entries.reverse().map((d) => ({ id: d.id, ...d.data })),
+        history_total: history.total,
+        latest_week: latest ?? null,
+        weeks_saved: weeks.map((w) => w.start),
+        weigh_ins: weighIns.reverse().map((d) => d.data),
         up_next: one("next"),
       });
     }),
@@ -166,12 +167,7 @@ export function buildServer(ctx: ToolContext): McpServer {
       annotations: { title: "Read a planned week", ...READ },
     },
     memory(async ({ start }: { start?: string }) => {
-      let week: Doc | null;
-      if (start) {
-        week = await ctx.store.get(`week-${start}`);
-      } else {
-        week = (await ctx.store.list(["week"])).sort((a, b) => a.id.localeCompare(b.id)).at(-1) ?? null;
-      }
+      const week: Doc | null = start ? await ctx.store.get(`week-${start}`) : await ctx.store.latestWeek();
       if (!week) return ok(start ? `No week saved for ${start}.` : "No weeks saved yet.");
       const log = await ctx.store.get(`log-${week.data.start}`);
       return ok({ week: week.data, log: log?.data ?? null });
@@ -190,8 +186,8 @@ export function buildServer(ctx: ToolContext): McpServer {
       annotations: { title: "List coaching history", ...READ },
     },
     memory(async ({ type, limit }: { type?: (typeof HISTORY_TYPES)[number]; limit?: number }) => {
-      const all = sortHistory(await ctx.store.list(["history"])).filter((d) => !type || d.data.type === type);
-      return ok({ total: all.length, entries: all.slice(-(limit ?? 50)).map((d) => ({ id: d.id, ...d.data })) });
+      const h = await ctx.store.history({ limit: limit ?? 50, type });
+      return ok({ total: h.total, entries: h.entries.reverse().map((d) => ({ id: d.id, ...d.data })) });
     }),
   );
 
@@ -218,14 +214,17 @@ export function buildServer(ctx: ToolContext): McpServer {
           if (v === null) delete next[k];
           else next[k] = v;
         }
-        if (id === "profile") next.updated_on = today();
         if (byteSize(next) > MAX_SECTION_BYTES) return problem(`The ${label} is too large to save. Keep it to the fields "coach/memory" lists.`);
         await ctx.store.put({ id, kind: id, data: next });
         if (id === "profile" && typeof next.name === "string") await ctx.store.touchMember(next.name);
         return ok({ saved: id, [id]: next });
       }),
     );
-  section("profile", "profile", "Use it for the intake answers and any later change (weight, injuries, goal, macros).");
+  section(
+    "profile",
+    "profile",
+    "Use it for the intake answers and any later change (weight, injuries, goal, macros), and set updated_on to the person's local date.",
+  );
   section("preferences", "preferences", "Use it for units, remember, export format, training_days and the like.");
 
   server.registerTool(
@@ -237,13 +236,13 @@ export function buildServer(ctx: ToolContext): McpServer {
       inputSchema: {
         decision: z.string().min(3).max(500),
         reason: z.string().min(2).max(500),
-        date: isoDate.optional().describe("Defaults to today"),
+        date: localDate,
       },
       annotations: { title: "Add a standing decision", ...APPEND },
     },
-    memory(async ({ decision, reason, date }: { decision: string; reason: string; date?: string }) => {
+    memory(async ({ decision, reason, date }: { decision: string; reason: string; date: string }) => {
       const items = (((await ctx.store.get("decisions"))?.data.items as unknown[]) ?? []).slice();
-      items.push({ date: date ?? today(), decision, reason });
+      items.push({ date, decision, reason });
       await ctx.store.put({ id: "decisions", kind: "decisions", data: { items } });
       return ok({ saved: "decision", decisions: items });
     }),
@@ -275,13 +274,13 @@ export function buildServer(ctx: ToolContext): McpServer {
       inputSchema: {
         type: z.enum(HISTORY_TYPES),
         summary: z.string().min(3).max(2000),
-        date: isoDate.optional().describe("Defaults to today"),
+        date: localDate,
         week_start: isoDate.optional().describe("The week it is about, if any"),
       },
       annotations: { title: "Add a history entry", ...APPEND },
     },
-    memory(async (a: { type: string; summary: string; date?: string; week_start?: string }) => {
-      const date = a.date ?? today();
+    memory(async (a: { type: string; summary: string; date: string; week_start?: string }) => {
+      const date = a.date;
       const base = `h-${date}-${slug(a.type)}`;
       let id = base;
       for (let n = 2; await ctx.store.get(id); n++) id = `${base}-${n}`;
@@ -321,12 +320,12 @@ export function buildServer(ctx: ToolContext): McpServer {
       inputSchema: {
         value: z.number().positive().max(700),
         unit: z.enum(["kg", "lb"]),
-        date: isoDate.optional().describe("Defaults to today"),
+        date: localDate,
       },
       annotations: { title: "Log a weigh-in", ...WRITE },
     },
-    memory(async ({ value, unit, date }: { value: number; unit: "kg" | "lb"; date?: string }) => {
-      const d = date ?? today();
+    memory(async ({ value, unit, date }: { value: number; unit: "kg" | "lb"; date: string }) => {
+      const d = date;
       const data = { date: d, value, unit, source: "claude" };
       await ctx.store.put({ id: `weigh-${d}`, kind: "weigh_in", data });
       return ok({ saved: `weigh-${d}`, weigh_in: data });
@@ -376,7 +375,7 @@ export function buildServer(ctx: ToolContext): McpServer {
     },
     memory(async ({ week_start, items }: { week_start?: string; items: { action: string; why?: string; when?: string }[] }) => {
       if (!items.length) {
-        await ctx.store.remove({ ids: ["next"] });
+        await ctx.store.remove(["next"]);
         return ok({ cleared: "next" });
       }
       const data: Record<string, unknown> = { made_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), items };
@@ -388,8 +387,8 @@ export function buildServer(ctx: ToolContext): McpServer {
 
   // ---- Forgetting ------------------------------------------------------------------------
 
-  const SCOPES: Record<string, Kind[]> = {
-    everything: [...(["profile", "preferences", "decisions", "history", "week", "log", "weigh_in", "next"] as Kind[])],
+  const SCOPES: Record<string, Kind[] | null> = {
+    everything: null,
     profile: ["profile"],
     preferences: ["preferences"],
     decisions: ["decisions"],
@@ -404,15 +403,15 @@ export function buildServer(ctx: ToolContext): McpServer {
     {
       title: "Forget saved data",
       description:
-        "Permanently deletes what the coach remembers: everything, or one part (profile, preferences, decisions, history, weeks, weigh_ins, up_next). To forget one detail, such as injury notes, use save_profile with that field set to null instead. Confirm with the person first, then pass confirm: true.",
+        "Permanently deletes what the coach remembers: everything (including the person's name on the coach's members list), or one part (profile, preferences, decisions, history, weeks, weigh_ins, up_next). To forget one detail, such as injury notes, use save_profile with that field set to null instead. Confirm with the person first, then pass confirm: true.",
       inputSchema: {
         scope: z.enum(Object.keys(SCOPES) as [string, ...string[]]),
         confirm: z.literal(true).describe("Must be true: the person said yes to deleting"),
       },
       annotations: { title: "Forget saved data", ...DELETE },
     },
-    memory(async ({ scope }: { scope: string; confirm: true }) => {
-      const n = await ctx.store.remove({ kinds: SCOPES[scope] });
+    always(async ({ scope }: { scope: string; confirm: true }) => {
+      const n = await ctx.store.forget(SCOPES[scope]);
       return ok({ forgot: scope, documents_deleted: n });
     }),
   );

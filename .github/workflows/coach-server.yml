@@ -83,12 +83,21 @@ jobs:
             --allow-unauthenticated \
             --min-instances 0 --max-instances 3 \
             --cpu 1 --memory 512Mi --concurrency 40 \
-            --set-env-vars "SUPABASE_URL=$SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY,PUBLIC_URL=$PUBLIC_URL" \
+            --set-env-vars "SUPABASE_URL=$SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY,PUBLIC_URL=$PUBLIC_URL,SUPABASE_ASYMMETRIC_ONLY=${{ vars.SUPABASE_ASYMMETRIC_ONLY || 'false' }}" \
             --quiet
       - name: Deploy coach.chezwoody.com (Firebase Hosting)
         working-directory: server/hosting
         run: npx --yes firebase-tools@15.38.1 deploy --only hosting:coach --project "${{ vars.GCP_PROJECT_ID }}" --non-interactive
       - name: Check it answers
+        env:
+          DOMAIN_LIVE: ${{ vars.COACH_DOMAIN_LIVE }}
         run: |
           sleep 5
-          curl -fsS "$PUBLIC_URL/healthz" || curl -fsS "$(gcloud run services describe "$SERVICE" --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --format 'value(status.url)')/healthz"
+          RUN_URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --format 'value(status.url)')
+          curl -fsS "$RUN_URL/healthz"
+          # Once coach.chezwoody.com is attached (repository variable COACH_DOMAIN_LIVE=true),
+          # check the public address too: the Hosting rewrites, the domain and the metadata.
+          if [ "$DOMAIN_LIVE" = "true" ]; then
+            curl -fsS "$PUBLIC_URL/healthz"
+            curl -fsS "$PUBLIC_URL/.well-known/oauth-protected-resource/mcp" | grep -q '"resource":"https://coach.chezwoody.com/mcp"'
+          fi

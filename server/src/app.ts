@@ -47,6 +47,17 @@ export function createApp(cfg: AppConfig) {
     res.json({ ok: true, name: SERVER_NAME, version: SERVER_VERSION });
   });
 
+  // The members list (name, joined, last day used) is updated at most once an hour per
+  // person, here rather than in a tool, so the reading tools change nothing.
+  const visits = new Map<string, number>();
+  const noteVisit = (userId: string, store: Store) => {
+    const now = Date.now();
+    if (now - (visits.get(userId) ?? 0) < 3_600_000) return;
+    if (visits.size >= 10_000) visits.clear();
+    visits.set(userId, now);
+    store.touchMember(null).catch(() => visits.delete(userId));
+  };
+
   const challenge = (res: Response, error?: "invalid_token") => {
     const parts = [`resource_metadata="${metadataUrl}"`];
     if (error) parts.unshift(`error="${error}"`);
@@ -63,7 +74,9 @@ export function createApp(cfg: AppConfig) {
     const person = await cfg.verify(token);
     if (!person) return challenge(res, "invalid_token");
 
-    const server = buildServer({ store: cfg.storeFor(person), guides: cfg.guides });
+    const store = cfg.storeFor(person);
+    noteVisit(person.userId, store);
+    const server = buildServer({ store, guides: cfg.guides });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       void transport.close();

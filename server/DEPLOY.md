@@ -22,7 +22,10 @@ These come from other phases of the plan (`docs/chezwoody-platform-plan.md`):
    (`(auth.jwt() ->> 'client_id') is null` on every finance table and the receipts bucket).
    **Don't turn on the OAuth server before this ships.** Without it, a token given to Claude for
    the coach could also read household finances.
-3. FamilyHub has the consent page at `/oauth/consent`.
+3. FamilyHub has the consent page at `/oauth/consent`. It must show the requesting client's
+   name and the host it redirects to, say that it can read and change the person's coaching
+   notes, and warn when the host isn't `claude.ai` or `claude.com`. Anyone can register a
+   client, so a fixed "Allow Claude?" screen would let a look-alike app collect health notes.
 4. `chezwoody.com/privacy` and `chezwoody.com/terms` exist. The info page links to them.
 
 ## 1. Google Cloud (once)
@@ -93,6 +96,8 @@ In GitHub: the repo's **Settings**, then **Secrets and variables**, then **Actio
 | `GCP_RUNTIME_SA` | `elite-coach-runtime@chezwoody-familyhub-8f39.iam.gserviceaccount.com` |
 | `SUPABASE_URL` | the project URL, `https://<ref>.supabase.co` (Supabase: Project Settings, Data API) |
 | `SUPABASE_PUBLISHABLE_KEY` | the publishable key (Project Settings, API Keys), or the legacy anon key. **Never the secret or service role key.** |
+| `SUPABASE_ASYMMETRIC_ONLY` | `true` once step 3.5 is done (refuses old-style tokens without asking Supabase); leave unset before |
+| `COACH_DOMAIN_LIVE` | `true` once step 4 is done, so each deploy also checks `coach.chezwoody.com` |
 
 The deploy job stays off until `GCP_PROJECT_ID` is set. After that, every merge to `main` that
 touches `server/` or the plugin deploys. To deploy without a change, run the workflow by hand
@@ -109,7 +114,8 @@ In FamilyHub's project:
    ```sql
    insert into coach.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
-4. **Invites.** One row per person allowed in (lower case):
+4. **Invites.** Invites trust confirmed emails, so keep Authentication, Sign In / Providers,
+   **Confirm email** on. One row per person allowed in (lower case):
    ```sql
    insert into coach.invites (email) values ('friend@example.com');
    ```
@@ -117,6 +123,7 @@ In FamilyHub's project:
    `update coach.settings set access = 'open';`
 5. **Signing keys (recommended).** Authentication, JWT Keys: move to asymmetric keys if the
    project still uses the legacy secret. The server then checks tokens without a network call.
+   Then set the `SUPABASE_ASYMMETRIC_ONLY` variable to `true`.
 6. **OAuth server.** Only after "Before you start", step 2. Authentication, OAuth Server: turn it
    on, set the Authorization Path to `/oauth/consent`, and turn on dynamic client registration
    (Claude registers itself).
@@ -126,7 +133,8 @@ In FamilyHub's project:
 1. Firebase console, Hosting, site `chezwoody-coach`, **Add custom domain**: `coach.chezwoody.com`.
 2. Add the records it shows at GoDaddy (DNS for chezwoody.com). Certificates can take up to a
    day; usually under an hour.
-3. Check: `https://coach.chezwoody.com/healthz` answers `{"ok":true,...}`, and
+3. Set the `COACH_DOMAIN_LIVE` variable to `true`.
+4. Check: `https://coach.chezwoody.com/healthz` answers `{"ok":true,...}`, and
    `https://coach.chezwoody.com/.well-known/oauth-protected-resource/mcp` names your Supabase
    project.
 

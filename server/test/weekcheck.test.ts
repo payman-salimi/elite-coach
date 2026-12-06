@@ -37,7 +37,13 @@ const cases: [string, (w: Week) => unknown][] = [
     return w;
   }],
   ["days not a list", (w) => ((w.training.days = { a: 1 }), w)],
-  ["NaN-free infinity", (w) => ((w.meals.targets.training_day.kcal = null), w)],
+  ["null target", (w) => ((w.meals.targets.training_day.kcal = null), w)],
+  ["null total", (w) => ((w.meals.days[0].totals.kcal = null), w)],
+  ["total as object", (w) => ((w.meals.days[0].totals.kcal = { a: 1 }), w)],
+  ["training_days with booleans and lists", (w) => ((w.training.training_days = [true, null, ["Mon"], { x: "y" }]), w)],
+  ["compact date", (w) => ((w.week.start = "20261207"), w)],
+  ["date as a number", (w) => ((w.training.days[0].date = 20261207), w)],
+  ["ISO week date", (w) => ((w.week.checkin = "2026-W50-1"), w)],
 ];
 
 function pythonCheck(weeks: unknown[]): string[][] {

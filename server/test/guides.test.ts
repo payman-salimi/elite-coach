@@ -15,9 +15,17 @@ describe("guides", () => {
   });
 
   it("rewrites plugin paths into guide topics", () => {
-    expect(rewritePaths("read `${CLAUDE_PLUGIN_ROOT}/skills/fat-loss/SKILL.md` now", null)).toBe('read `guide "fat-loss"` now');
-    expect(rewritePaths("see references/memory.md.", "coach")).toBe('see guide "coach/memory".');
-    expect(rewritePaths("| `S/powerlifting/SKILL.md` |", null, true)).toBe('| `guide "powerlifting"` |');
+    const known = new Set(guides.keys());
+    expect(rewritePaths("read `${CLAUDE_PLUGIN_ROOT}/skills/fat-loss/SKILL.md` now", { known })).toBe('read `guide "fat-loss"` now');
+    expect(rewritePaths("see references/memory.md.", { ownSkill: "coach", known })).toBe('see guide "coach/memory".');
+    expect(rewritePaths("| `S/powerlifting/SKILL.md` |", { isAgent: true, known })).toBe('| `guide "powerlifting"` |');
+    expect(rewritePaths("in `../../references/training-standards.md`", { ownSkill: "elite-athlete", known })).toBe(
+      'in `guide "references/training-standards"`',
+    );
+    expect(rewritePaths("is `skills/coach/references/widgets.md`.", { known })).toBe('is `guide "coach/widgets"`.');
+    expect(rewritePaths("its `references/intake-detail.md`", { isAgent: true, known })).toBe('its `guide "nutrition-intake/intake-detail"`');
+    expect(rewritePaths("(memory.md, section 2)", { known })).toBe('(guide "coach/memory", section 2)');
+    expect(rewritePaths("Read SKILL.md first", { known })).toBe("Read SKILL.md first");
   });
 
   it("loads every skill, the coach references and the agent briefs", () => {
@@ -32,7 +40,7 @@ describe("guides", () => {
   it("leaves no plugin path to a guide unrewritten, and every guide link resolves", () => {
     const broken: string[] = [];
     for (const g of guides.values()) {
-      for (const m of g.text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/[\w./-]+\.md/g)) broken.push(`${g.topic}: ${m[0]}`);
+      for (const m of g.text.matchAll(/[\w./${}-]*[\w-]+\.md\b/g)) if (m[0] !== "SKILL.md") broken.push(`${g.topic}: ${m[0]}`);
       for (const m of g.text.matchAll(/guide "([^"]+)"/g)) if (!guides.has(m[1])) broken.push(`${g.topic}: ${m[0]}`);
     }
     expect(broken).toEqual([]);

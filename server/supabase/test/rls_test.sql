@@ -44,6 +44,37 @@ do $$ begin
   raise notice 'ok: non-admin cannot change settings';
 end $$;
 
+-- A week near the server's 250 KB cap still fits the database check
+insert into coach.documents (id, kind, data)
+  select 'week-2026-12-07', 'week', jsonb_build_object('notes', jsonb_agg(repeat('x', 90) || g))
+  from generate_series(1, 2500) g;
+select pg_temp.expect(
+  (select octet_length(data::text) from coach.documents where id = 'week-2026-12-07') > 240000,
+  'a 240 KB week saves');
+
+-- Anonymous sign-in with an invited user's id doesn't count
+select set_config('request.jwt.claims', '{"is_anonymous": true}', false);
+select pg_temp.expect(not coach.has_access(), 'anonymous token has no access');
+select set_config('request.jwt.claims', '', false);
+
+-- Taken off the invite list: can't read, can still delete and leave
+reset role;
+delete from coach.invites where email = 'invited@x.test';
+set role authenticated;
+select pg_temp.expect((select count(*) from coach.documents) = 0, 'uninvited person reads nothing');
+select pg_temp.expect(coach.forget(array['week']) = 1, 'forget one kind deletes just that kind');
+select pg_temp.expect(coach.forget() = 1, 'forget everything deletes the rest');
+reset role;
+select pg_temp.expect(
+  (select count(*) from coach.documents where user_id = '00000000-0000-0000-0000-00000000000b') = 0,
+  'uninvited person deleted their own documents');
+select pg_temp.expect(
+  (select count(*) from coach.members where user_id = '00000000-0000-0000-0000-00000000000b') = 0,
+  'forget everything removed the members row');
+insert into coach.invites (email) values ('invited@x.test');
+insert into coach.members (user_id, display_name) values ('00000000-0000-0000-0000-00000000000b', 'Sam');
+set role authenticated;
+
 -- Stranger
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select pg_temp.expect(not coach.has_access(), 'stranger has no access');
@@ -77,6 +108,11 @@ select pg_temp.expect(coach.has_access(), 'open access lets anyone signed in');
 
 -- Signed out
 select pg_temp.as_user('');
+do $$ begin
+  perform coach.forget();
+  raise exception 'FAILED: signed-out forget ran';
+exception when insufficient_privilege then raise notice 'ok: signed-out forget refused';
+end $$;
 select pg_temp.expect(not coach.has_access(), 'signed out has no access');
 
 reset role;

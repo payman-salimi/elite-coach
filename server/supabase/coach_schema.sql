@@ -8,7 +8,8 @@
 -- Who can see what:
 --   * coach.documents: each person reads and writes only their own rows, from any token
 --     (a portal session or an OAuth token the person approved on the consent page), and
---     only while coach.has_access() says they are allowed in.
+--     only while coach.has_access() says they are allowed in. coach.forget() erases their
+--     own rows whether or not they are still allowed in.
 --   * coach.members: a person writes only their own row, through coach.touch_member();
 --     only admins read it. It holds a display name and dates, never health details.
 --   * coach.invites, coach.admins, coach.settings: admins only.
@@ -46,11 +47,13 @@ create table coach.documents (
   id text not null check (id ~ '^[a-z][a-z0-9-]{0,63}$'),
   kind text not null check (kind in
     ('profile', 'preferences', 'decisions', 'history', 'week', 'log', 'weigh_in', 'next')),
-  data jsonb not null default '{}'::jsonb check (pg_column_size(data) <= 262144),
+  -- The server caps a week at 250 KB of compact JSON; jsonb's text form is a little longer.
+  data jsonb not null default '{}'::jsonb check (octet_length(data::text) <= 400000),
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (user_id, id)
 );
-create index documents_user_kind on coach.documents (user_id, kind);
+create index documents_user_kind on coach.documents (user_id, kind, id);
 
 create function coach.is_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -58,9 +61,13 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Allowed in: an admin, anyone when access is open, or a confirmed email on the invite list.
+-- Anonymous sign-ins never count. The invite check relies on confirmed emails, so the
+-- project must keep "Confirm email" on.
 create function coach.has_access() returns boolean
 language sql stable security definer set search_path = '' as $$
-  select auth.uid() is not null and (
+  select auth.uid() is not null
+  and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+  and (
     exists (select 1 from coach.admins where user_id = auth.uid())
     or (select access from coach.settings) = 'open'
     or exists (
@@ -84,6 +91,26 @@ begin
   on conflict (user_id) do update
     set last_seen_at = now(),
         display_name = coalesce(excluded.display_name, coach.members.display_name);
+end;
+$$;
+
+-- Deletes the person's own documents of the given kinds, with or without access (someone
+-- taken off the invite list can still erase their data). With no kinds it deletes every
+-- document and their members row (name and dates) too. Returns how many documents went.
+create function coach.forget(kinds text[] default null) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first' using errcode = '42501';
+  end if;
+  delete from coach.documents
+  where user_id = auth.uid() and (kinds is null or kind = any (kinds));
+  get diagnostics n = row_count;
+  if kinds is null then
+    delete from coach.members where user_id = auth.uid();
+  end if;
+  return n;
 end;
 $$;
 
@@ -111,9 +138,15 @@ create policy invites_admin on coach.invites for all to authenticated
   using (coach.is_admin()) with check (coach.is_admin());
 create policy members_admin_read on coach.members for select to authenticated
   using (coach.is_admin());
-create policy documents_own on coach.documents for all to authenticated
+create policy documents_read on coach.documents for select to authenticated
+  using (user_id = auth.uid() and coach.has_access());
+create policy documents_insert on coach.documents for insert to authenticated
+  with check (user_id = auth.uid() and coach.has_access());
+create policy documents_update on coach.documents for update to authenticated
   using (user_id = auth.uid() and coach.has_access())
   with check (user_id = auth.uid() and coach.has_access());
+create policy documents_delete on coach.documents for delete to authenticated
+  using (user_id = auth.uid() and coach.has_access());
 
 revoke all on all tables in schema coach from public, anon, authenticated;
 revoke all on all functions in schema coach from public, anon;
@@ -121,7 +154,7 @@ grant select, insert, update, delete on coach.documents to authenticated;
 grant select on coach.members, coach.admins to authenticated;
 grant select, insert, delete on coach.invites to authenticated;
 grant select, update on coach.settings to authenticated;
-grant execute on function coach.has_access(), coach.is_admin(), coach.touch_member(text)
+grant execute on function coach.has_access(), coach.is_admin(), coach.touch_member(text), coach.forget(text[])
   to authenticated;
 
 -- The first admin is added by hand in the SQL editor:

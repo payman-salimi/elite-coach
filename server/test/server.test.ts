@@ -18,6 +18,7 @@ const stores = new Map<string, MemoryStore>();
 const people: Record<string, Person> = {
   "token-sam": { userId: "sam", token: "token-sam", clientId: "claude", expiresAt: 9e9 },
   "token-ali": { userId: "ali", token: "token-ali", clientId: "claude", expiresAt: 9e9 },
+  "token-zoe": { userId: "zoe", token: "token-zoe", clientId: "claude", expiresAt: 9e9 },
   "token-out": { userId: "out", token: "token-out", clientId: "claude", expiresAt: 9e9 },
 };
 const storeOf = (id: string) => {
@@ -197,6 +198,43 @@ describe("tools", () => {
     expect(r.isError).toBe(true);
     expect(r.text).toContain("invite list");
     expect((await call(c, "get_guide", { topic: "coach" })).isError).toBe(false);
+  });
+
+  it("lets someone taken off the invite list still forget everything", async () => {
+    const sam = await connect("token-sam");
+    await call(sam, "save_profile", { profile: { name: "Sam" } });
+    storeOf("sam").access = false;
+    expect((await call(sam, "get_memory")).isError).toBe(true);
+    const r = await call(sam, "forget", { scope: "everything", confirm: true });
+    expect(r.isError).toBe(false);
+    expect(storeOf("sam").docs.size).toBe(0);
+    expect(storeOf("sam").members).toEqual([]);
+  });
+
+  it("keeps same-day history in the order it was added", async () => {
+    const c = await connect();
+    for (const [type, summary] of [["checkin", "first"], ["note", "second"], ["checkin", "third"]]) {
+      await call(c, "add_history", { type, summary, date: "2026-12-06" });
+    }
+    for (let i = 0; i < 9; i++) await call(c, "add_history", { type: "note", summary: `note ${i}`, date: "2026-12-07" });
+    const h = (await call(c, "list_history", { limit: 4 })).json;
+    expect(h.total).toBe(12);
+    expect(h.entries.map((e: any) => e.summary)).toEqual(["note 5", "note 6", "note 7", "note 8"]);
+    const day = (await call(c, "list_history", { limit: 50 })).json.entries.slice(0, 3).map((e: any) => e.summary);
+    expect(day).toEqual(["first", "second", "third"]);
+  });
+
+  it("asks for the person's date instead of guessing it", async () => {
+    const c = await connect();
+    expect((await call(c, "log_weigh_in", { value: 70, unit: "kg" })).isError).toBe(true);
+    expect((await call(c, "add_history", { type: "note", summary: "hello" })).isError).toBe(true);
+  });
+
+  it("records a visit at most once an hour, outside the tools", async () => {
+    const c = await connect("token-zoe");
+    await call(c, "get_memory");
+    await call(c, "get_memory");
+    expect(storeOf("zoe").members).toHaveLength(1);
   });
 
   it("rejects bad dates and keys", async () => {
