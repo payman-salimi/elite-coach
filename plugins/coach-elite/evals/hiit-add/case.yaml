@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: hiit-add
+description: "hiit-add"
+runs: 1
+tags: [lens]
+execution:
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+  prompt: "Add some HIIT to my week, I want to get fitter."
+context:
+  scaffold_script: setup.sh

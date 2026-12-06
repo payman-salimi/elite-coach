@@ -17,7 +17,10 @@ one line that you need a few answers first, then start the intake.
 ## 2. Intake
 
 1. Launch `coach-intake` with `pass: questions` and anything the user already said. Do this
-   before writing anything else; the welcome and the first batch go out in the same reply.
+   before writing anything else. Then send one reply that opens with the welcome from section
+   1 (without "Ready?") and goes straight into the first batch. When the user asked for
+   something specific, the welcome is the one line from section 1 instead. Never send a new
+   user the batch with no opening at all.
 2. Ask the questions it returns. Intake is the one place that runs in **batches**: at most three
    messages, in the order the agent gives (about you and your health; training and goals; food
    and your kitchen). Acknowledge what you heard before the next batch.

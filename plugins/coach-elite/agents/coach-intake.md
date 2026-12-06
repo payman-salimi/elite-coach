@@ -43,6 +43,11 @@ Also read `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/memory.md` (the profile
       date, and any show, meet or race with its date and detail)
    3. Food and your kitchen (diet pattern, allergies, dislikes, cuisines, household, cooking time,
       prep day, budget)
+   Keep each batch to about 10 questions, not counting the PAR-Q: its seven questions are
+   always asked one by one, because each one is saved on its own. Combine other related
+   questions into one line (height and weight; a condition and its medication). Mark
+   nice-to-know extras (sleep, stress, past weight) `optional` in their batch rather than
+   adding a fourth round.
 4. If the user only asked for one plan, still ask the other side's essentials, but keep them to a
    few questions and mark the rest `optional`.
 5. Return `status: needs_answers` with the `questions`, each with a `batch` number, `options`
@@ -51,7 +56,8 @@ Also read `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/memory.md` (the profile
 ## Pass: record
 
 1. Build the profile from `inputs.answers` plus the existing profile, in the memory.md shape.
-   Never fill a field with a guess; leave it empty and list it in `questions`.
+   Never fill a field with a guess; leave it empty and list it in `questions`. The days they
+   said they can train go in `preferences.training_days`.
 2. Set the safety flags from safety-flags.md. A `stop` flag goes in `safety` with the plain
    reason and the holding plan from `client-intake` (walking and light mobility).
 3. Return:

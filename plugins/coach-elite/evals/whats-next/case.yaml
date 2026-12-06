@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: whats-next
+description: "whats-next"
+runs: 1
+tags: [routing]
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+  prompt: "What should I do next with my training and meals?"
+context:
+  scaffold_script: setup.sh

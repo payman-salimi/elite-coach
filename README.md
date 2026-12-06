@@ -9,8 +9,20 @@ Your personal coach for training and food. One coach runs your week: it learns y
 
 See `plugins/coach-elite/README.md` for details.
 
-### elite-coach and nutrition-coach (moved)
-Both are now part of coach-elite. These two plugins only point there and will be removed in the next release.
+### elite-coach and nutrition-coach (removed)
+Both were merged into coach-elite. If you had either installed, uninstall it and install coach-elite:
+
+```bash
+/plugin uninstall elite-coach@payman-plugins
+```
+
+```bash
+/plugin uninstall nutrition-coach@payman-plugins
+```
+
+```bash
+/plugin install coach-elite@payman-plugins
+```
 
 ## How to install a plugin from this marketplace
 

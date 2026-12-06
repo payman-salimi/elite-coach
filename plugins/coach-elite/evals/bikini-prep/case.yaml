@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: bikini-prep
+description: "bikini-prep"
+runs: 1
+tags: [lens]
+execution:
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+  prompt: "I'm doing my first bikini competition in 20 weeks. Can you coach my prep?"
+context:
+  scaffold_script: setup.sh
