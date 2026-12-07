@@ -1,6 +1,7 @@
 {
   "name": "coach-elite",
-  "version": "2.0.0",
+  "displayName": "Coach Elite",
+  "version": "2.0.1",
   "description": "Your personal coach for training and food. One coach runs your week: it learns your goals once, then builds a weekly workout plan and a weekly meal-prep plan, checks in every week to push, hold or deload, and reviews your lifting form from video. Specialist knowledge covers beginners, older adults, pregnancy and postpartum, knee surgery, common injuries, elite athletes, hypertrophy, fat loss, recomposition, HIIT and conditioning, physique show prep, powerlifting, running or cycling alongside lifting, home and minimal-equipment training, and Mediterranean, Persian, Indian, Asian and Italian cooking. Type /coach-elite:coach to start.",
   "author": {
     "name": "Payman Salimi"
@@ -15,5 +16,9 @@
     "weekly-plan",
     "coaching"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://chezwoody.com/coach",
+  "repository": "https://github.com/payman-salimi/elite-coach",
+  "privacyPolicyUrl": "https://chezwoody.com/privacy",
+  "icon": ".claude-plugin/icon.png"
 }

@@ -1,6 +1,6 @@
 # Nutrition principles
 
-A distilled summary of evidence-based nutrition principles and the U.S. Dietary Guidelines for Americans 2025-2030. Use this as the quick-reference layer; reach for the full DGA PDF in `references/` when you need the source material.
+A distilled summary of evidence-based nutrition principles and the U.S. Dietary Guidelines for Americans 2025-2030. Use this as the quick-reference layer; the full guidelines are at https://www.dietaryguidelines.gov when you need the source material.
 
 ## The five rules that govern almost everything
 
@@ -107,7 +107,7 @@ Coaches and meal plans are not substitutes for clinical care. Refer to a registe
 
 ## Sources
 
-- Dietary Guidelines for Americans 2025-2030 (`references/DGA26-30.pdf`)
+- Dietary Guidelines for Americans 2025-2030 (https://www.dietaryguidelines.gov)
 - USDA FoodData Central
 - Academy of Nutrition and Dietetics position statements
 - International Society of Sports Nutrition position stands on protein, energy intake, and exercise
