@@ -25,18 +25,18 @@ behind it is in [`docs/chezwoody-platform-plan.md`](../docs/chezwoody-platform-p
 
 ## Tools
 
-| Tool | Does | Hint |
+| Tool | Does | Hints |
 |---|---|---|
 | `get_guide` | One part of the method, or the topic list | read only |
 | `get_memory` | Profile, preferences, decisions, recent history, latest week, weigh-ins, Up next | read only |
 | `get_week` | One planned week and its ticks | read only |
 | `list_history` | History entries, filtered by type | read only |
-| `save_profile`, `save_preferences` | Merge or replace; a field sent as null is removed | write |
-| `add_decision`, `add_history` | Append; need the person's local date | write |
-| `remove_decision` | Remove one decision by its text | delete |
-| `save_week` | Checks the week (same rules as `build_week_page.py --check`), then saves | write |
-| `log_weigh_in`, `log_sets`, `set_next` | Weigh-ins (local date), ticked sets and groceries, Up next | write |
-| `forget` | Delete everything (with the members row) or one part, with `confirm: true`; works even after access is taken away | delete |
+| `save_profile`, `save_preferences` | Merge or replace; a field sent as null is removed | write, destructive |
+| `add_decision`, `add_history` | Append; need the person's local date | write, not destructive |
+| `remove_decision` | Remove one decision by its text | delete, destructive |
+| `save_week` | Checks the week (same rules as `build_week_page.py --check`), then saves | write, destructive |
+| `log_weigh_in`, `log_sets`, `set_next` | Weigh-ins (local date), ticked sets and groceries, Up next | write, destructive |
+| `forget` | Delete everything (with the members row) or one part, with `confirm: true`; works even after access is taken away | delete, destructive |
 
 The members list (name, joined, last day used) is updated by the HTTP layer at most once an
 hour per person, so the reading tools change nothing.
