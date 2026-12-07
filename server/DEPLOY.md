@@ -102,7 +102,11 @@ In GitHub: the repo's **Settings**, then **Secrets and variables**, then **Actio
 
 The deploy job stays off until `GCP_PROJECT_ID` is set. After that, every merge to `main` that
 touches `server/` or the plugin deploys. To deploy without a change, run the workflow by hand
-from the Actions tab.
+from the Actions tab. Set all the variables before `GCP_PROJECT_ID`: the job starts once that
+one exists and fails if the others are missing.
+
+Optional but cheap: in the repo's **Settings**, **Environments**, `production`, add yourself as
+a required reviewer. Each deploy then waits for your click.
 
 ## 3. Supabase
 
@@ -137,6 +141,14 @@ One extra step for this server:
 If Connect fails, check in this order: `/healthz`, the metadata address, the OAuth server
 settings, then the Cloud Run logs (`gcloud run services logs read elite-coach-mcp --region us-central1`).
 The server logs failures without anyone's coaching data.
+
+If the workflow's Hosting step fails with a `serviceusage` permission error, give the deploy
+account one more role and run the workflow again:
+
+```bash
+gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY_SA" \
+  --role=roles/serviceusage.serviceUsageConsumer
+```
 
 ## Costs
 

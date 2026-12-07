@@ -16,7 +16,8 @@ connector at `coach.chezwoody.com/mcp` and can be listed in Claude's directory.
 Everything sits in the existing GCP project `chezwoody-familyhub-8f39`. DNS stays on GoDaddy; the
 owner adds the records Firebase shows.
 
-As of 2026-12-06, `chezwoody.com` serves FamilyHub from App Hosting and `www` redirects to it.
+As of 2026-12-07, `chezwoody.com` still serves FamilyHub from App Hosting and `www` redirects to
+it. `portal` and `coach` have no DNS records yet.
 
 ## Accounts and sign-in
 
@@ -63,7 +64,8 @@ FamilyHub's migrations so that repo stays the one owner of the database's histor
 - `coach.admins`: who can manage invites and see the People list.
 - `coach.members`: name, joined day, last day used. Only admins read it, matching the Phase 4
   rule that the admin never sees anyone's health details.
-- Access mode is a row in `coach.settings`: `invite` (start) or `open` (for a public listing).
+- Access mode is a row in `coach.settings`: `invite` or `open`. It stays `invite` when the
+  connector is listed (decided 2026-12-07).
 - `coach.forget()` erases a person's rows (and, for everything, their members row) even after
   they lose access.
 
@@ -74,16 +76,19 @@ The schema must be added to Supabase's exposed API schemas.
 - Node 22 and TypeScript, the official MCP SDK, Streamable HTTP without sessions, answering in
   plain JSON (Firebase Hosting buffers responses, so no event streams).
 - Server instructions carry the coach's core rules; the tools carry the rest.
-- Tools, each with a title and marked read-only or as changing data:
+- 14 tools, each with a title and all four hints (a test pins the list):
   - `get_guide`: the coach's method for any specialty, from the plugin's skills and references,
     bundled at build time.
-  - `get_memory`, `get_week`, `list_history`: read.
-  - `save_profile`, `save_preferences`, `add_decision`, `add_history`, `save_week`,
-    `log_weigh_in`, `log_sets`, `set_next`: write.
-  - `forget`: delete, with a confirm flag.
+  - `get_memory`, `get_week`, `list_history`: read only.
+  - `add_decision`, `add_history`: write, but only add.
+  - `save_profile`, `save_preferences`, `save_week`, `log_weigh_in`, `log_sets`, `set_next`:
+    write, and marked destructive because they can overwrite or remove saved data.
+  - `remove_decision`, and `forget` with a confirm flag: delete.
 - `GET /.well-known/oauth-protected-resource/mcp` tells Claude where to sign in; a request with
   no valid token gets a 401 that points there.
-- Later: the week page shown inside Claude's chat (MCP Apps).
+- Later: the week page shown inside Claude's chat (MCP Apps), and week pages in connector mode
+  that save ticks through the artifact `mcp` capability. Today those ticks stay in the browser,
+  and the coach records what the person reports with `log_sets`.
 
 ## Phases
 

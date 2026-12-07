@@ -42,7 +42,7 @@ other subagents in Claude Code. It is the only part that launches agents.
 | 4. Users | Invites, the admin role, the privacy rules | Done (merged) |
 | 5. Weekly loop | Scheduled check-in and planning, the orchestrator's next actions on a schedule | Done (merged) |
 | 6. More specialties | Five new lenses: `hiit-conditioning`, `bodybuilding-prep`, `powerlifting`, `endurance-hybrid`, `home-minimal-equipment`; a dated event on the goal | Done (merged) |
-| 7. Polish and launch | Evals that run with `claude plugin eval`, fixes from them, the old plugins removed, a changelog, 1.0.0 | Done, waiting for review |
+| 7. Polish and launch | Evals that run with `claude plugin eval`, fixes from them, the old plugins removed, a changelog, 1.0.0 | Done (merged). 2.0 and 2.0.1 followed; see the CHANGELOG and `chezwoody-platform-plan.md` |
 
 ## Phase 1 notes
 

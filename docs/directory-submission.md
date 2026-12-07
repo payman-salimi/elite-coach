@@ -29,13 +29,14 @@ is listed.
    `docs/MARKETING_SITE.md`, When Elite Coach opens).
 4. **Supabase is on a paid plan.** A free project pauses after a week without use, which takes
    the connector down for everyone.
-5. **Decide who can use it.** While `coach.settings.access` is `invite`, anyone who finds the
-   listing can connect but gets "This account isn't on the Elite Coach invite list yet". That
-   is allowed (the listing says so under what users need), but a public listing usually means
-   `update coach.settings set access = 'open';`. Your call; the copy below covers both.
-6. **The repo is public** before the plugin listing goes live (it can stay private while the
-   portal validates it, with the Claude GitHub App installed).
-7. **A support inbox that is read.** `support@chezwoody.com` forwards through ImprovMX.
+5. **Who can use it: invite-only (decided 2026-12-07).** `coach.settings.access` stays
+   `invite`. Anyone who finds the listing can connect but gets "This account isn't on the
+   Elite Coach invite list yet". That is allowed, and the listing says so under what users
+   need. Use the invite-only lines in the copy below. Opening later is
+   `update coach.settings set access = 'open';` plus removing those lines.
+6. **The repo is public.** It has been since 2026-12-07.
+7. **A support inbox that is read.** `support@chezwoody.com` forwards through ImprovMX, and
+   the owner reads it, including during review.
 
 ## The connector
 
