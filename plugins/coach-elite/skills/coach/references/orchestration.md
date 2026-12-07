@@ -103,7 +103,7 @@ door.
 
 | Change | Approval |
 |---|---|
-| First save of a profile | Ask once: "Want me to remember this so you never repeat it?" Save only on yes, and store the answer as a preference. |
+| First save of a profile | Ask once: "Want me to remember this so you never repeat it?" With the Elite Coach connector, add where it is saved and what the coach's owner sees (memory.md, **People** under the connector). Save only on yes, and store the answer as a preference. |
 | Later memory updates (history, plan versions) | Saved automatically once the user said yes to remembering. Say it in one short line ("Saved to your history."). |
 | Health details (injuries, conditions, pregnancy, medication) | Always shown back for a yes before they are saved, even when remembering is on. |
 | A `stop` safety item | Blocks delivery of the plan. Show the safety message and the holding plan instead. |

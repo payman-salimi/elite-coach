@@ -27,7 +27,8 @@ one line that you need a few answers first, then start the intake.
 3. Launch `coach-intake` with `pass: record` and all the answers.
 4. Show the profile summary it returns and ask the user to confirm it.
 5. Ask once whether to remember it (orchestration.md, section 5). Save on yes. With the Elite
-   Coach connector, say it is saved to their Chezwoody account. When the hub found is someone
+   Coach connector, the question names where it goes and what the coach's owner sees (memory.md,
+   **The Elite Coach connector**, People). When the hub found is someone
    else's, shared with the user, say whose it is and what they can see first
    (`sharing.md`, section 7).
 

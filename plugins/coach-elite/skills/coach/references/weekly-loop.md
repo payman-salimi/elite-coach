@@ -12,7 +12,7 @@ for `/coach-elite:coach schedule`, `/coach-elite:coach weekly`, and the close-ou
 3. The scheduled run
 4. After the user answers
 5. Changing or stopping it
-6. Up next on the hub
+6. Up next
 7. Rules
 
 ## 1. The offer
@@ -44,7 +44,9 @@ offered again; the user can still ask for it.
    user can set it up from the Claude app instead.
    Each run must also reach the user's memory. When the tool takes a list of connectors for its
    runs, include the Elite Coach connector, or for a hub the one that holds the artifact tools
-   this session used. If the tool says its runs will have no connectors, or can't reach that
+   this session used. The connector this plugin adds in Claude Code is not one the Claude app's
+   scheduled tasks can use: if the user hasn't added Elite Coach
+   (`https://coach.chezwoody.com/mcp`) in Claude's settings, Connectors, tell them to, first. If the tool says its runs will have no connectors, or can't reach that
    memory, don't confirm the check-in: tell the user it can't read their coaching yet and how
    to fix it, or delete the task.
 3. **Create it** as a weekly task:
@@ -54,9 +56,10 @@ offered again; the user can still ask for it.
      4:52 pm), but never across midnight: leave 12:00 am as it is. Tell the user the exact time.
    - If the tool takes only UTC, convert the time and tell the user it moves by an hour when
      the clocks change, so they can ask you to adjust it.
-   - Each run starts fresh, so the prompt must stand alone:
-     `Coach Elite weekly check-in. Run /coach-elite:coach weekly.` With a hub, add
-     ` My Coach Hub: <hub_url>.`
+   - Each run starts fresh, so the prompt must stand alone. With the connector, so it works with
+     or without the plugin:
+     `Coach Elite weekly check-in. Use the Elite Coach connector: read get_guide "coach/weekly-loop" and follow section 3.`
+     With a hub: `Coach Elite weekly check-in. Run /coach-elite:coach weekly. My Coach Hub: <hub_url>.`
    - Nothing about the user's health, goals, weight or plans goes in the name or the prompt.
 4. **Save** in preferences:
 
@@ -70,7 +73,7 @@ offered again; the user can still ask for it.
    ```
 
    Write `day` as `Mon` to `Sun` and `time` as 24-hour `HH:MM`, exactly as the tool was set
-   (after any move earlier), so the hub shows the real time.
+   (after any move earlier), so Up next shows the real time.
 
 5. **Confirm** in one line: "Done. I'll check in every Sunday at 4:52 pm, starting December 13."
 
@@ -96,7 +99,8 @@ it can without the user, then asks once.
    that was missed is not asked about again: mention it in one line at most.
 6. **Post one message**, in plain English, and stop:
    - one line on the week from the log ("You ticked 4 of 4 sessions, 52 of 58 sets, and your
-     weight is down 0.4 kg since Monday."),
+     weight is down 0.4 kg since Monday."). With the connector, when nothing was logged, leave
+     the ticks out and ask how many sessions they did instead,
    - the questions, all in one round, with the answer options when they are choices,
    - one line on what happens next ("Answer when you're ready and I'll build next week from it.").
 7. **If the check-in isn't due** (it was done earlier, or no planned week has reached its
@@ -139,7 +143,7 @@ can't do, such as the schedule offer when it can't create lasting tasks.
 kind: next
 made_at: 2026-12-13T21:52:00Z
 week_start: 2026-12-14            # the week these actions are for
-items:                            # at most 3, in order
+items:                            # up to 3, in order (the connector takes up to 5)
   - action: "Answer this week's check-in"
     why: "Your Sunday check-in is ready."
     when: 2026-12-13
@@ -149,6 +153,9 @@ Keep it current: at the close-out of any run that finishes one of these actions 
 recorded, a plan delivered), write `next` again with what's left and a new `made_at`, or delete
 it when nothing is left (`set_next` with an empty list). Otherwise Up next keeps showing work that
 is already done.
+
+With the connector, the input is `week_start` and `items`; `kind` and `made_at` are set by the
+server. There is no box to show them: give them when the user asks what's next.
 
 The hub shows them in an **Up next** box under the week board, with the weekly check-in time
 from `checkin_schedule` when it is on. Keep `action` and `why` short and free of health details:

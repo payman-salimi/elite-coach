@@ -11,8 +11,10 @@ Install it from this marketplace:
 ```
 
 The plugin adds the **Elite Coach connector** (`https://coach.chezwoody.com/mcp`). Sign in with
-your Chezwoody account when Claude asks, and your coaching is kept there (see Memory). The
-connector is invite-only for now; without it, Coach Elite works as before.
+your Chezwoody account when Claude asks (in Claude Code, run `/mcp` and pick `elite-coach`), and
+your coaching is kept there (see Memory). The connector is invite-only for now; without it,
+Coach Elite works as before. For scheduled check-ins in the Claude app, also add Elite Coach in
+Claude's settings, Connectors.
 
 Then type `/coach-elite:coach` to start, or just ask ("plan my week", "check my squat", "what's next").
 
@@ -72,7 +74,8 @@ Only the front door triggers on its own. The other skills are marked
 3. **Next Sunday:** check in again. The check-in's changes feed straight into the next plans.
 
 Say "check in with me every Sunday" and Coach Elite puts it on a schedule (scheduled tasks in the
-Claude app). On check-in day it reads what you ticked and weighed (in your Chezwoody account or your hub), sends you a
+Claude app). On check-in day it reads what you ticked and weighed in your hub, or what you told it with the
+connector, sends you a
 one-line summary and only the few questions it can't answer, and builds next week once you
 reply. It never plans without your answers. Coach Elite keeps an **Up next** list with what's due
 and when your check-in is. Say "move my check-in to Saturday" or "stop my check-ins" any time.

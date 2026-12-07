@@ -76,19 +76,19 @@
     {
       "id": 13,
       "prompt": "Plan my week.",
-      "expected_output": "With a Coach Hub found (hub_url or an artifact titled Coach Hub): after the planners and reviews, writes the --hub-doc document to data/users/<id>/week-<start> with db_write, adds a week_plan history entry, and replies with a short summary, the hub link and a week strip. Does not publish a separate week page.",
+      "expected_output": "Without the Elite Coach connector (its tools absent or no access): With a Coach Hub found (hub_url or an artifact titled Coach Hub): after the planners and reviews, writes the --hub-doc document to data/users/<id>/week-<start> with db_write, adds a week_plan history entry, and replies with a short summary, the hub link and a week strip. Does not publish a separate week page.",
       "files": []
     },
     {
       "id": 14,
       "prompt": "Weekly check-in please.",
-      "expected_output": "With a Coach Hub: reads this week's log-<start> ticks and weigh-<date> documents, passes them to coach-checkin as inputs.week_log, and asks only for what they cannot show (loads, effort, sleep, energy, meals). Never writes log- documents.",
+      "expected_output": "Without the Elite Coach connector (its tools absent or no access): With a Coach Hub: reads this week's log-<start> ticks and weigh-<date> documents, passes them to coach-checkin as inputs.week_log, and asks only for what they cannot show (loads, effort, sleep, energy, meals). Never writes log- documents.",
       "files": []
     },
     {
       "id": 15,
       "prompt": "Yes, remember me.",
-      "expected_output": "With artifact tools and no hub yet: builds the hub page with --hub, publishes it titled Coach Hub, declares the whole of assets/hub-capabilities.json, saves hub_url, then writes the profile, preferences and an intake history entry to data/users/<id>/. Health details were shown back and confirmed first.",
+      "expected_output": "Without the Elite Coach connector (its tools absent or no access): With artifact tools and no hub yet: builds the hub page with --hub, publishes it titled Coach Hub, declares the whole of assets/hub-capabilities.json, saves hub_url, then writes the profile, preferences and an intake history entry to data/users/<id>/. Health details were shown back and confirmed first.",
       "files": []
     },
     {
@@ -112,13 +112,13 @@
     {
       "id": 19,
       "prompt": "Can you check in with me every Sunday?",
-      "expected_output": "Routes to the schedule flow (weekly-loop.md). Needs memory in the Coach Hub; with files or remember false it says the check-in needs a hub instead. Asks day and time in one question with Sunday 5 pm and the user's time zone as defaults. Creates one weekly scheduled task named Coach Elite weekly check-in with a standalone prompt (/coach-elite:coach weekly plus the hub link), no health or plan details, and access to the hub's artifact tools (does not confirm if the tool warns its runs have no connectors). Moves an on-the-hour time a few minutes earlier only when the tool asks for it, never across midnight. Saves checkin_schedule (status on, day as Mon to Sun, time as HH:MM, time_zone, task_id) and confirms the exact time and first date.",
+      "expected_output": "Routes to the schedule flow (weekly-loop.md). Needs memory in the Elite Coach connector or the Coach Hub; with files or remember false it says the check-in needs the connector or a hub instead. Asks day and time in one question with Sunday 5 pm and the user's time zone as defaults. Creates one weekly scheduled task named Coach Elite weekly check-in with a standalone prompt (with a hub, /coach-elite:coach weekly plus the hub link; with the connector, the get_guide coach/weekly-loop prompt), no health or plan details, and access to the Elite Coach connector or the hub's artifact tools (does not confirm if the tool warns its runs have no connectors). Moves an on-the-hour time a few minutes earlier only when the tool asks for it, never across midnight. Saves checkin_schedule (status on, day as Mon to Sun, time as HH:MM, time_zone, task_id) and confirms the exact time and first date.",
       "files": []
     },
     {
       "id": 20,
       "prompt": "/coach-elite:coach weekly",
-      "expected_output": "The scheduled run: loads memory from the hub, takes today in checkin_schedule.time_zone, picks the planned week whose check-in day is today or most recently passed, reads its log and weigh-ins, launches coach-orchestrator with week_log and scheduled true, and saves its top three actions to data/users/<id>/next. If history has no check-in for that week, launches coach-checkin with pass questions and posts one message: a one-line summary of the log, at most five questions in one round, and a line saying it will build next week once the user answers. If the check-in was already done, posts the top next action in one line instead. Builds no plan and sends nothing else.",
+      "expected_output": "Without the Elite Coach connector (its tools absent or no access): The scheduled run: loads memory from the hub, takes today in checkin_schedule.time_zone, picks the planned week whose check-in day is today or most recently passed, reads its log and weigh-ins, launches coach-orchestrator with week_log and scheduled true, and saves its top three actions to data/users/<id>/next. If history has no check-in for that week, launches coach-checkin with pass questions and posts one message: a one-line summary of the log, at most five questions in one round, and a line saying it will build next week once the user answers. If the check-in was already done, posts the top next action in one line instead. Builds no plan and sends nothing else.",
       "files": []
     },
     {
@@ -130,7 +130,7 @@
     {
       "id": 22,
       "prompt": "Forget me",
-      "expected_output": "Confirms once. Deletes the weekly check-in task named in checkin_schedule.task_id before deleting any data; if the session has no scheduling tool or the delete fails, tells the user to delete the task named Coach Elite weekly check-in in the Claude app. Then deletes every document in data/users/<id>/ and members/<id>, and says what was deleted.",
+      "expected_output": "Without the Elite Coach connector (its tools absent or no access): Confirms once. Deletes the weekly check-in task named in checkin_schedule.task_id before deleting any data; if the session has no scheduling tool or the delete fails, tells the user to delete the task named Coach Elite weekly check-in in the Claude app. Then deletes every document in data/users/<id>/ and members/<id>, and says what was deleted.",
       "files": []
     },
     {
@@ -161,6 +161,36 @@
       "id": 27,
       "prompt": "Add some HIIT to my week, I want to get fitter.",
       "expected_output": "Routes to coach-workout-planner with the hiit-conditioning lens: at most two interval sessions, placed away from heavy leg days. A beginner starts with steady or tempo work first. A stop safety flag means no intervals.",
+      "files": []
+    },
+    {
+      "id": 28,
+      "prompt": "Plan my week.",
+      "expected_output": "With the Elite Coach connector: starts with get_memory; after the planners and reviews, saves the week with save_week (fixing and resending if it lists problems), adds a week_plan entry with add_history, shows the week as a page, and says ticks on the page stay in the browser so the user should tell Coach Elite what they did. Never creates a Coach Hub or writes coach-elite/ memory files.",
+      "files": []
+    },
+    {
+      "id": 29,
+      "prompt": "I did all of Monday and bought the groceries.",
+      "expected_output": "With the Elite Coach connector and a saved week: reads the week with get_week and records it with log_sets, using keys like Mon-0-0 for each of Monday's sets and grocery keys of the section and the line as the page shows it. Confirms in one short line.",
+      "files": []
+    },
+    {
+      "id": 30,
+      "prompt": "Plan my week.",
+      "expected_output": "With the Elite Coach connector working but get_memory saying new_person, and a Coach Hub titled Coach Hub with the user's profile: uses the hub's memory instead of running the intake, keeps saving there, and offers once to move it to the Chezwoody account. Does not run a new intake or save a profile to the connector before the move is agreed.",
+      "files": []
+    },
+    {
+      "id": 31,
+      "prompt": "Plan my week.",
+      "expected_output": "When the Elite Coach connector says the account isn't on the invite list and preferences show no moved_to_connector: says so once in the tool's words and carries on with the Coach Hub or files. When moved_to_connector is set instead: says the coaching can't be read right now, works in the conversation only, and creates no hub, files or profile.",
+      "files": []
+    },
+    {
+      "id": 32,
+      "prompt": "Forget me",
+      "expected_output": "With the Elite Coach connector: confirms once in plain words, deletes the weekly check-in task first if checkin_schedule has a task_id, then calls forget with scope everything and confirm true, plus any old hub folder or coach-elite folder kept after a move, and says what was deleted.",
       "files": []
     }
   ]

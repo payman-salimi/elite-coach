@@ -89,7 +89,8 @@ memory across two stores.
 
 1. **The Elite Coach connector** (preferred). Memory kept in the person's Chezwoody account at
    `coach.chezwoody.com`, through the connector's tools. It works in every Claude app and in
-   scheduled runs, and nothing about the person is kept in a page or a file.
+   scheduled runs. Week pages, exports and the week data file still land where `SKILL.md` and
+   `orchestration.md` (section 5) say; the memory itself is kept only in the account.
 2. **The Coach Hub**. One artifact page with a database, where each person's memory, weeks,
    ticks and weigh-ins sit in their own private folder.
 3. **Files** in the working directory, when there are no artifact database tools (for example
@@ -98,19 +99,31 @@ memory across two stores.
 
 ### The Elite Coach connector
 
-**Is it there?** The session has the connector when it has its tools: `get_memory`,
-`save_profile`, `save_week` and the rest below, usually with a prefix such as
-`mcp__plugin_coach-elite_elite-coach__` (from this plugin) or the name the person gave the
-connector in Claude's settings. This plugin adds it on its own, at
-`https://coach.chezwoody.com/mcp`; the first call may ask the person to sign in with their
-Chezwoody account.
+**Is it there?** The session has the connector when it has this server's tools: `get_memory`,
+`save_profile`, `save_week` and the rest below, under the `elite-coach` server, with a prefix
+such as `mcp__plugin_coach-elite_elite-coach__` (from this plugin) or the name the person gave
+the connector in Claude's settings. A tool called `get_memory` from another server is not it.
+This plugin adds it on its own, at `https://coach.chezwoody.com/mcp`. In Claude Code it may be
+listed as needing sign-in, with no tools yet: tell the person once to run `/mcp`, pick
+`elite-coach` and sign in with their Chezwoody account. In the Claude apps, the first call
+asks them to sign in.
 
 **Signing in and access.** If a tool answers that the account isn't on the invite list, or that
-it doesn't have access, say so in one line, in the tool's own words, and carry on with the next
-store in the list above for this conversation. Don't ask again in the same conversation. If the
-connector can't be reached at all, or asks to sign in and the person doesn't, do the same.
+it doesn't have access, say so in one line, in the tool's own words. If the connector can't be
+reached at all, or asks to sign in and the person doesn't, do the same. Don't ask again in the
+same conversation. Then:
 
-**Read** with one `get_memory` call at the start of every run. It returns `new_person`, the
+- If the person has used the connector before (preferences in the hub or files say
+  `moved_to_connector`, or they say so), their memory is in the account: work in the
+  conversation only, say their coaching can't be read or saved right now, and never create a
+  hub, files or a new profile in this run.
+- Otherwise carry on with the next store in the list above, for this conversation.
+
+**Read** with one `get_memory` call at the start of every run. If it says `new_person`, look
+for memory in the other stores before any intake: run steps 1 and 2 of **Find the hub** (never step 3:
+don't create one) and look for a `coach-elite/<name>/` folder, unless the session has neither the artifact tools nor files. If
+either holds memory, use it for this run, keep saving there, and offer the move (**Move to the
+connector**). Only when neither does is this a new person. `get_memory` returns `new_person`, the
 profile, preferences, decisions, recent history (newest last), the latest week's dates,
 `weeks_saved`, recent weigh-ins and `up_next`. Read a whole week, with what was ticked, with
 `get_week` (its `start`, or none for the latest), and older history with `list_history`.
@@ -120,30 +133,40 @@ asks for one (preferences hold their time zone; ask for their city if it's missi
 
 | Section | Tool |
 |---|---|
-| Profile | `save_profile` (merges by default; a field sent as `null` is removed). Set `updated_on`. |
-| Preferences | `save_preferences`, the same way |
+| Profile | `save_profile`. It merges top-level fields only: a field you send replaces that whole field, and a field sent as `null` is removed. Send an object field (`goal`, `macros`, `cooking`, `injuries`) whole, with every key it keeps, never just the key that changed. Set `updated_on`. |
+| Preferences | `save_preferences`, the same way: change `checkin_schedule` by sending all of it (`status`, `day`, `time`, `time_zone`, `task_id`), or the task id is lost |
 | Decisions | `add_decision`; `remove_decision` with the exact text to drop one |
-| History | `add_history`, one entry per event, in the History shape above |
+| History | `add_history` with `type`, `summary`, `date` and `week_start`, one entry per event (the History shape above without `file`) |
 | A planned week | `save_week` with the week data (`week-data.md`). It checks the week the way `build_week_page.py --check` does and saves only when it passes: fix what it lists and send it again. |
 | Weigh-ins | `log_weigh_in` (a second one on the same day replaces the first) |
-| Ticks | `log_sets`, when the person tells you what they did ("I did all of Monday", "bought the groceries"). Keys as in the `log-` row of the Coach Hub table below. |
-| Up next | `set_next` (`weekly-loop.md`, section 6) |
+| Ticks | `log_sets`, when the person tells you what they did ("I did all of Monday", "bought the groceries"). Keys as in the `log-` row of the Coach Hub table below; a grocery key is the section and the line exactly as the page shows it, such as `Produce\|Spinach, 300 g`. |
+| Up next | `set_next` with `week_start` and `items` (`action`, `why`, `when`); the server sets the time (`weekly-loop.md`, section 6) |
 | Forget | `forget` with a `scope` and `confirm: true`, after the person said yes (**Rules** below) |
 
 **Week log for check-ins.** Before launching `coach-checkin`, read the week under review with
 `get_week` and take the weigh-ins from `get_memory`. Pass them as `inputs.week_log`, in the same
-shape as with a hub. Ticks only reach the connector through `log_sets`, so the log may be empty:
-then ask for sessions done along with what the log can never hold.
+shape as with a hub. Ticks on a week page never reach the connector, only what is logged with `log_sets` and
+`log_weigh_in`, so the log may be empty or partial: then ask for sessions done along with what
+the log can never hold, and never report an empty log as nothing done.
 
 **Move to the connector.** If the person has memory in a Coach Hub or in a `coach-elite/<name>/`
-folder and the connector now works for them, offer once to move it. Copy the profile,
-preferences, decisions, history, weeks (`save_week` for each, newest four is enough) and
-weigh-ins; read it back with `get_memory`; then ask before deleting the old copy. Until it is
-moved, keep using the old store, so nothing is split. Save `moved_to_connector: <date>` in
-preferences once done, and on a no save `connector_offer: declined`, so you don't offer again.
+folder and the connector now works for them, offer once to move it. Say first where it goes
+(**People** below). Copy everything: the profile, preferences, decisions, history, every week
+(`save_week` for each), each week's ticks (`log_sets` from its `log-<start>`), weigh-ins and Up
+next. Read it back with `get_memory` and `list_history` and check the counts match. Then ask
+before deleting the old copy, and say what that means: only the person's own folder
+(`data/users/<id>/` and their `members/<id>` in a hub, or their `coach-elite/<name>/` folder).
+Never delete the hub page: other people's coaching may be in it. Until the copy is checked,
+keep using the old store, so nothing is split. Save `moved_to_connector: <date>` in preferences
+in both places once done (the old copy's, if kept, so a later run knows to stop using it), and
+on a no save `connector_offer: declined`, so you don't offer again.
 
 **People.** With the connector, everyone signs in with their own Chezwoody account, and each
-person reaches only their own coaching. Access is by invitation from the coach's owner, outside
+person reaches only their own coaching. The coach's owner (who runs coach.chezwoody.com) sees a
+members list with each person's name, the day they joined and the last day they used it, never
+their coaching. Before the first save, say so in one line: "I'll save this to your Chezwoody
+account at coach.chezwoody.com. The coach's owner sees only your name and when you joined and
+last used it." Access is by invitation from the coach's owner, outside
 Claude: nobody invites or removes people from a chat (`sharing.md` is for Coach Hubs).
 
 ### The Coach Hub
@@ -192,7 +215,7 @@ built-in Artifact tool with its database actions (`ArtifactData`). Both act as t
 | `decisions` | decisions | `items`: the decisions above |
 | `h-<date>-<short name>` | history | One history entry: `kind: history`, `date`, `type` (week_plan, workout_plan, meal_plan, checkin, form_review, intake, note), `week_start`, `summary`. The History section's YAML above is the same entry plus `kind`; without `kind: history` the page doesn't show it |
 | `week-<start>` | week | One planned week: `start`, `end`, `saved_at`, `data` (the week data, `week-data.md`) |
-| `log-<start>` | log | Written by the page: `sets` ticked, keyed `<Day>-<exercise index>-<set index>` (both counted from 0, so `Mon-0-2` is the third set of Monday's first exercise); `grocery` ticked, keyed `<section>\|<item>` |
+| `log-<start>` | log | Written by the page: `sets` ticked, keyed `<Day>-<exercise index>-<set index>` (both counted from 0, so `Mon-0-2` is the third set of Monday's first exercise); `grocery` ticked, keyed `<section>\|<line>`, the line as the page shows it (`<item>, <qty>` when there is a quantity) |
 | `weigh-<date>` | weigh_in | Written by the page or by Claude: `date`, `value`, `unit`, `source` |
 | `next` | next | The orchestrator's latest actions, replaced each run: `made_at`, `week_start`, `items` (`action`, `why`, `when`). The hub shows them as Up next (`weekly-loop.md`, section 6) |
 
@@ -248,7 +271,8 @@ coach-elite/<name>/
 - **Show:** `/coach-elite:coach profile` shows the four sections in plain words, never the raw
   files.
 - **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's memory and says
-  what was deleted. With the connector that is `forget` with `scope: everything`; in the hub,
+  what was deleted. With the connector that is `forget` with `scope: everything`, and also any old hub folder or
+files copy kept after a move (**Move to the connector**); in the hub,
   every document in `data/users/<id>/` and their `members/<id>`; in files, the user's folder. Delete a weekly check-in task first, while
   `checkin_schedule.task_id` still exists (`weekly-loop.md`, section 5). If this session has no
   scheduling tool or the delete fails, tell the user the task's name ("Coach Elite weekly
