@@ -2,9 +2,9 @@
 
 What Coach Elite remembers about a user, where it lives, and the rules for reading and writing it.
 
-The shape below is fixed. It is stored in the **Coach Hub** when the session can reach it, and
-in files otherwise. Agents never see the difference because they only receive memory through
-the launch block.
+The shape below is fixed. It is stored by the **Elite Coach connector** when the session has
+it, in the **Coach Hub** when it doesn't but can reach the hub, and in files otherwise. Agents
+never see the difference because they only receive memory through the launch block.
 
 ## The four sections
 
@@ -84,13 +84,67 @@ Standing choices that every future plan must respect. Each one has the date and 
 
 ## Where memory lives
 
-Use the first of these the session can reach.
+Use the first of these the session can reach, and only that one: never split one person's
+memory across two stores.
 
-1. **The Coach Hub** (preferred). One artifact page with a database, where each person's memory,
-   weeks, ticks and weigh-ins sit in their own private folder.
-2. **Files** in the working directory, when there are no artifact database tools (for example
+1. **The Elite Coach connector** (preferred). Memory kept in the person's Chezwoody account at
+   `coach.chezwoody.com`, through the connector's tools. It works in every Claude app and in
+   scheduled runs, and nothing about the person is kept in a page or a file.
+2. **The Coach Hub**. One artifact page with a database, where each person's memory, weeks,
+   ticks and weigh-ins sit in their own private folder.
+3. **Files** in the working directory, when there are no artifact database tools (for example
    Claude Code on a computer without the claude.ai connectors).
-3. **The conversation only**, when neither works. Say once that it will not carry over.
+4. **The conversation only**, when none of these works. Say once that it will not carry over.
+
+### The Elite Coach connector
+
+**Is it there?** The session has the connector when it has its tools: `get_memory`,
+`save_profile`, `save_week` and the rest below, usually with a prefix such as
+`mcp__plugin_coach-elite_elite-coach__` (from this plugin) or the name the person gave the
+connector in Claude's settings. This plugin adds it on its own, at
+`https://coach.chezwoody.com/mcp`; the first call may ask the person to sign in with their
+Chezwoody account.
+
+**Signing in and access.** If a tool answers that the account isn't on the invite list, or that
+it doesn't have access, say so in one line, in the tool's own words, and carry on with the next
+store in the list above for this conversation. Don't ask again in the same conversation. If the
+connector can't be reached at all, or asks to sign in and the person doesn't, do the same.
+
+**Read** with one `get_memory` call at the start of every run. It returns `new_person`, the
+profile, preferences, decisions, recent history (newest last), the latest week's dates,
+`weeks_saved`, recent weigh-ins and `up_next`. Read a whole week, with what was ticked, with
+`get_week` (its `start`, or none for the latest), and older history with `list_history`.
+
+**Write** with the tool for each section. Every write needs the person's local date where it
+asks for one (preferences hold their time zone; ask for their city if it's missing).
+
+| Section | Tool |
+|---|---|
+| Profile | `save_profile` (merges by default; a field sent as `null` is removed). Set `updated_on`. |
+| Preferences | `save_preferences`, the same way |
+| Decisions | `add_decision`; `remove_decision` with the exact text to drop one |
+| History | `add_history`, one entry per event, in the History shape above |
+| A planned week | `save_week` with the week data (`week-data.md`). It checks the week the way `build_week_page.py --check` does and saves only when it passes: fix what it lists and send it again. |
+| Weigh-ins | `log_weigh_in` (a second one on the same day replaces the first) |
+| Ticks | `log_sets`, when the person tells you what they did ("I did all of Monday", "bought the groceries"). Keys as in the `log-` row of the Coach Hub table below. |
+| Up next | `set_next` (`weekly-loop.md`, section 6) |
+| Forget | `forget` with a `scope` and `confirm: true`, after the person said yes (**Rules** below) |
+
+**Week log for check-ins.** Before launching `coach-checkin`, read the week under review with
+`get_week` and take the weigh-ins from `get_memory`. Pass them as `inputs.week_log`, in the same
+shape as with a hub. Ticks only reach the connector through `log_sets`, so the log may be empty:
+then ask for sessions done along with what the log can never hold.
+
+**Move to the connector.** If the person has memory in a Coach Hub or in a `coach-elite/<name>/`
+folder and the connector now works for them, offer once to move it. Copy the profile,
+preferences, decisions, history, weeks (`save_week` for each, newest four is enough) and
+weigh-ins; read it back with `get_memory`; then ask before deleting the old copy. Until it is
+moved, keep using the old store, so nothing is split. Save `moved_to_connector: <date>` in
+preferences once done, and on a no save `connector_offer: declined`, so you don't offer again.
+
+**People.** With the connector, everyone signs in with their own Chezwoody account, and each
+person reaches only their own coaching. Access is by invitation from the coach's owner, outside
+Claude: nobody invites or removes people from a chat (`sharing.md` is for Coach Hubs).
 
 ### The Coach Hub
 
@@ -177,7 +231,7 @@ coach-elite/<name>/
 └── plans/                     # one JSON per plan, plus the trackers
 ```
 
-### Both stores
+### Every store
 
 - **Read** at the start of every run. If there is more than one user folder, ask which one. If
   there is nothing, the user is new.
@@ -194,8 +248,8 @@ coach-elite/<name>/
 - **Show:** `/coach-elite:coach profile` shows the four sections in plain words, never the raw
   files.
 - **Forget:** `/coach-elite:coach forget` confirms once, then deletes the user's memory and says
-  what was deleted. In the hub that is every document in `data/users/<id>/` and their
-  `members/<id>`; in files it is the user's folder. Delete a weekly check-in task first, while
+  what was deleted. With the connector that is `forget` with `scope: everything`; in the hub,
+  every document in `data/users/<id>/` and their `members/<id>`; in files, the user's folder. Delete a weekly check-in task first, while
   `checkin_schedule.task_id` still exists (`weekly-loop.md`, section 5). If this session has no
   scheduling tool or the delete fails, tell the user the task's name ("Coach Elite weekly
   check-in") and to delete it in the Claude app, then go on. In someone else's hub, say that the page
@@ -204,5 +258,6 @@ coach-elite/<name>/
   and offers to keep the plans first (as week pages or files in the working directory). The hub
   page itself stays until the user asks to delete it. Only its owner can delete it, and that
   deletes every member's coaching too (`sharing.md`, section 6). A request to forget only part
-  ("forget my injury notes") removes only those fields.
+  ("forget my injury notes") removes only those fields: with the connector, `save_profile` with
+  those fields set to `null`, or `forget` with one scope (`history`, `weeks`, `weigh_ins`, ...).
 - Health details are saved only after the user saw them and said yes.

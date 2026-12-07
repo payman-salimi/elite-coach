@@ -10,6 +10,10 @@ Install it from this marketplace:
 /plugin install coach-elite@payman-plugins
 ```
 
+The plugin adds the **Elite Coach connector** (`https://coach.chezwoody.com/mcp`). Sign in with
+your Chezwoody account when Claude asks, and your coaching is kept there (see Memory). The
+connector is invite-only for now; without it, Coach Elite works as before.
+
 Then type `/coach-elite:coach` to start, or just ask ("plan my week", "check my squat", "what's next").
 
 ## How it works
@@ -68,9 +72,9 @@ Only the front door triggers on its own. The other skills are marked
 3. **Next Sunday:** check in again. The check-in's changes feed straight into the next plans.
 
 Say "check in with me every Sunday" and Coach Elite puts it on a schedule (scheduled tasks in the
-Claude app). On check-in day it reads what you ticked and weighed in your hub, sends you a
+Claude app). On check-in day it reads what you ticked and weighed (in your Chezwoody account or your hub), sends you a
 one-line summary and only the few questions it can't answer, and builds next week once you
-reply. It never plans without your answers. Your hub shows an **Up next** box with what's due
+reply. It never plans without your answers. Coach Elite keeps an **Up next** list with what's due
 and when your check-in is. Say "move my check-in to Saturday" or "stop my check-ins" any time.
 
 ## Memory
@@ -79,7 +83,17 @@ Coach Elite remembers your profile, your history, your preferences and your stan
 (like "no barbell squats for the left knee"), so you never repeat your intake. Nothing is saved
 until you say yes, and health details are always shown to you before they are saved.
 
-It lives in your **Coach Hub**, one page on claude.ai:
+It lives in the first of these that works for you:
+
+1. **Your Chezwoody account**, through the Elite Coach connector. It works in every Claude app
+   and every session. Each week is its own page; tell Coach Elite what you did and it logs it.
+   Say "forget my data" to delete it all.
+2. **Your Coach Hub**, one page on claude.ai, described below.
+3. Files in your working directory.
+
+If you already use a hub or files, Coach Elite offers once to move them to your account.
+
+Your **Coach Hub**:
 
 - It opens on this week's plan, with a week picker for earlier weeks.
 - Sets you tick, groceries you check off and the weight you log there are saved, and your next
@@ -139,6 +153,7 @@ strip, a macro split or a check-in decision (`skills/coach/references/widgets.md
 ```
 plugins/coach-elite/
 ├── .claude-plugin/plugin.json
+├── .mcp.json               # the Elite Coach connector
 ├── CHANGELOG.md
 ├── evals/                  # claude plugin eval cases
 ├── agents/                 # the 8 agents

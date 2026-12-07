@@ -40,6 +40,7 @@ week:                          # the week being planned or reviewed
 training_days: [Mon, Tue, Thu, Sat]
 remember: true                 # the user said yes to remembering (memory.md)
 user_folder: coach-elite/sam   # memory.md naming rule; only when remember is true and memory is in files
+memory: connector              # connector | hub | files | none (memory.md, "Where memory lives")
 hub_url: https://claude.ai/artifact/...   # the user's Coach Hub, when memory is there
 profile: { ... }               # the full profile from memory (memory.md, "Profile")
 preferences: { ... }           # units, cuisine, export format (memory.md, "Preferences")
@@ -48,7 +49,7 @@ recent_history: [ ... ]        # last 4 weeks of plans and check-ins, newest fir
 safety_flags: [ ... ]          # from safety-flags.md; empty when none
 adjustments: [ ... ]           # changes from a check-in, when this run follows one
 inputs: { ... }                # the ask itself: answers, the log, a video path, a plan to review;
-                               # for a check-in with a hub, week_log (memory.md);
+                               # for a check-in with the connector or a hub, week_log (memory.md);
                                # scheduled: true on the weekly run (weekly-loop.md)
 ```
 
@@ -107,7 +108,7 @@ door.
 | Health details (injuries, conditions, pregnancy, medication) | Always shown back for a yes before they are saved, even when remembering is on. |
 | A `stop` safety item | Blocks delivery of the plan. Show the safety message and the holding plan instead. |
 | A `caution` safety item | Delivered with the plan, at the top, in plain words. |
-| Writing files (trackers, exports) | Allowed in the working directory without asking. With a `user_folder` they go in `user_folder/plans/`; otherwise (memory in the Coach Hub, or `remember: false`) they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/` except a hub user's `coach-elite/hub.json` (the hub link only, memory.md). Anywhere else, ask first. |
+| Writing files (trackers, exports) | Allowed in the working directory without asking. With a `user_folder` they go in `user_folder/plans/`; otherwise (memory in the connector or the Coach Hub, or `remember: false`) they go in the working directory, named `coach-elite-<week start>-<kind>`, and nothing is written to `coach-elite/` except a hub user's `coach-elite/hub.json` (the hub link only, memory.md). Anywhere else, ask first. |
 
 ## 6. Close-out
 
@@ -115,12 +116,14 @@ Every run ends with the next step pinned. In order of preference:
 
 1. The missing plan: "Want me to build next week's meal prep to match?"
 2. The next check-in, with a date: "Let's check in on Sunday, December 13."
-3. An offer to put the check-in on a schedule, once per user, when memory is in the Coach Hub
-   and the session can create scheduled tasks that outlast it (`weekly-loop.md`, section 1).
+3. An offer to put the check-in on a schedule, once per user, when memory is in the connector or
+   the Coach Hub and the session can create scheduled tasks that outlast it (`weekly-loop.md`,
+   section 1).
    Save `checkin_schedule` as soon as it is offered, so it is never offered twice.
 
-Then log the run in history (`memory.md`). With a hub, if this run finished an action in Up next
-(a check-in, a plan), write `next` again with what's left (`weekly-loop.md`, section 6).
+Then log the run in history (`memory.md`). With the connector or a hub, if this run finished an
+action in Up next (a check-in, a plan), save Up next again with what's left (`weekly-loop.md`,
+section 6).
 
 ## 7. The block every agent carries
 

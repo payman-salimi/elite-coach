@@ -48,7 +48,7 @@ by what it asks for.
 |---|---|
 | none, `start`, `help`, `getting started` | New user (no profile in memory): run **first run** (`references/first-run.md`). Returning user: run `next`. |
 | `agents` (also `list agents`, `what can you do`) | Show the agents menu (`references/agents-menu.md`). |
-| `next` (also `what's next`, `what should I do`) | Launch `coach-orchestrator` and offer its top action. With a hub, save its top three as Up next (`references/weekly-loop.md`, section 6). |
+| `next` (also `what's next`, `what should I do`) | Launch `coach-orchestrator` and offer its top action. With the connector or a hub, save its top three as Up next (`references/weekly-loop.md`, section 6). |
 | `week` (also `plan my week`, `plan next week`) | Run **Plan the week** below. |
 | `workout` (also `program`, `training plan`) | Launch `coach-workout-planner` only. A "bodybuilding program" with no show named is a muscle-gain program (`hypertrophy`): don't ask whether there is a show. |
 | `meals` (also `meal prep`, `meal plan`, `grocery list`, `macros`, `recipe`) | Launch `coach-meal-planner` only. |
@@ -58,7 +58,7 @@ by what it asks for.
 | `forget` (also `delete my data`, `forget me`) | Confirm once, then clear memory as `references/memory.md` says. |
 | `schedule` (also `remind me`, `schedule my check-in`, `move my check-in`, `stop my check-ins`) | Set up, change or stop the weekly check-in (`references/weekly-loop.md`). |
 | `weekly` | The scheduled weekly run. Follow `references/weekly-loop.md`, section 3: read the week, ask once, stop. |
-| `people` (also `invite`, `add someone`, `share my hub`, `who's using my hub`, `remove someone`) | Follow `references/sharing.md`. Only the hub's owner manages people. |
+| `people` (also `invite`, `add someone`, `share my hub`, `who's using my hub`, `remove someone`) | With a Coach Hub, follow `references/sharing.md`; only the hub's owner manages people. With the Elite Coach connector, say how access works there (`references/memory.md`, **People**). |
 
 ## The agents
 
@@ -137,9 +137,10 @@ build next week's meal prep to match?"
 ### Weekly check-in
 
 1. Collect the week's log: sessions done, weights and reps, how hard it felt, sleep, energy,
-   body weight trend, how the meals went. Use what memory and the tracker already hold. With a
-   Coach Hub, read the week's ticks and weigh-ins first and pass them as `inputs.week_log`
-   (`references/memory.md`, "Week log for check-ins"); then ask only for what they cannot show.
+   body weight trend, how the meals went. Use what memory and the tracker already hold. With the
+   Elite Coach connector or a Coach Hub, read the week's ticks and weigh-ins first and pass them
+   as `inputs.week_log` (`references/memory.md`, "Week log for check-ins"); then ask only for
+   what they cannot show.
 2. Launch `coach-checkin`. When this follows the scheduled run, the user's reply holds the
    answers to its questions: use `pass: record` (`references/weekly-loop.md`, section 4).
 3. If its decision changes the plan, run **Plan the week** with its changes passed in as
@@ -186,6 +187,16 @@ list, and Progress tabs, with Excel and PDF downloads built in. The builder is
 `${CLAUDE_PLUGIN_ROOT}/skills/coach/scripts/build_week_page.py`. The week data is already saved
 and checked (step 5 of **Plan the week**); after review fixes, save it again and re-run `--check`.
 
+**With the Elite Coach connector** (`references/memory.md`), the connector keeps the week:
+
+1. Save it with `save_week` (the week data as checked above). If it lists problems, fix them
+   with the planner that owns them and save again.
+2. Add a history entry with `add_history` (`type: week_plan`, `week_start`, a one-line summary).
+3. Show the page as **Without a hub** says below. Ticks made on that page stay in that browser,
+   so tell the user once: "Tick things off on the page, and tell me what you did at the
+   check-in, or any time, and I'll keep track." Record what they tell you with `log_sets`, and
+   weigh-ins with `log_weigh_in`.
+
 **With a Coach Hub** (`references/memory.md`), the hub is the page:
 
 1. `python3 <builder> <week.json> --hub-doc <week.json>.doc.json`, then write that document to
@@ -201,11 +212,10 @@ and checked (step 5 of **Plan the week**); after review fixes, save it again and
 
 **Without a hub:**
 
-- **With an artifact tool** (the user said no to remembering): build the week page
+- **With an artifact tool** (the connector keeps memory, or the user said no to remembering): build the week page
   (`<builder> <week.json> --out <same name>.html`), publish it with
   `capabilities: {downloads: true}` and the icon `calendar`. Ticks stay in that browser. Each
-  week is a new page with its own link: with nothing remembered, there is no earlier page to
-  update.
+  week is a new page with its own link: there is no hub page to update.
 - **Without one:** build with `--standalone` and tell the user to open the file in a browser.
   Downloads work there too.
 

@@ -18,7 +18,7 @@ Never show agent file names to the user. The left column is what the user reads.
 | Tell you what to do next | "What's next?" |
 | Check in with you every week, on a schedule | "Check in with me every Sunday" |
 | Show or delete what I remember | "What do you know about me?" or "Forget my data" |
-| Share your Coach Hub with people in your organization | "Invite someone to my hub" or "Who's using my hub?" |
+| Share your Coach Hub with people in your organization (with the Elite Coach connector, each person uses their own account) | "Invite someone to my hub" or "Who's using my hub?" |
 
 Specialist knowledge I bring in when it fits you: beginners, elite athletes, people 60 and older,
 pregnancy and postpartum, knee surgery recovery, back, knee and shoulder pain, trainers who coach

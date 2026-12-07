@@ -19,9 +19,10 @@ for `/coach-elite:coach schedule`, `/coach-elite:coach weekly`, and the close-ou
 
 Offer the weekly check-in once per user, when all of these are true:
 
-- Memory is in the Coach Hub. A scheduled run starts in a fresh session that can't see files
-  or this conversation, so with files or `remember: false` there is nothing for it to read and
-  nowhere to keep the schedule. Don't offer it; if the user asks, say it needs a Coach Hub.
+- Memory is in the Elite Coach connector or a Coach Hub. A scheduled run starts in a fresh
+  session that can't see files or this conversation, so with files or `remember: false` there
+  is nothing for it to read and nowhere to keep the schedule. Don't offer it; if the user asks,
+  say it needs their coaching saved with the Elite Coach connector or in a Coach Hub.
 - The user has a profile and has had at least one week planned.
 - `preferences.checkin_schedule` is missing. Any status there (`offered`, `on`, `declined`,
   `off`) means it was already offered.
@@ -41,10 +42,11 @@ offered again; the user can still ask for it.
    week and keep working after this conversation ends, such as scheduled tasks in the Claude app.
    A schedule that ends with this session is not a weekly check-in: don't offer it, and say the
    user can set it up from the Claude app instead.
-   Each run must also reach the Coach Hub. When the tool takes a list of connectors for its
-   runs, include the one that holds the artifact tools this session used for the hub. If the
-   tool says its runs will have no connectors, or no access to the hub, don't confirm the
-   check-in: tell the user it can't read their hub yet and how to fix it, or delete the task.
+   Each run must also reach the user's memory. When the tool takes a list of connectors for its
+   runs, include the Elite Coach connector, or for a hub the one that holds the artifact tools
+   this session used. If the tool says its runs will have no connectors, or can't reach that
+   memory, don't confirm the check-in: tell the user it can't read their coaching yet and how
+   to fix it, or delete the task.
 3. **Create it** as a weekly task:
    - Name: `Coach Elite weekly check-in`.
    - Time: the chosen day and time in the user's time zone. When the tool asks for times off
@@ -53,7 +55,8 @@ offered again; the user can still ask for it.
    - If the tool takes only UTC, convert the time and tell the user it moves by an hour when
      the clocks change, so they can ask you to adjust it.
    - Each run starts fresh, so the prompt must stand alone:
-     `Coach Elite weekly check-in. Run /coach-elite:coach weekly. My Coach Hub: <hub_url>.`
+     `Coach Elite weekly check-in. Run /coach-elite:coach weekly.` With a hub, add
+     ` My Coach Hub: <hub_url>.`
    - Nothing about the user's health, goals, weight or plans goes in the name or the prompt.
 4. **Save** in preferences:
 
@@ -76,17 +79,17 @@ offered again; the user can still ask for it.
 `/coach-elite:coach weekly` is the scheduled run. Nobody may be watching, so it does everything
 it can without the user, then asks once.
 
-1. **Load memory** (memory.md). If there is no hub or profile, reply in one line that Coach Elite
-   can't find the user's coaching and how to fix it (open the hub link, or run
-   `/coach-elite:coach`), and stop.
+1. **Load memory** (memory.md). If there is no memory or profile, reply in one line that Coach
+   Elite can't find the user's coaching and how to fix it (sign in to the Elite Coach connector
+   in Claude's settings, open the hub link, or run `/coach-elite:coach`), and stop.
 2. **Work out the day and the week.** The session's clock is usually UTC, so take `today` in
    `checkin_schedule.time_zone`, and pass that `today` to every agent. The week under review is
    the planned week (`week-<start>`) whose `checkin` date is today, or failing that the most
    recent one whose `checkin` date has passed.
-3. **Read that week.** Its `log-<start>` and the weigh-ins from its first day to today, as
-   `week_log` (memory.md, **Week log for check-ins**).
+3. **Read that week.** Its ticks and the weigh-ins from its first day to today, as `week_log`
+   (memory.md, **Week log for check-ins**).
 4. **Rank next actions.** Launch `coach-orchestrator` with `inputs.week_log` and
-   `inputs.scheduled: true`. Save its actions to the hub (section 6).
+   `inputs.scheduled: true`. Save its actions as Up next (section 6).
 5. **The check-in is due** when history has no `checkin` entry for the week under review. Then
    launch `coach-checkin` with `pass: questions` and `inputs.week_log`. It returns a short
    summary of what the log shows and only the questions the log can't answer. An earlier week
@@ -107,7 +110,7 @@ in the same run.
 
 Their reply, in the same conversation, continues **Weekly check-in** in the front door:
 `coach-checkin` with `pass: record` and the answers plus `week_log`, then **Plan the week** with
-its adjustments, then delivery to the hub. A `stop` safety item from the check-in ends the flow
+its adjustments, then delivery (the front door's **The week page**). A `stop` safety item from the check-in ends the flow
 with the safety message, as always.
 
 If they don't answer, nothing else happens that week. The next run reviews the newer week and
@@ -125,10 +128,11 @@ notes the missed one in a line.
 If the tool can't find the task (it was deleted elsewhere), say so, set `status: off`, and offer
 to set it up again.
 
-## 6. Up next on the hub
+## 6. Up next
 
-Whenever the orchestrator runs and the user has a hub, save its actions to
-`data/users/<id>/next` (one document, replaced each time). Leave out an action this session
+Whenever the orchestrator runs and memory is in the connector or a hub, save its actions as Up
+next: `set_next` with the connector, or the `data/users/<id>/next` document in a hub (one
+document, replaced each time). Leave out an action this session
 can't do, such as the schedule offer when it can't create lasting tasks.
 
 ```yaml
@@ -143,7 +147,8 @@ items:                            # at most 3, in order
 
 Keep it current: at the close-out of any run that finishes one of these actions (a check-in
 recorded, a plan delivered), write `next` again with what's left and a new `made_at`, or delete
-it when nothing is left. Otherwise the hub keeps showing work that is already done.
+it when nothing is left (`set_next` with an empty list). Otherwise Up next keeps showing work that
+is already done.
 
 The hub shows them in an **Up next** box under the week board, with the weekly check-in time
 from `checkin_schedule` when it is on. Keep `action` and `why` short and free of health details:

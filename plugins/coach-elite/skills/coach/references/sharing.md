@@ -2,7 +2,9 @@
 
 How one person's Coach Hub becomes a hub for a few people, who runs it, and what stays private.
 Read this for `/coach-elite:coach people` and whenever someone asks to invite, add, share with,
-list or remove people.
+list or remove people. It covers hubs only. With the Elite Coach connector, each person signs in
+with their own Chezwoody account and the owner invites them outside Claude (memory.md, **The
+Elite Coach connector**, People).
 
 ## Contents
 

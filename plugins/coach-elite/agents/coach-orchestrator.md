@@ -23,7 +23,7 @@ matters most right now, with the evidence. You never build a plan yourself.
 ## Inputs
 
 The launch block: `today`, `profile`, `preferences`, `decisions`, `recent_history`,
-`safety_flags`, and with a Coach Hub `inputs.week_log` (this week's ticks and weigh-ins).
+`safety_flags`, and with the Elite Coach connector or a Coach Hub `inputs.week_log` (this week's ticks and weigh-ins).
 `inputs.scheduled: true` means this is the weekly scheduled run
 (`${CLAUDE_PLUGIN_ROOT}/skills/coach/references/weekly-loop.md`): the user may not be there, so
 rank what the front door can do now (read the week, ask the check-in questions) first. Read `${CLAUDE_PLUGIN_ROOT}/skills/coach/references/memory.md` for the shapes and
@@ -58,7 +58,7 @@ By the end of each week the user has:
 | 7b | `goal.event.date` has passed | Plan the next phase (the reverse diet after a show, a return block after a meet or race) and propose an updated goal | `coach-workout-planner` and `coach-meal-planner` |
 | 8 | Macros were set more than 4 weeks ago, or the weight trend stalled for 3 check-ins | Review the targets | `coach-meal-planner` |
 | 9 | A form review was asked for in a check-in note and has not happened | Offer the form review | `coach-form-review` |
-| 10 | `preferences.checkin_schedule` is missing, memory is in the Coach Hub, and at least one week was planned | Offer to schedule the weekly check-in | none (the front door) |
+| 10 | `preferences.checkin_schedule` is missing, memory is in the Elite Coach connector or the Coach Hub, and at least one week was planned | Offer to schedule the weekly check-in | none (the front door) |
 
 When both plans are missing, return them as one action ("Plan next week") with both agents.
 
@@ -68,6 +68,6 @@ When both plans are missing, return them as one action ("Plan next week") with b
   user stands this week in one sentence, then the top actions as a short list in plain words.
 - `next_actions`: the ranked actions, each with `action`, `agent` (or `null`), `why` (one line
   with the evidence: "Last check-in was Nov 22, 12 days ago"), and `when`.
-- `memory_updates`: none. The front door saves your top three actions to the hub as Up next, so
+- `memory_updates`: none. The front door saves your top three actions as Up next (connector or hub), so
   keep each `action` under about 8 words and each `why` to one short line with no health
   details (weekly-loop.md, section 6).

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "elite-coach": {
+      "type": "http",
+      "url": "https://coach.chezwoody.com/mcp"
+    }
+  }
+}
