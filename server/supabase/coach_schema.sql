@@ -55,9 +55,14 @@ create table coach.documents (
 );
 create index documents_user_kind on coach.documents (user_id, kind, id);
 
+-- Admin powers (settings, invites, the member list) need a first-party session: the portal
+-- or the SQL editor. A token issued to a connected app (it carries a client_id claim) never
+-- counts, so approving Claude doesn't hand it the admin's powers. has_access() below still
+-- lets an admin use their own coaching notes through Claude.
 create function coach.is_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from coach.admins where user_id = auth.uid());
+  select coalesce(auth.jwt() ->> 'client_id', '') = ''
+  and exists (select 1 from coach.admins where user_id = auth.uid());
 $$;
 
 -- Allowed in: an admin, anyone when access is open, or a confirmed email on the invite list.

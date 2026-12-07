@@ -107,8 +107,8 @@ from the Actions tab.
 ## 3. Supabase
 
 FamilyHub owns the database, so its runbook has these steps: `docs/COACH_CONNECT.md` in the
-FamilyHub repo. Do its steps 1 to 4 (apply the migrations, check the guard, the coach schema,
-admin and invites, then the OAuth server), and come back here for the domain.
+FamilyHub repo. Do its steps 1 to 5 (apply the migrations, check the guard, the coach schema,
+admin and invites, the OAuth server, then the live token check), and come back here.
 
 One extra step for this server:
 

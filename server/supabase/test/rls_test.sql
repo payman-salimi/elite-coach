@@ -100,6 +100,18 @@ select pg_temp.expect(coach.has_access(), 'admin has access');
 select pg_temp.expect((select count(*) from coach.documents) = 0, 'admin cannot read others'' documents');
 select pg_temp.expect((select count(*) from coach.members) = 1, 'admin reads members');
 select pg_temp.expect((select display_name from coach.members) = 'Sam', 'members keeps display name');
+-- The admin's token for a connected app keeps coaching access but no admin powers
+select set_config('request.jwt.claims', '{"client_id": "some-app"}', false);
+select pg_temp.expect(not coach.is_admin(), 'connected app is not an admin');
+select pg_temp.expect(coach.has_access(), 'connected app keeps the admin''s coaching access');
+select pg_temp.expect((select count(*) from coach.members) = 0, 'connected app cannot read members');
+select pg_temp.expect((select count(*) from coach.invites) = 0, 'connected app cannot read invites');
+do $$ begin
+  update coach.settings set access = 'open';
+  if found then raise exception 'FAILED: connected app opened access'; end if;
+  raise notice 'ok: connected app cannot change settings';
+end $$;
+select set_config('request.jwt.claims', '', false);
 update coach.settings set access = 'open';
 
 -- Open access lets the stranger in
