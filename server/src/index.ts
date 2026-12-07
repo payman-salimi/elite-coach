@@ -34,7 +34,8 @@ const app = createApp({
   verify: supabaseVerifier(supabaseUrl, key, { asymmetricOnly: process.env.SUPABASE_ASYMMETRIC_ONLY === "true" }),
   storeFor: (person) => new SupabaseStore(supabaseUrl, key, person.token),
   guides,
-  docsUrl: `${publicUrl.replace(/\/+$/, "")}/`,
+  // The guide on the landing site: connecting, things to try, troubleshooting.
+  docsUrl: process.env.DOCS_URL ?? "https://chezwoody.com/coach",
 });
 
 app.listen(port, () => {

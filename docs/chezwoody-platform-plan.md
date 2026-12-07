@@ -100,7 +100,8 @@ The schema must be added to Supabase's exposed API schemas.
 5. **coach-elite 2.0**: the plugin points at the connector and keeps memory there; without it,
    it works as 1.0 does.
 6. **Publish**: connectors directory (needs the privacy policy, terms, support contact, a test
-   account, tool annotations) and the plugin marketplace.
+   account, tool annotations) and the plugin marketplace. The fields, answers and steps are in
+   [directory-submission.md](directory-submission.md).
 
 ## Owner's manual steps
 

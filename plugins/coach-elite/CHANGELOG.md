@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 (2026-12-07)
+
+Ready for Claude's plugin directory.
+
+- A listing icon, the display name Coach Elite, and links to the guide and privacy policy.
+- The Dietary Guidelines PDF is no longer bundled; the nutrition summary links to the official
+  guidelines instead.
+
 ## 2.0.0 (2026-12-07)
 
 Coach Elite can now keep your coaching in your Chezwoody account through the Elite Coach

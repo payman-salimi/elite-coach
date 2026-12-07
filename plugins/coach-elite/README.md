@@ -157,6 +157,7 @@ strip, a macro split or a check-in decision (`skills/coach/references/widgets.md
 plugins/coach-elite/
 ├── .claude-plugin/plugin.json
 ├── .mcp.json               # the Elite Coach connector
+├── .claude-plugin/icon.png # the listing icon
 ├── CHANGELOG.md
 ├── evals/                  # claude plugin eval cases
 ├── agents/                 # the 8 agents
@@ -171,14 +172,15 @@ plugins/coach-elite/
 │   │   └── evals/          # routing evals
 │   └── <domain skills>/    # training and food skills, each with its own evals
 └── references/             # training-standards, nutrition-principles, plain-english,
-                            # visual-aids, output-formats, DGA 2025-2030
+                            # visual-aids, output-formats
 ```
 
 ## Shared references
 
 - `training-standards.md` holds the numbers for training: RPE and RIR, weekly volume, deloads,
   protein and calorie anchors, cardio zones, progression models, and the pain scale.
-- `nutrition-principles.md` and `DGA26-30.pdf` hold the numbers for food.
+- `nutrition-principles.md` holds the numbers for food, summarizing the Dietary Guidelines for
+  Americans 2025-2030 (https://www.dietaryguidelines.gov).
 - `plain-english.md` is the writing style for everything you read. If the `plain-english` skill
   is installed, it is loaded too.
 - `visual-aids.md` says when a reply needs a visual and which kind.

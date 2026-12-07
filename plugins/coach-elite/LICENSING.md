@@ -12,9 +12,9 @@ The skills draw on widely accepted exercise science principles taught across maj
 
 Where specific frameworks are referenced (e.g., RPE / RIR autoregulation, block periodization, Schoenfeld volume guidelines), those are general scientific concepts in the public domain of the field.
 
-## Bundled government publication
+## Government publication
 
-`references/DGA26-30.pdf` is the Dietary Guidelines for Americans 2025-2030, published by the U.S. Department of Health and Human Services and the U.S. Department of Agriculture. Works of the U.S. federal government are not subject to copyright in the United States and are in the public domain. It is free to redistribute.
+`references/nutrition-principles.md` summarizes the Dietary Guidelines for Americans 2025-2030, published by the U.S. Department of Health and Human Services and the U.S. Department of Agriculture at https://www.dietaryguidelines.gov. Works of the U.S. federal government are in the public domain in the United States. The full document is no longer bundled; the summary links to it.
 
 ## Disclaimers
 

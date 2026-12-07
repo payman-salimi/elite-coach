@@ -26,6 +26,10 @@ const MAX_SECTION_BYTES = 64_000;
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const APPEND = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+// Writes that can overwrite or remove what is already saved (a field set to null, a week saved
+// again, an empty Up next list) are marked destructive, so clients can ask before running them.
+const REPLACE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
+const UNEXPECTED = "Elite Coach couldn't finish that just now. Try again in a minute.";
 const DELETE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
 
 export interface ToolContext {
@@ -74,7 +78,8 @@ export function buildServer(ctx: ToolContext): McpServer {
         return await fn(args);
       } catch (e) {
         if (e instanceof StoreError) return problem(e.message);
-        throw e;
+        console.error("tool failed", e instanceof Error ? e.message : e);
+        return problem(UNEXPECTED);
       }
     };
 
@@ -86,7 +91,8 @@ export function buildServer(ctx: ToolContext): McpServer {
         return await fn(args);
       } catch (e) {
         if (e instanceof StoreError) return problem(e.message);
-        throw e;
+        console.error("tool failed", e instanceof Error ? e.message : e);
+        return problem(UNEXPECTED);
       }
     };
 
@@ -126,7 +132,7 @@ export function buildServer(ctx: ToolContext): McpServer {
     {
       title: "Read what the coach remembers",
       description:
-        "Returns everything the coach remembers about the signed-in person: profile, preferences, standing decisions, recent history, the latest planned week (dates only; get_week has the plan), recent weigh-ins and the current Up next list. Call it at the start of every coaching conversation.",
+        "Returns everything the coach remembers about the signed-in person: profile, preferences, standing decisions, recent history, the latest planned week (dates only; get_week has the plan), recent weigh-ins and the current Up next list.",
       inputSchema: {
         history_limit: z.number().int().min(1).max(200).optional().describe("How many recent history entries to include (default 20)"),
       },
@@ -204,7 +210,7 @@ export function buildServer(ctx: ToolContext): McpServer {
           [id]: z.record(z.string(), z.unknown()).describe(`The ${label} fields`),
           mode: z.enum(["merge", "replace"]).optional(),
         },
-        annotations: { title: `Save the ${label}`, ...WRITE },
+        annotations: { title: `Save the ${label}`, ...REPLACE },
       },
       memory(async (args: Record<string, unknown>) => {
         const incoming = args[id] as Record<string, unknown>;
@@ -298,7 +304,7 @@ export function buildServer(ctx: ToolContext): McpServer {
       description:
         "Checks and saves one planned week: workouts, meals, prep and grocery list, in the shape \"coach/week-data\" gives. If the data has problems nothing is saved and every problem is listed: fix them all and call again. Saving the same start date again replaces that week.",
       inputSchema: { week: z.record(z.string(), z.unknown()).describe("The week data object") },
-      annotations: { title: "Save a planned week", ...WRITE },
+      annotations: { title: "Save a planned week", ...REPLACE },
     },
     memory(async ({ week }: { week: Record<string, unknown> }) => {
       const problems = checkWeek(week);
@@ -371,7 +377,7 @@ export function buildServer(ctx: ToolContext): McpServer {
           .array(z.object({ action: z.string().min(2).max(300), why: z.string().max(300).optional(), when: z.string().max(100).optional() }))
           .max(5),
       },
-      annotations: { title: "Set the Up next list", ...WRITE },
+      annotations: { title: "Set the Up next list", ...REPLACE },
     },
     memory(async ({ week_start, items }: { week_start?: string; items: { action: string; why?: string; when?: string }[] }) => {
       if (!items.length) {
@@ -403,7 +409,7 @@ export function buildServer(ctx: ToolContext): McpServer {
     {
       title: "Forget saved data",
       description:
-        "Permanently deletes what the coach remembers: everything (including the person's name on the coach's members list), or one part (profile, preferences, decisions, history, weeks, weigh_ins, up_next). To forget one detail, such as injury notes, use save_profile with that field set to null instead. Confirm with the person first, then pass confirm: true.",
+        "Permanently deletes what the coach remembers: everything (including the person's name on the coach's members list), or one part (profile, preferences, decisions, history, weeks, weigh_ins, up_next). One detail, such as injury notes, is removed by saving the profile with that field set to null. Runs only with confirm: true, meaning the person said yes to deleting.",
       inputSchema: {
         scope: z.enum(Object.keys(SCOPES) as [string, ...string[]]),
         confirm: z.literal(true).describe("Must be true: the person said yes to deleting"),

@@ -20,9 +20,15 @@ const people: Record<string, Person> = {
   "token-ali": { userId: "ali", token: "token-ali", clientId: "claude", expiresAt: 9e9 },
   "token-zoe": { userId: "zoe", token: "token-zoe", clientId: "claude", expiresAt: 9e9 },
   "token-out": { userId: "out", token: "token-out", clientId: "claude", expiresAt: 9e9 },
+  "token-bad": { userId: "bad", token: "token-bad", clientId: "claude", expiresAt: 9e9 },
 };
 const storeOf = (id: string) => {
-  if (!stores.has(id)) stores.set(id, new MemoryStore(id !== "out"));
+  if (!stores.has(id)) {
+    const store = new MemoryStore(id !== "out");
+    // "bad" stands in for a database that fails in a way the store doesn't expect.
+    if (id === "bad") store.get = async () => { throw new Error("connection reset: secret-host:5432"); };
+    stores.set(id, store);
+  }
   return stores.get(id)!;
 };
 
@@ -111,7 +117,7 @@ describe("tools", () => {
       expect(typeof t.annotations?.destructiveHint, t.name).toBe("boolean");
     }
     const destructive = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name).sort();
-    expect(destructive).toEqual(["forget", "remove_decision"]);
+    expect(destructive).toEqual(["forget", "remove_decision", "save_preferences", "save_profile", "save_week", "set_next"]);
   });
 
   it("returns the guide index and guides, with plugin paths turned into topics", async () => {
@@ -241,5 +247,15 @@ describe("tools", () => {
     const c = await connect();
     expect((await call(c, "log_weigh_in", { value: 70, unit: "kg", date: "2026-02-30" })).isError).toBe(true);
     expect((await call(c, "log_sets", { week_start: "2026-12-07", sets: { "Funday-0-0": true } })).isError).toBe(true);
+  });
+});
+
+describe("errors", () => {
+  it("turns an unexpected failure into plain words, without internal details", async () => {
+    const c = await connect("token-bad");
+    const r = await call(c, "get_week", { start: "2026-12-07" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/try again in a minute/i);
+    expect(r.text).not.toContain("secret-host");
   });
 });
