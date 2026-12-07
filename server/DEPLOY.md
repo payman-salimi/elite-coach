@@ -19,13 +19,14 @@ These come from other phases of the plan (`docs/chezwoody-platform-plan.md`):
 
 1. FamilyHub is on `portal.chezwoody.com`, and Supabase's Site URL is `https://portal.chezwoody.com`.
 2. FamilyHub has shipped the change that keeps OAuth tokens away from finance data
-   (`(auth.jwt() ->> 'client_id') is null` on every finance table and the receipts bucket).
-   **Don't turn on the OAuth server before this ships.** Without it, a token given to Claude for
-   the coach could also read household finances.
-3. FamilyHub has the consent page at `/oauth/consent`. It must show the requesting client's
-   name and the host it redirects to, say that it can read and change the person's coaching
-   notes, and warn when the host isn't `claude.ai` or `claude.com`. Anyone can register a
-   client, so a fixed "Allow Claude?" screen would let a look-alike app collect health notes.
+   (`public.first_party()`, true only when the token has no `client_id`, on every finance rule
+   and the receipts bucket). **Don't turn on the OAuth server before it is applied and
+   checked** (COACH_CONNECT.md, steps 1 and 2). Without it, a token given to Claude for the
+   coach could also read household finances.
+3. FamilyHub has the consent page at `/oauth/consent`. It shows the requesting client's name
+   and the host it redirects to, says it can read and change the person's coaching notes, and
+   warns when the host isn't `claude.ai` or `claude.com`. Anyone can register a client, so a
+   fixed "Allow Claude?" screen would let a look-alike app collect health notes.
 4. `chezwoody.com/privacy` and `chezwoody.com/terms` exist. The info page links to them.
 
 ## 1. Google Cloud (once)
@@ -105,28 +106,15 @@ from the Actions tab.
 
 ## 3. Supabase
 
-In FamilyHub's project:
+FamilyHub owns the database, so its runbook has these steps: `docs/COACH_CONNECT.md` in the
+FamilyHub repo. Do its steps 1 to 5 (apply the migrations, check the guard, the coach schema,
+admin and invites, the OAuth server, then the live token check), and come back here.
 
-1. **Coach tables.** FamilyHub's migrations get a copy of `server/supabase/coach_schema.sql`
-   (FamilyHub owns the database's history). Apply it the way FamilyHub applies migrations.
-2. **Expose the schema.** Project Settings, Data API, Exposed schemas: add `coach`.
-3. **First admin.** In the SQL editor, with your own sign-in email:
-   ```sql
-   insert into coach.admins (user_id) select id from auth.users where email = 'you@example.com';
-   ```
-4. **Invites.** Invites trust confirmed emails, so keep Authentication, Sign In / Providers,
-   **Confirm email** on. One row per person allowed in (lower case):
-   ```sql
-   insert into coach.invites (email) values ('friend@example.com');
-   ```
-   To open the coach to anyone with a Chezwoody account later:
-   `update coach.settings set access = 'open';`
-5. **Signing keys (recommended).** Authentication, JWT Keys: move to asymmetric keys if the
-   project still uses the legacy secret. The server then checks tokens without a network call.
-   Then set the `SUPABASE_ASYMMETRIC_ONLY` variable to `true`.
-6. **OAuth server.** Only after "Before you start", step 2. Authentication, OAuth Server: turn it
-   on, set the Authorization Path to `/oauth/consent`, and turn on dynamic client registration
-   (Claude registers itself).
+One extra step for this server:
+
+- **Signing keys (recommended).** Authentication, JWT Keys: move to asymmetric keys if the
+  project still uses the legacy secret. The server then checks tokens without a network call.
+  Then set the `SUPABASE_ASYMMETRIC_ONLY` variable to `true`.
 
 ## 4. The domain
 

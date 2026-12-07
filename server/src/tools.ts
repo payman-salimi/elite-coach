@@ -337,7 +337,7 @@ export function buildServer(ctx: ToolContext): McpServer {
     {
       title: "Tick off sets or groceries",
       description:
-        "Marks sets done (or not) for a week, keyed \"<Day>-<exercise index>-<set index>\" counting from 0 (\"Mon-0-2\" is the third set of Monday's first exercise), and grocery items bought, keyed \"<section>|<item>\". Only the keys you send change.",
+        "Marks sets done (or not) for a week, keyed \"<Day>-<exercise index>-<set index>\" counting from 0 (\"Mon-0-2\" is the third set of Monday's first exercise), and grocery items bought, keyed \"<section>|<line>\" with the line as the week page shows it (\"<item>, <qty>\" when there is a quantity). Only the keys you send change.",
       inputSchema: {
         week_start: isoDate,
         sets: z.record(z.string().regex(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)-\d{1,2}-\d{1,2}$/), z.boolean()).optional(),

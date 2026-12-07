@@ -95,7 +95,8 @@ The schema must be added to Supabase's exposed API schemas.
    (`/login`, `/expenses`, ...) redirect to the portal.
 4. **Connect the coach**: FamilyHub migration (the security rules above and the coach schema),
    consent page, turn on the OAuth server and dynamic registration, deploy the server, attach
-   `coach.chezwoody.com`, add the connector in claude.ai and test.
+   `coach.chezwoody.com`, add the connector in claude.ai and test. The Supabase steps are in
+   FamilyHub's `docs/COACH_CONNECT.md`; the server's are in `server/DEPLOY.md`.
 5. **coach-elite 2.0**: the plugin points at the connector and keeps memory there; without it,
    it works as 1.0 does.
 6. **Publish**: connectors directory (needs the privacy policy, terms, support contact, a test

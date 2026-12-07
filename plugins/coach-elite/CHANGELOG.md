@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0 (2026-12-07)
+
+Coach Elite can now keep your coaching in your Chezwoody account through the Elite Coach
+connector, so it follows you to every Claude app and every session.
+
+- **The Elite Coach connector.** The plugin adds it at `https://coach.chezwoody.com/mcp`. Sign in
+  with your Chezwoody account when Claude asks. Your profile, history, standing choices, weeks,
+  weigh-ins, logged sets and Up next are saved there.
+- **Memory order.** The connector first, then a Coach Hub, then files, then the conversation.
+  One person's memory is never split across them.
+- **Moving over.** If you already have a hub or files, Coach Elite finds them, offers once to
+  copy everything to your account, checks the copy, and asks before deleting your old folder.
+  It never deletes a hub page.
+- **Week pages with the connector.** Each week is its own page. Ticks there stay in your
+  browser, so tell Coach Elite what you did and it logs the sets and your weight.
+- **Scheduled check-ins** work with the connector as well as a hub. Add Elite Coach in Claude's
+  settings, Connectors, so scheduled runs can reach it.
+- **Access.** The connector is invite-only for now. Without access, or without signing in,
+  Coach Elite says so once and works as 1.0 does.
+
 ## 1.0.0 (2026-12-04)
 
 The first full release. Coach Elite is one coach for training and food that runs your week.

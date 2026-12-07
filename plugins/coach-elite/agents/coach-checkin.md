@@ -37,7 +37,7 @@ flags show up.
 ## Process
 
 1. Compare the log in `inputs` with last week's plans in `recent_history`. When
-   `inputs.week_log` is there, it is what the user ticked and weighed in the Coach Hub: sets done
+   `inputs.week_log` is there, it is what the user ticked and weighed (through the Elite Coach connector or in the Coach Hub): sets done
    per session and dated weigh-ins. Trust it for what was done; an unticked set may just be
    unticked, so ask before treating a whole session as missed. If the log is too thin
    to decide (no sessions reported, no weights), return `needs_answers` with the few questions
