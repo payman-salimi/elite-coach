@@ -9,7 +9,7 @@ import { StoreError, type Doc, type Kind, type Store } from "./store.js";
 import { checkWeek } from "./weekcheck.js";
 
 export const SERVER_NAME = "elite-coach";
-export const SERVER_VERSION = "0.1.0";
+export const SERVER_VERSION = "0.2.0";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isoDate = z
@@ -24,12 +24,14 @@ const MAX_WEEK_BYTES = 250_000;
 const MAX_SECTION_BYTES = 64_000;
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const APPEND = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 // Writes that can overwrite or remove what is already saved (a field set to null, a week saved
-// again, an empty Up next list) are marked destructive, so clients can ask before running them.
+// again, a second weigh-in on a day, a tick set back to false, an empty Up next list) are marked
+// destructive, so clients can ask before running them. Only add_decision and add_history,
+// which only add, are not.
 const REPLACE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
-const UNEXPECTED = "Elite Coach couldn't finish that just now. Try again in a minute.";
+const UNEXPECTED =
+  "Elite Coach hit a problem on its side and couldn't finish that. Trying again may not help; if it keeps happening, the person can write to support@chezwoody.com.";
 const DELETE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
 
 export interface ToolContext {
@@ -78,7 +80,7 @@ export function buildServer(ctx: ToolContext): McpServer {
         return await fn(args);
       } catch (e) {
         if (e instanceof StoreError) return problem(e.message);
-        console.error("tool failed", e instanceof Error ? e.message : e);
+        console.error("tool failed", e instanceof Error ? (e.stack ?? e.message) : e);
         return problem(UNEXPECTED);
       }
     };
@@ -91,7 +93,7 @@ export function buildServer(ctx: ToolContext): McpServer {
         return await fn(args);
       } catch (e) {
         if (e instanceof StoreError) return problem(e.message);
-        console.error("tool failed", e instanceof Error ? e.message : e);
+        console.error("tool failed", e instanceof Error ? (e.stack ?? e.message) : e);
         return problem(UNEXPECTED);
       }
     };
@@ -110,7 +112,7 @@ export function buildServer(ctx: ToolContext): McpServer {
       },
       annotations: { title: "Read the coach's method", ...READ },
     },
-    async ({ topic, offset }) => {
+    always(async ({ topic, offset }: { topic?: string; offset?: number }) => {
       if (!topic) return ok(guideIndex(ctx.guides));
       const g = ctx.guides.get(topic.trim().replace(/\.md$/, ""));
       if (!g) {
@@ -122,7 +124,7 @@ export function buildServer(ctx: ToolContext): McpServer {
       const page = guidePage(g, offset ?? 0);
       const head = `# Guide: ${g.topic}\n` + (page.nextOffset !== null ? `(continues: call again with offset ${page.nextOffset})\n` : "");
       return ok(`${head}\n${page.text}`);
-    },
+    }),
   );
 
   // ---- Reading memory --------------------------------------------------------------------
@@ -328,7 +330,7 @@ export function buildServer(ctx: ToolContext): McpServer {
         unit: z.enum(["kg", "lb"]),
         date: localDate,
       },
-      annotations: { title: "Log a weigh-in", ...WRITE },
+      annotations: { title: "Log a weigh-in", ...REPLACE },
     },
     memory(async ({ value, unit, date }: { value: number; unit: "kg" | "lb"; date: string }) => {
       const d = date;
@@ -349,7 +351,7 @@ export function buildServer(ctx: ToolContext): McpServer {
         sets: z.record(z.string().regex(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)-\d{1,2}-\d{1,2}$/), z.boolean()).optional(),
         grocery: z.record(z.string().min(3).max(200), z.boolean()).optional(),
       },
-      annotations: { title: "Tick off sets or groceries", ...WRITE },
+      annotations: { title: "Tick off sets or groceries", ...REPLACE },
     },
     memory(async (a: { week_start: string; sets?: Record<string, boolean>; grocery?: Record<string, boolean> }) => {
       if (!a.sets && !a.grocery) return problem("Send sets, grocery, or both.");

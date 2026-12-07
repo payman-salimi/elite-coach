@@ -117,7 +117,9 @@ describe("tools", () => {
       expect(typeof t.annotations?.destructiveHint, t.name).toBe("boolean");
     }
     const destructive = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name).sort();
-    expect(destructive).toEqual(["forget", "remove_decision", "save_preferences", "save_profile", "save_week", "set_next"]);
+    expect(destructive).toEqual([
+      "forget", "log_sets", "log_weigh_in", "remove_decision", "save_preferences", "save_profile", "save_week", "set_next",
+    ]);
   });
 
   it("returns the guide index and guides, with plugin paths turned into topics", async () => {
@@ -255,7 +257,7 @@ describe("errors", () => {
     const c = await connect("token-bad");
     const r = await call(c, "get_week", { start: "2026-12-07" });
     expect(r.isError).toBe(true);
-    expect(r.text).toMatch(/try again in a minute/i);
+    expect(r.text).toContain("support@chezwoody.com");
     expect(r.text).not.toContain("secret-host");
   });
 });

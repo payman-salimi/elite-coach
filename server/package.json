@@ -1,6 +1,6 @@
 {
   "name": "elite-coach-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Elite Coach as a remote MCP server for Claude, at coach.chezwoody.com/mcp",
   "type": "module",

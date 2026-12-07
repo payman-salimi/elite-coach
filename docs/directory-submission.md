@@ -9,7 +9,8 @@ The rules come from Claude's docs: [Submit a connector](https://claude.com/docs/
 [Publish to the directory](https://claude.com/docs/directory/publish),
 [Submit your plugin](https://claude.com/docs/plugins/submit) and the
 [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy).
-They change; check the portal's own checklist on the day.
+These notes match those pages as read on 2026-12-07. Field names, counts, addresses and the
+review rules change: follow the portal's own wording on the day where it differs.
 
 ## Before you submit
 
@@ -20,9 +21,12 @@ is listed.
    step 7: the guard is checked, the OAuth server is on, `npm run check:oauth-token` passed,
    `coach.chezwoody.com/mcp` answers, and Claude (web and Claude Code) connects.
 2. **This repo's latest server is deployed**, so the tool annotations and the guides match
-   what you submit. `https://coach.chezwoody.com/healthz` shows the version.
-3. **The landing site is out of "opening soon"** (FamilyHub's `docs/MARKETING_SITE.md`, When
-   Elite Coach opens), and `https://chezwoody.com/coach` loads.
+   what you submit. `https://coach.chezwoody.com/healthz` shows `"version":"0.2.0"` or later
+   (raise `SERVER_VERSION` in `server/src/tools.ts` with every server change).
+3. **The guide page is live.** FamilyHub's `/coach` page is merged and the landing site
+   deployed, so `https://chezwoody.com/coach` loads (the server's sign-in metadata and its
+   home page link to it), and the site is out of "opening soon" (FamilyHub's
+   `docs/MARKETING_SITE.md`, When Elite Coach opens).
 4. **Supabase is on a paid plan.** A free project pauses after a week without use, which takes
    the connector down for everyone.
 5. **Decide who can use it.** While `coach.settings.access` is `invite`, anyone who finds the
@@ -67,7 +71,7 @@ What it covers: strength and muscle gain, fat loss, recomposition, conditioning 
 
 Safety first: it asks the standard pre-exercise health questions, and if an answer calls for it, it stops hard training until a doctor clears you. It gives general fitness and nutrition guidance, not medical advice, and it is for adults 18 and over.
 
-Your notes are private to you. Ask what it remembers at any time, or ask it to forget part or all of it.
+Other people using Elite Coach can't see your notes; the owner's admin view shows only names and dates. Ask what it remembers at any time, or ask it to forget part or all of it.
 
 You need a Chezwoody account to sign in. [While invite-only, add: Elite Coach is by invitation for now; sign in with the email you were invited with.]
 ```
@@ -99,17 +103,20 @@ Example prompts (the policy asks for at least three that work):
 - Sponsored content: **no**.
 - What the server keeps: only what a tool call sends (a profile to save, a week to save) and
   the members list (name, joined, last visit). It never reads Claude's memory, chat history or
-  files, and logs no conversation content (only an error's message, never the request).
+  files, and logs no conversation content (only an error's message and stack trace, never the request).
 
 ### Authentication
 
 - Authentication requirement: **Always required**.
-- Method: **OAuth with dynamic client registration** (Supabase's OAuth server, PKCE S256).
-  Nothing goes in the "OAuth client" card.
-- Redirects: Claude's apps use `https://claude.ai/api/mcp/auth_callback`; Claude Code uses a
-  loopback address on any port. COACH_CONNECT.md step 7 checks both connect. The consent page
-  shows a plain note for loopback and a warning for anything else that isn't `claude.ai` or
-  `claude.com`.
+- Method: **OAuth with dynamic client registration**, served by Supabase's OAuth server.
+  Nothing goes in the "OAuth client" card. Before submitting, check that
+  `https://<ref>.supabase.co/.well-known/oauth-authorization-server/auth/v1` lists a
+  `registration_endpoint` and `S256` under `code_challenge_methods_supported`; the directory
+  needs both.
+- Redirects: Claude's docs give `https://claude.ai/api/mcp/auth_callback` for Claude's apps and
+  a loopback address for Claude Code. COACH_CONNECT.md step 7 checks both connect. The consent
+  page shows no warning only for `claude.ai` and `claude.com`; loopback gets a warning that the
+  app's name isn't checked, and anything else gets "This app isn't Claude".
 - What the token can do: read and change the person's own Elite Coach notes. It reaches no
   household finance data, can't change the password, and can't become a portal session
   (checked by `npm run check:oauth-token`).
@@ -122,28 +129,48 @@ They sync from the server. Each has a title and both hints:
 | Tool | Read only | Destructive |
 |---|---|---|
 | `get_guide`, `get_memory`, `get_week`, `list_history` | yes | no |
-| `add_decision`, `add_history`, `log_weigh_in`, `log_sets` | no | no |
-| `save_profile`, `save_preferences`, `save_week`, `set_next` | no | yes (can overwrite or remove saved data) |
+| `add_decision`, `add_history` | no | no (they only add) |
+| `save_profile`, `save_preferences`, `save_week`, `log_weigh_in`, `log_sets`, `set_next` | no | yes (can overwrite or remove saved data) |
 | `remove_decision`, `forget` | no | yes |
 
 `forget` runs only with `confirm: true`.
 
 ### Test & launch
 
-Confirm you ran every tool, as a custom connector in Claude (COACH_CONNECT.md step 7 does
-this) or with the MCP Inspector against `https://coach.chezwoody.com/mcp`.
+The portal asks you to confirm you ran every tool. COACH_CONNECT.md step 7 only connects and
+starts the intake, so also run this, in one new chat with the connector on, signed in with your
+own account (or the test account). Each line should end with the tool named in brackets
+succeeding; Claude shows tool calls as it makes them.
+
+1. "Coach me." Answer the intake briefly and say yes to remembering (`get_memory`, `get_guide`,
+   `save_profile`, `save_preferences`, `add_history`).
+2. "Plan my week." (`save_week`, `add_history`, `set_next`)
+3. "Show me this week's plan." (`get_week`)
+4. "I did all of Monday's sets and bought the groceries." (`log_sets`)
+5. "I weighed 72.1 kg this morning." (`log_weigh_in`)
+6. "From now on, no barbell back squats." (`add_decision`)
+7. "Actually, drop the rule about back squats." (`remove_decision`)
+8. "What have we done so far?" (`list_history`)
+9. "Clear my Up next list." (`set_next` with an empty list)
+10. "Forget my weigh-ins." Say yes when asked (`forget`, one scope).
+11. "Forget everything." Say yes when asked (`forget`, everything). Use the test account for
+    this one, or run it last on your own.
+
+Or call each tool with the MCP Inspector against `https://coach.chezwoody.com/mcp`.
 
 ### Compliance
 
-The seven acknowledgements, and why each holds:
+The acknowledgements the portal listed on 2026-12-07, and why each holds:
 
 - Directory guidelines: read the policy; the points above cover privacy, documentation,
   errors (tools answer in plain words, never "Internal Server Error") and annotations.
 - First-party API usage: the server calls only our own database.
 - Financial transactions: none. The coach sells and books nothing.
 - AI media generation: none.
-- Prompt injection: tool descriptions say only what each tool does; guides are our own text,
-  served read-only.
+- Prompt injection: the server sends no hidden or encoded instructions, and loads nothing from
+  outside sources. Tool descriptions say what each tool does, with a few plain pointers to the
+  related tool or guide; the server instructions tell Claude how the tools fit together. The
+  guides are our own text, served read-only.
 - Conversation data collection: only what tool calls send; nothing from the rest of the chat.
 - Public documentation: `https://chezwoody.com/coach`.
 
@@ -154,8 +181,9 @@ yes.
 
 ### Test account
 
-Community listings don't need one; Verified review does, and a reviewer emails the company
-contact to ask. Never put credentials in the portal. When asked:
+The docs say Community listings don't need one and Verified review does, and that a reviewer
+emails the company contact to ask (the policy itself says to provide one, so be ready either
+way). Never put credentials in the portal. When asked:
 
 1. Make a Chezwoody account for the reviewer with a new address you control (not a real
    person's), and sign in to the portal with it once.
@@ -164,7 +192,9 @@ contact to ask. Never put credentials in the portal. When asked:
    npx tsx scripts/reviewer-sample.ts <reviewer email> > reviewer-sample.sql
    ```
    It invites the address and fills in a made-up profile, a standing decision, history,
-   weigh-ins, Up next and one planned week, so every read tool has something to show.
+   weigh-ins, Up next and one planned week starting this Monday, so every read tool has
+   something to show. Run it again closer to the review if weeks have passed. It needs the
+   account's email confirmed.
 3. Send the reviewer the account's email address and how to sign in, by email. If the portal
    signs in by emailed link, set a password on the test account in Supabase (Authentication,
    Users) and send that instead, since the reviewer can't read the inbox; change it after the
@@ -189,7 +219,7 @@ Submit it after the connector, from the same organization, so the two are paired
    - Sends data to other services: **yes**, to `coach.chezwoody.com` when the connector is on.
    - Retention: while the account is active; deleted on request (privacy policy).
    - Intended for people under 18: **no**.
-5. Compliance: contact `support@chezwoody.com` and the four acknowledgements.
+5. Compliance: contact `support@chezwoody.com` and the acknowledgements the portal lists.
 6. Updates: GitHub push webhook (each push to `main` with a new version is checked again).
 
 Raise `version` in `plugin.json` and `.claude-plugin/marketplace.json` with every release.

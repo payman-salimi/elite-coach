@@ -14,15 +14,32 @@ import { fileURLToPath } from "node:url";
 import { checkWeek } from "../src/weekcheck.js";
 
 const email = process.argv[2]?.trim().toLowerCase();
-if (!email || !/^[^\s@']+@[^\s@']+\.[^\s@']+$/.test(email)) {
+// Plain characters only: the address goes into the SQL as a literal.
+if (!email || !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)) {
   console.error("Give the reviewer's email: npx tsx scripts/reviewer-sample.ts reviewer@example.com");
   process.exit(2);
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const week = JSON.parse(
-  readFileSync(join(here, "..", "..", "plugins", "coach-elite", "skills", "coach", "assets", "week-example.json"), "utf8"),
+const example = readFileSync(
+  join(here, "..", "..", "plugins", "coach-elite", "skills", "coach", "assets", "week-example.json"),
+  "utf8",
 );
+
+// Move the example week to the week the reviewer will see: it starts on the Monday of this
+// week, so "plan my week" and the check-in behave as for a current user. A whole number of
+// weeks, so every weekday stays the same.
+const exampleStart: string = JSON.parse(example).week.start;
+const today = new Date();
+const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+const shiftDays = Math.round((monday.getTime() - Date.parse(`${exampleStart}T00:00:00Z`)) / 86_400_000);
+const shift = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + shiftDays);
+  return d.toISOString().slice(0, 10);
+};
+const week = JSON.parse(example.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (m) => shift(m)));
 const problems = checkWeek(week);
 if (problems.length) {
   console.error(`The example week doesn't pass the check:\n- ${problems.join("\n- ")}`);
@@ -59,7 +76,7 @@ const docs: { id: string; kind: string; data: unknown }[] = [
       equipment: ["full gym"],
       days_available: 4,
       session_minutes: 60,
-      goal: { type: "fat_loss", target: "65 kg", by: "2027-04-30" },
+      goal: { type: "fat_loss", target: "65 kg", by: addDays(start, 140) },
       activity: "desk job, 7k steps",
       diet_pattern: "none",
       allergies: [],
@@ -126,8 +143,8 @@ process.stdout.write(`-- Elite Coach sample coaching for the directory reviewer.
 begin;
 insert into coach.invites (email) values (${lit}) on conflict (email) do nothing;
 do $check$ begin
-  if not exists (select 1 from auth.users where lower(email) = ${lit}) then
-    raise exception 'No account with that email yet: have the reviewer account sign in to the portal once first.';
+  if not exists (select 1 from auth.users where lower(email) = ${lit} and email_confirmed_at is not null) then
+    raise exception 'No confirmed account with that email yet: have the reviewer account sign in to the portal once first.';
   end if;
 end $check$;
 insert into coach.members (user_id, display_name)
