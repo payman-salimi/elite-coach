@@ -94,10 +94,10 @@ jobs:
         run: |
           sleep 5
           RUN_URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --format 'value(status.url)')
-          curl -fsS "$RUN_URL/healthz"
+          curl -fsS "$RUN_URL/health"
           # Once coach.chezwoody.com is attached (repository variable COACH_DOMAIN_LIVE=true),
           # check the public address too: the Hosting rewrites, the domain and the metadata.
           if [ "$DOMAIN_LIVE" = "true" ]; then
-            curl -fsS "$PUBLIC_URL/healthz"
+            curl -fsS "$PUBLIC_URL/health"
             curl -fsS "$PUBLIC_URL/.well-known/oauth-protected-resource/mcp" | grep -q '"resource":"https://coach.chezwoody.com/mcp"'
           fi
