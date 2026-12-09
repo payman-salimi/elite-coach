@@ -21,7 +21,7 @@ is listed.
    step 7: the guard is checked, the OAuth server is on, `npm run check:oauth-token` passed,
    `coach.chezwoody.com/mcp` answers, and Claude (web and Claude Code) connects.
 2. **This repo's latest server is deployed**, so the tool annotations and the guides match
-   what you submit. `https://coach.chezwoody.com/healthz` shows `"version":"0.2.0"` or later
+   what you submit. `https://coach.chezwoody.com/health` shows `"version":"0.2.0"` or later
    (raise `SERVER_VERSION` in `server/src/tools.ts` with every server change).
 3. **The guide page is live.** FamilyHub's `/coach` page is merged and the landing site
    deployed, so `https://chezwoody.com/coach` loads (the server's sign-in metadata and its

@@ -27,7 +27,7 @@
         }
       },
       {
-        "source": "/healthz",
+        "source": "/health",
         "run": {
           "serviceId": "elite-coach-mcp",
           "region": "us-central1"

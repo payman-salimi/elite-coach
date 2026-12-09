@@ -43,7 +43,8 @@ export function createApp(cfg: AppConfig) {
   };
   app.get("/.well-known/oauth-protected-resource", sendMetadata);
   app.get("/.well-known/oauth-protected-resource/mcp", sendMetadata);
-  app.get("/healthz", (_req, res) => {
+  // Not /healthz: Google's front end answers that path itself on Cloud Run and Firebase Hosting.
+  app.get("/health", (_req, res) => {
     res.json({ ok: true, name: SERVER_NAME, version: SERVER_VERSION });
   });
 

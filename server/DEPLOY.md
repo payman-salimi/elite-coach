@@ -7,7 +7,7 @@ What runs where:
 
 - **Cloud Run** service `elite-coach-mcp` (us-central1) runs the server.
 - **Firebase Hosting** site `chezwoody-coach` serves `coach.chezwoody.com`: the info page, and it
-  forwards `/mcp`, `/.well-known/oauth-protected-resource` and `/healthz` to Cloud Run.
+  forwards `/mcp`, `/.well-known/oauth-protected-resource` and `/health` to Cloud Run.
 - **Supabase**, FamilyHub's project, holds the coach's data and signs people in.
 - **The portal** (`portal.chezwoody.com/oauth/consent`) shows the "Allow Claude to use Elite
   Coach?" page.
@@ -126,7 +126,7 @@ One extra step for this server:
 2. Add the records it shows at GoDaddy (DNS for chezwoody.com). Certificates can take up to a
    day; usually under an hour.
 3. Set the `COACH_DOMAIN_LIVE` variable to `true`.
-4. Check: `https://coach.chezwoody.com/healthz` answers `{"ok":true,...}`, and
+4. Check: `https://coach.chezwoody.com/health` answers `{"ok":true,...}`, and
    `https://coach.chezwoody.com/.well-known/oauth-protected-resource/mcp` names your Supabase
    project.
 
@@ -138,7 +138,7 @@ One extra step for this server:
 3. In a new chat: "Coach me". Claude should call `get_memory`, see a new person, and start the
    intake.
 
-If Connect fails, check in this order: `/healthz`, the metadata address, the OAuth server
+If Connect fails, check in this order: `/health`, the metadata address, the OAuth server
 settings, then the Cloud Run logs (`gcloud run services logs read elite-coach-mcp --region us-central1`).
 The server logs failures without anyone's coaching data.
 
