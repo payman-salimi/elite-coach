@@ -3,6 +3,10 @@
 This is the owner's checklist for `coach.chezwoody.com/mcp`. Do the steps in order. Nothing here
 puts a key or password in the repo or in chat.
 
+Steps 1 to 5 were done on 2026-12-09: `coach.chezwoody.com/mcp` is live, deployed from `main`
+with every variable below set, and Claude connects to it. The rest of this file is for setting
+it up again or finding a fault.
+
 What runs where:
 
 - **Cloud Run** service `elite-coach-mcp` (us-central1) runs the server.
@@ -56,7 +60,8 @@ person's own sign-in), and one GitHub deploys with:
 ```bash
 gcloud iam service-accounts create elite-coach-runtime --display-name="Elite Coach MCP server"
 gcloud iam service-accounts create elite-coach-deploy --display-name="Elite Coach deploys from GitHub"
-for role in roles/run.admin roles/artifactregistry.writer roles/firebasehosting.admin; do
+for role in roles/run.admin roles/artifactregistry.writer roles/firebasehosting.admin \
+    roles/serviceusage.serviceUsageConsumer; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY_SA" --role="$role"
 done
 gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" \
@@ -76,6 +81,9 @@ gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --role=roles/iam
   --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
 echo "GCP_WIF_PROVIDER=projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/elite-coach"
 ```
+
+If the `workloadIdentityUser` binding answers `IAM_PERMISSION_DENIED` just after the account was
+created, wait a minute and run that one command again; the new account takes a moment to settle.
 
 Make the Hosting site (the name must be free across Firebase; if `chezwoody-coach` is taken,
 pick another and change it in `server/hosting/.firebaserc`):
@@ -141,14 +149,6 @@ One extra step for this server:
 If Connect fails, check in this order: `/health`, the metadata address, the OAuth server
 settings, then the Cloud Run logs (`gcloud run services logs read elite-coach-mcp --region us-central1`).
 The server logs failures without anyone's coaching data.
-
-If the workflow's Hosting step fails with a `serviceusage` permission error, give the deploy
-account one more role and run the workflow again:
-
-```bash
-gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY_SA" \
-  --role=roles/serviceusage.serviceUsageConsumer
-```
 
 ## Costs
 
