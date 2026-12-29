@@ -145,8 +145,11 @@ asks for one (preferences hold their time zone; ask for their city if it's missi
 
 **Week log for check-ins.** Before launching `coach-checkin`, read the week under review with
 `get_week` and take the weigh-ins from `get_memory`. Pass them as `inputs.week_log`, in the same
-shape as with a hub. Ticks on a week page never reach the connector, only what is logged with `log_sets` and
-`log_weigh_in`, so the log may be empty or partial: then ask for sessions done along with what
+shape as with a hub. The person can also log a workout in the Chezwoody portal (`/coach`). Those sets
+are in the same log, and `results` beside `sets` holds what was lifted, under the same keys:
+`{exercise, weight, unit, reps}`, where a value is null when it wasn't entered. Use those loads and reps
+instead of asking for them. Ticks on a week page never reach the connector, only what is logged in the
+portal or with `log_sets` and `log_weigh_in`, so the log may be empty or partial: then ask for sessions done along with what
 the log can never hold, and never report an empty log as nothing done.
 
 **Move to the connector.** If the person has memory in a Coach Hub or in a `coach-elite/<name>/`
