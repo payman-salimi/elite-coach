@@ -170,7 +170,7 @@ export function buildServer(ctx: ToolContext): McpServer {
     {
       title: "Read a planned week",
       description:
-        "Returns one planned week (workouts, meals, prep, grocery list) and what has been ticked off so far. With no start date it returns the latest week.",
+        "Returns one planned week (workouts, meals, prep, grocery list) and what has been ticked off so far, with the weight and reps (results) of sets logged in the Chezwoody portal. With no start date it returns the latest week.",
       inputSchema: { start: isoDate.optional().describe("The week's first day, YYYY-MM-DD") },
       annotations: { title: "Read a planned week", ...READ },
     },
