@@ -100,23 +100,33 @@ select pg_temp.expect(coach.has_access(), 'admin has access');
 select pg_temp.expect((select count(*) from coach.documents) = 0, 'admin cannot read others'' documents');
 select pg_temp.expect((select count(*) from coach.members) = 1, 'admin reads members');
 select pg_temp.expect((select display_name from coach.members) = 'Sam', 'members keeps display name');
+-- The portal's coach chat: the admin's own, one answer at a time, never for a connected app
+select pg_temp.expect(coach.claim_chat(), 'admin starts a coach chat');
+select pg_temp.expect(not coach.claim_chat(), 'a second answer waits for the first');
+select coach.add_chat_cost(1.5), coach.add_chat_cost(2);
+select pg_temp.expect((select usd from coach.chat_costs) = 3.5, 'chat costs add up');
 -- The admin's token for a connected app keeps coaching access but no admin powers
 select set_config('request.jwt.claims', '{"client_id": "some-app"}', false);
 select pg_temp.expect(not coach.is_admin(), 'connected app is not an admin');
 select pg_temp.expect(coach.has_access(), 'connected app keeps the admin''s coaching access');
 select pg_temp.expect((select count(*) from coach.members) = 0, 'connected app cannot read members');
 select pg_temp.expect((select count(*) from coach.invites) = 0, 'connected app cannot read invites');
+select pg_temp.expect(not coach.has_chat(), 'connected app has no coach chat');
+select pg_temp.expect((select count(*) from coach.chats) = 0, 'connected app cannot read the chat');
+select coach.forget(array['weigh_in']);
 do $$ begin
   update coach.settings set access = 'open';
   if found then raise exception 'FAILED: connected app opened access'; end if;
   raise notice 'ok: connected app cannot change settings';
 end $$;
 select set_config('request.jwt.claims', '', false);
+select pg_temp.expect((select count(*) from coach.chats) = 0, 'forgetting anything erases the chat');
 update coach.settings set access = 'open';
 
 -- Open access lets the stranger in
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select pg_temp.expect(coach.has_access(), 'open access lets anyone signed in');
+select pg_temp.expect(not coach.has_chat(), 'open access does not open the chat');
 
 -- Signed out
 select pg_temp.as_user('');
