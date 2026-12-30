@@ -101,8 +101,8 @@ begin
 end;
 $$;
 
--- The coach chat in FamilyHub's portal. coach.chats holds one conversation a person for each
--- topic (workouts, and meals with the nutritionist), and coach.chat_costs what each person's
+-- The coach chat in FamilyHub's portal. coach.chats holds the person's conversations on
+-- each topic (workouts, and meals with the nutritionist), and coach.chat_costs what each person's
 -- chats have cost by month, for the monthly cap. Both need a portal session: a token given to
 -- a connected app reaches neither.
 --
@@ -114,6 +114,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create table coach.chats (
+  id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   topic text not null default 'workouts' check (topic in ('workouts', 'meals')),
   -- Text, not jsonb: Claude checks that a conversation comes back exactly as it was, and jsonb
@@ -121,9 +122,11 @@ create table coach.chats (
   body text not null default '' check (octet_length(body) <= 3000000),
   -- Set while an answer is being written, so two screens can't write at once.
   busy_until timestamptz,
-  updated_at timestamptz not null default now(),
-  primary key (user_id, topic)
+  -- What the person asked first. Empty for a chat from before titles, until its next message.
+  title text not null default '' check (char_length(title) <= 100),
+  updated_at timestamptz not null default now()
 );
+create index chats_latest on coach.chats (user_id, topic, updated_at desc);
 
 create table coach.chat_costs (
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -132,21 +135,21 @@ create table coach.chat_costs (
   primary key (user_id, month)
 );
 
--- Takes one of the person's conversations for one answer, or returns false while an answer is
--- being written in either: both can save the same week.
-create function coach.claim_chat(chat_topic text default 'workouts') returns boolean
+-- Takes one conversation for one answer, starting it if it is new. Returns false while an answer
+-- is being written in any of the person's chats: all of them can save the same week.
+create function coach.claim_chat(chat uuid, chat_topic text) returns boolean
 language plpgsql security invoker set search_path = '' as $$
 begin
   if exists (
     select 1 from coach.chats
-    where user_id = auth.uid() and topic <> chat_topic and busy_until > now()
+    where user_id = auth.uid() and id <> chat and busy_until > now()
   ) then
     return false;
   end if;
-  insert into coach.chats as c (user_id, topic, busy_until)
-  values (auth.uid(), chat_topic, now() + interval '6 minutes')
-  on conflict (user_id, topic) do update set busy_until = excluded.busy_until
-    where c.busy_until is null or c.busy_until < now();
+  insert into coach.chats as c (id, user_id, topic, busy_until)
+  values (chat, auth.uid(), chat_topic, now() + interval '6 minutes')
+  on conflict (id) do update set busy_until = excluded.busy_until
+    where c.topic = excluded.topic and (c.busy_until is null or c.busy_until < now());
   return found;
 end;
 $$;
@@ -170,7 +173,7 @@ $$;
 -- Deletes the person's own documents of the given kinds, with or without access (someone
 -- taken off the invite list can still erase their data). With no kinds it deletes every
 -- document and their members row (name and dates) too. Any call also deletes
--- the chat. Returns how many documents went.
+-- their chats. Returns how many documents went.
 create function coach.forget(kinds text[] default null) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare n integer;
@@ -241,7 +244,7 @@ grant select on coach.members, coach.admins, coach.chat_costs to authenticated;
 grant select, insert, delete on coach.invites to authenticated;
 grant select, update on coach.settings to authenticated;
 grant execute on function coach.has_access(), coach.is_admin(), coach.touch_member(text), coach.forget(text[]),
-  coach.has_chat(), coach.claim_chat(text), coach.add_chat_cost(numeric)
+  coach.has_chat(), coach.claim_chat(uuid, text), coach.add_chat_cost(numeric)
   to authenticated;
 
 -- The first admin is added by hand in the SQL editor:

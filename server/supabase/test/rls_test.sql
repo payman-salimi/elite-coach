@@ -101,12 +101,14 @@ select pg_temp.expect((select count(*) from coach.documents) = 0, 'admin cannot 
 select pg_temp.expect((select count(*) from coach.members) = 1, 'admin reads members');
 select pg_temp.expect((select display_name from coach.members) = 'Sam', 'members keeps display name');
 -- The portal's coach chat: the admin's own, one answer at a time, never for a connected app
-select pg_temp.expect(coach.claim_chat(), 'admin starts a coach chat');
-select pg_temp.expect(not coach.claim_chat(), 'a second answer waits for the first');
-select pg_temp.expect(not coach.claim_chat('meals'), 'and so does the nutritionist');
+select pg_temp.expect(coach.claim_chat('00000000-0000-0000-0000-0000000000c1', 'workouts'), 'admin starts a coach chat');
+select pg_temp.expect(not coach.claim_chat('00000000-0000-0000-0000-0000000000c1', 'workouts'), 'a second answer waits for the first');
+select pg_temp.expect(not coach.claim_chat('00000000-0000-0000-0000-0000000000c2', 'meals'), 'and so does the nutritionist');
 update coach.chats set busy_until = null;
-select pg_temp.expect(coach.claim_chat('meals'), 'the nutritionist has a chat of its own');
-select pg_temp.expect((select count(*) from coach.chats) = 2, 'beside the workout chat');
+select pg_temp.expect(coach.claim_chat('00000000-0000-0000-0000-0000000000c2', 'meals'), 'the nutritionist has a chat of its own');
+update coach.chats set busy_until = null;
+select pg_temp.expect(coach.claim_chat('00000000-0000-0000-0000-0000000000c3', 'workouts'), 'a new chat starts');
+select pg_temp.expect((select count(*) from coach.chats) = 3, 'beside the previous ones');
 select coach.add_chat_cost(1.5), coach.add_chat_cost(2);
 select pg_temp.expect((select usd from coach.chat_costs) = 3.5, 'chat costs add up');
 -- The admin's token for a connected app keeps coaching access but no admin powers
