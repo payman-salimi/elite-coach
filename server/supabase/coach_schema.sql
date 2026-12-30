@@ -13,6 +13,8 @@
 --   * coach.members: a person writes only their own row, through coach.touch_member();
 --     only admins read it. It holds a display name and dates, never health details.
 --   * coach.invites, coach.admins, coach.settings: admins only.
+--   * coach.chats, coach.chat_costs: the person's own, from a portal session, while
+--     coach.has_chat() says they may use the portal's chat (admins only, to start with).
 
 create schema if not exists coach;
 revoke all on schema coach from public, anon;
@@ -99,9 +101,66 @@ begin
 end;
 $$;
 
+-- The coach chat in FamilyHub's portal. coach.chats holds one conversation a person, and
+-- coach.chat_costs what each person's chats have cost by month, for the monthly cap. Both need
+-- a portal session: a token given to a connected app reaches neither.
+--
+-- Who may use the chat: coach admins, to start with. Opening it to everyone who is let into
+-- the coach means changing this function alone.
+create function coach.has_chat() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coach.is_admin();
+$$;
+
+create table coach.chats (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  -- Text, not jsonb: Claude checks that a conversation comes back exactly as it was, and jsonb
+  -- reorders keys.
+  body text not null default '' check (octet_length(body) <= 3000000),
+  -- Set while an answer is being written, so two screens can't write at once.
+  busy_until timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+create table coach.chat_costs (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  month date not null,
+  usd numeric(10, 6) not null default 0,
+  primary key (user_id, month)
+);
+
+-- Takes the conversation for one answer, or returns false when another one is being written.
+create function coach.claim_chat() returns boolean
+language plpgsql security invoker set search_path = '' as $$
+begin
+  insert into coach.chats as c (user_id, busy_until)
+  values (auth.uid(), now() + interval '6 minutes')
+  on conflict (user_id) do update set busy_until = excluded.busy_until
+    where c.busy_until is null or c.busy_until < now();
+  return found;
+end;
+$$;
+
+-- Adds to the person's own cost this month. It only ever goes up.
+create function coach.add_chat_cost(amount numeric) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not coach.has_chat() then
+    raise exception 'No access to the coach chat' using errcode = '42501';
+  end if;
+  if amount is null or amount < 0 or amount > 100 then
+    raise exception 'Not a cost' using errcode = '22023';
+  end if;
+  insert into coach.chat_costs as c (user_id, month, usd)
+  values (auth.uid(), date_trunc('month', now() at time zone 'utc')::date, amount)
+  on conflict (user_id, month) do update set usd = c.usd + excluded.usd;
+end;
+$$;
+
 -- Deletes the person's own documents of the given kinds, with or without access (someone
 -- taken off the invite list can still erase their data). With no kinds it deletes every
--- document and their members row (name and dates) too. Returns how many documents went.
+-- document and their members row (name and dates) too. Any call also deletes
+-- the chat. Returns how many documents went.
 create function coach.forget(kinds text[] default null) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare n integer;
@@ -112,6 +171,8 @@ begin
   delete from coach.documents
   where user_id = auth.uid() and (kinds is null or kind = any (kinds));
   get diagnostics n = row_count;
+  -- Any part of memory can also have been said in the portal's chat.
+  delete from coach.chats where user_id = auth.uid();
   if kinds is null then
     delete from coach.members where user_id = auth.uid();
   end if;
@@ -128,12 +189,16 @@ end;
 $$;
 create trigger documents_updated_at before insert or update on coach.documents
   for each row execute function coach.set_updated_at();
+create trigger chats_updated_at before insert or update on coach.chats
+  for each row execute function coach.set_updated_at();
 
 alter table coach.settings enable row level security;
 alter table coach.admins enable row level security;
 alter table coach.invites enable row level security;
 alter table coach.members enable row level security;
 alter table coach.documents enable row level security;
+alter table coach.chats enable row level security;
+alter table coach.chat_costs enable row level security;
 
 create policy settings_admin on coach.settings for all to authenticated
   using (coach.is_admin()) with check (coach.is_admin());
@@ -152,14 +217,21 @@ create policy documents_update on coach.documents for update to authenticated
   with check (user_id = auth.uid() and coach.has_access());
 create policy documents_delete on coach.documents for delete to authenticated
   using (user_id = auth.uid() and coach.has_access());
+create policy chats_own on coach.chats for all to authenticated
+  using (user_id = auth.uid() and coach.has_chat())
+  with check (user_id = auth.uid() and coach.has_chat());
+create policy chat_costs_own on coach.chat_costs for select to authenticated
+  using (user_id = auth.uid() and coach.has_chat());
 
 revoke all on all tables in schema coach from public, anon, authenticated;
 revoke all on all functions in schema coach from public, anon;
 grant select, insert, update, delete on coach.documents to authenticated;
-grant select on coach.members, coach.admins to authenticated;
+grant select, insert, update, delete on coach.chats to authenticated;
+grant select on coach.members, coach.admins, coach.chat_costs to authenticated;
 grant select, insert, delete on coach.invites to authenticated;
 grant select, update on coach.settings to authenticated;
-grant execute on function coach.has_access(), coach.is_admin(), coach.touch_member(text), coach.forget(text[])
+grant execute on function coach.has_access(), coach.is_admin(), coach.touch_member(text), coach.forget(text[]),
+  coach.has_chat(), coach.claim_chat(), coach.add_chat_cost(numeric)
   to authenticated;
 
 -- The first admin is added by hand in the SQL editor:
