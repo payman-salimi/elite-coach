@@ -134,6 +134,24 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select pg_temp.expect(coach.has_access(), 'open access lets anyone signed in');
 select pg_temp.expect(not coach.has_chat(), 'open access does not open the chat');
 
+-- With the portal's permissions table, a connected app needs the person's tick
+reset role;
+create table public.app_grants (user_id uuid, client_id text, areas text[]);
+insert into public.app_grants values ('00000000-0000-0000-0000-00000000000c', 'coach-app', '{coach}'),
+  ('00000000-0000-0000-0000-00000000000c', 'lists-app', '{lists}');
+set role authenticated;
+select pg_temp.expect(coach.has_access(), 'the portal session needs no tick');
+select set_config('request.jwt.claims', '{"client_id": "coach-app"}', false);
+select pg_temp.expect(coach.has_access(), 'a ticked app is let in');
+select set_config('request.jwt.claims', '{"client_id": "lists-app"}', false);
+select pg_temp.expect(not coach.has_access(), 'an app without the tick is not');
+do $$ begin
+  perform coach.forget();
+  raise exception 'FAILED: an app without the tick erased notes';
+exception when insufficient_privilege then raise notice 'ok: it cannot erase notes either';
+end $$;
+select set_config('request.jwt.claims', '', false);
+
 -- Signed out
 select pg_temp.as_user('');
 do $$ begin

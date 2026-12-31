@@ -49,7 +49,7 @@ function problem(text: string): CallToolResult {
 }
 
 const NO_ACCESS =
-  "This account isn't on the Elite Coach invite list yet. Ask the coach's owner to invite the email you signed in with, then try again.";
+  "This account isn't on the Elite Coach invite list yet. Ask the coach's owner to invite the email you signed in with, then try again. If you were invited, check that Elite Coach notes is ticked for this app in Chezwoody, under Settings, Connected apps.";
 
 function byteSize(v: unknown): number {
   return Buffer.byteLength(JSON.stringify(v), "utf8");

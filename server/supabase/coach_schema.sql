@@ -9,7 +9,8 @@
 --   * coach.documents: each person reads and writes only their own rows, from any token
 --     (a portal session or an OAuth token the person approved on the consent page), and
 --     only while coach.has_access() says they are allowed in. coach.forget() erases their
---     own rows whether or not they are still allowed in.
+--     own rows whether or not they are still allowed in. An OAuth token also needs the
+--     person to have ticked Elite Coach notes for that app (coach.app_allowed()).
 --   * coach.members: a person writes only their own row, through coach.touch_member();
 --     only admins read it. It holds a display name and dates, never health details.
 --   * coach.invites, coach.admins, coach.settings: admins only.
@@ -67,6 +68,21 @@ language sql stable security definer set search_path = '' as $$
   and exists (select 1 from coach.admins where user_id = auth.uid());
 $$;
 
+-- The same text is in FamilyHub's 202701190001_connected_apps.sql. Change both together.
+/* The portal, or an app the person allowed to use their coach notes. */
+create function coach.app_allowed() returns boolean
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  client text := coalesce(auth.jwt() ->> 'client_id', '');
+begin
+  -- Without the portal's permissions table, the coach is the only thing an app can be approved for.
+  if client = '' or to_regclass('public.app_grants') is null then
+    return true;
+  end if;
+  return exists (select 1 from public.app_grants
+    where user_id = auth.uid() and client_id = client and 'coach' = any (areas));
+end $$;
+
 -- Allowed in: an admin, anyone when access is open, or a confirmed email on the invite list.
 -- Anonymous sign-ins never count. The invite check relies on confirmed emails, so the
 -- project must keep "Confirm email" on.
@@ -74,6 +90,7 @@ create function coach.has_access() returns boolean
 language sql stable security definer set search_path = '' as $$
   select auth.uid() is not null
   and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+  and coach.app_allowed()
   and (
     exists (select 1 from coach.admins where user_id = auth.uid())
     or (select access from coach.settings) = 'open'
@@ -181,6 +198,9 @@ begin
   if auth.uid() is null then
     raise exception 'Sign in first' using errcode = '42501';
   end if;
+  if not coach.app_allowed() then
+    raise exception 'This app may not use Elite Coach notes' using errcode = '42501';
+  end if;
   delete from coach.documents
   where user_id = auth.uid() and (kinds is null or kind = any (kinds));
   get diagnostics n = row_count;
@@ -243,7 +263,7 @@ grant select, insert, update, delete on coach.chats to authenticated;
 grant select on coach.members, coach.admins, coach.chat_costs to authenticated;
 grant select, insert, delete on coach.invites to authenticated;
 grant select, update on coach.settings to authenticated;
-grant execute on function coach.has_access(), coach.is_admin(), coach.touch_member(text), coach.forget(text[]),
+grant execute on function coach.app_allowed(), coach.has_access(), coach.is_admin(), coach.touch_member(text), coach.forget(text[]),
   coach.has_chat(), coach.claim_chat(uuid, text), coach.add_chat_cost(numeric)
   to authenticated;
 
